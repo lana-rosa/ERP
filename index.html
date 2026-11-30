@@ -3648,6 +3648,16 @@
       <h2>⏳ Solicitudes por responder</h2>
       <div class="subtitulo">Las pide cada empleada desde Mi perfil. Los días son un cálculo (lunes a sábado, sin domingos ni festivos): puedes ajustarlos al aprobar. Al aprobar, recuerda registrar los días de vacaciones en la nómina del período (Nómina → Empleados → caso especial). Tú no puedes responder tu propia solicitud.</div>
       <div class="mensaje" id="mensajeAusenciasAdmin"></div>
+      <details style="margin:0 0 12px;"><summary style="cursor:pointer;font-weight:600;color:var(--rosa);" onclick="cargarEmpleadosParaAusencia()">➕ Registrar una ausencia a nombre de otra persona</summary>
+        <div style="padding:10px;background:var(--rosa-suave);border-radius:10px;margin-top:8px;">
+          <div class="subtitulo" style="margin:0 0 6px;">Para cuando te avisan por WhatsApp o ya ocurrió. Queda <strong>aprobada</strong> de una vez y puedes poner fechas pasadas.</div>
+          <label style="margin-top:0;">Persona</label><select id="ausAdmEmpleado"></select>
+          <label>Tipo</label><select id="ausAdmTipo"><option value="vacaciones">🌴 Vacaciones</option><option value="permiso">🕒 Permiso</option><option value="calamidad">🏠 Calamidad doméstica</option></select>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><div><label>Desde</label><input type="date" id="ausAdmDesde"></div><div><label>Hasta</label><input type="date" id="ausAdmHasta"></div></div>
+          <label>Motivo <span style="opacity:0.6;">(obligatorio en permiso y calamidad)</span></label><input type="text" id="ausAdmMotivo" maxlength="300">
+          <button class="btn-mini guardar" style="margin-top:10px;" onclick="registrarAusenciaAdmin()">Registrar ausencia</button>
+        </div>
+      </details>
       <div id="listaAusenciasPendientes"><div class="cargando">Cargando...</div></div>
     </div>
     <div class="panel" style="max-width:none;max-height:none;margin-top:16px;">
@@ -15860,6 +15870,14 @@
   // ============================================================
   // Permisos que NO se dan por defecto: solo quedan marcados si se otorgan expresamente.
   const PERMISOS_SIN_DEFECTO = ['mkt-marketing'];
+  // Procesos del Sistema Operativo (SO): permiso de LECTURA por proceso (clave so-proceso-<CÓDIGO>). Nadie los tiene por defecto.
+  const PROCESOS_SO = [
+    ['Estratégicos', [['PE-01', 'Direccionamiento estratégico'], ['PE-02', 'Gestión de financiación'], ['PE-03', 'Gestión de alianzas y ecosistema'], ['PE-04', 'Gestión de marca y posicionamiento']]],
+    ['Misionales', [['PM-01', 'Ventas y atención al cliente'], ['PM-02', 'Producción de piezas en crochet'], ['PM-03', 'Formación (Lana Rosa Academy)'], ['PM-04', 'Venta de insumos y mercería'], ['PM-05', 'Logística de entrega y envíos']]],
+    ['De apoyo', [['PA-01', 'Gestión financiera y contable'], ['PA-02', 'Gestión de talento humano'], ['PA-03', 'Gestión de compras y proveedores'], ['PA-04', 'Gestión de inventario'], ['PA-05', 'Gestión de tecnología'], ['PA-06', 'Gestión documental'], ['PA-07', 'Gestión SST'], ['PA-08', 'Gestión ambiental']]],
+    ['Evaluación y mejora', [['PEM-01', 'Gestión de indicadores'], ['PEM-02', 'Gestión de calidad'], ['PEM-03', 'Gestión de riesgos (transversal)'], ['PEM-04', 'Mejora continua']]]
+  ];
+  const sinPermisoPorDefecto = clave => PERMISOS_SIN_DEFECTO.includes(clave) || clave.startsWith('so-proceso-');
   const CATALOGO_MODULOS = [
     { clave: 'mkt-marketing', etiqueta: '📣 Marketing y comunicación (LAROVA) — solo calendario y estadísticas' },
     { clave: 'deptoVentasGrupo', etiqueta: '🛍️ Punto de Venta (grupo completo)' },
@@ -16621,6 +16639,23 @@
         <span><strong>${nombre(a)}</strong> · ${ETIQUETAS_AUSENCIA[a.tipo] || a.tipo} · ${rangoFechasAusencia(a)} · ${Number(a.dias).toFixed(1).replace('.0', '')} d${a.respuesta ? ' · 💬 ' + escaparHtml(a.respuesta) : ''}</span>${chipEstadoAusencia(a.estado)}
       </div>`).join('');
     refrescarChipAusencias();
+  }
+
+  async function cargarEmpleadosParaAusencia() {
+    const sel = document.getElementById('ausAdmEmpleado');
+    if (!sel || sel.options.length) return;
+    const { data } = await supabaseClient.from('empleados').select('id,nombre_completo').eq('activo', true).order('nombre_completo');
+    sel.innerHTML = (data || []).map(e => `<option value="${e.id}">${escaparHtml(e.nombre_completo)}</option>`).join('');
+  }
+  async function registrarAusenciaAdmin() {
+    ocultarMensaje('mensajeAusenciasAdmin');
+    const empleado = document.getElementById('ausAdmEmpleado').value, desde = document.getElementById('ausAdmDesde').value, hasta = document.getElementById('ausAdmHasta').value;
+    if (!empleado || !desde || !hasta) { mostrarMensaje('mensajeAusenciasAdmin', 'Escoge la persona y las fechas.', 'error'); return; }
+    const { error } = await supabaseClient.rpc('fn_aus_solicitar', { p_tipo: document.getElementById('ausAdmTipo').value, p_inicio: desde, p_fin: hasta, p_motivo: document.getElementById('ausAdmMotivo').value.trim() || null, p_empleado: empleado });
+    if (error) { mostrarMensaje('mensajeAusenciasAdmin', error.message, 'error'); return; }
+    ['ausAdmDesde', 'ausAdmHasta', 'ausAdmMotivo'].forEach(id => { document.getElementById(id).value = ''; });
+    mostrarMensaje('mensajeAusenciasAdmin', '✅ Ausencia registrada y aprobada.', 'exito');
+    await cargarSolicitudesAusenciaAdmin();
   }
 
   async function resolverAusencia(id, aprobar) {
@@ -17733,20 +17768,32 @@
 
     const resp = await fetch(WORKER_URL + '/api/pos/usuarios/permisos?user_id=' + userId, { headers: { Authorization: 'Bearer ' + sesionActual.token } });
     const permisosActuales = resp.ok ? Object.fromEntries((await resp.json()).permisos.map(p => [p.modulo_clave, p.otorgado])) : {};
+    const vencSo = {};
+    try { const { data: vv } = await supabaseClient.from('so_acceso_vencimiento').select('clave,vence_en').eq('user_id', userId); (vv || []).forEach(x => { vencSo[x.clave] = x.vence_en; }); } catch (e) { /* sin fechas */ }
 
     document.getElementById('listaPermisosModulos').innerHTML = CATALOGO_MODULOS.map(m => `
       <label style="display:flex;align-items:center;gap:8px;padding:6px 0;font-size:12.5px;font-weight:400;border-bottom:1px solid #f4eef2;">
         <input type="checkbox" class="chkPermisoModulo" data-clave="${m.clave}" style="width:auto;" ${(PERMISOS_SIN_DEFECTO.includes(m.clave) ? permisosActuales[m.clave] === true : permisosActuales[m.clave] !== false) ? 'checked' : ''}>
         <span style="white-space:pre;">${m.etiqueta}</span>
       </label>
-    `).join('');
+    `).join('') + `
+      <div style="margin-top:14px;padding-top:8px;border-top:2px solid #f0dfe9;font-weight:600;font-size:13px;">🧭 Sistema Operativo (SO) — solo lectura por proceso</div>
+      <div style="font-size:11.5px;color:#7a5a6b;margin:4px 0 6px;">Nadie los tiene por defecto. Marca solo los procesos que esta persona puede consultar en el SO.</div>
+    ` + PROCESOS_SO.map(([grupo, procesos]) => `
+      <div style="font-size:12px;font-weight:600;color:#a0185f;margin:8px 0 2px;">${grupo}</div>` + procesos.map(([codigo, nombre]) => `
+      <label style="display:flex;align-items:center;gap:8px;padding:6px 0;font-size:12.5px;font-weight:400;border-bottom:1px solid #f4eef2;">
+        <input type="checkbox" class="chkPermisoModulo" data-clave="so-proceso-${codigo}" style="width:auto;" ${permisosActuales['so-proceso-' + codigo] === true ? 'checked' : ''}>
+        <span style="flex:1;">${codigo} · ${nombre}</span>
+        <span style="font-size:11px;color:#7a5a6b;">vence el <input type="date" class="fechaVenceSo" data-clave="so-proceso-${codigo}" value="${vencSo['so-proceso-' + codigo] || ''}" style="width:auto;padding:2px 4px;font-size:11px;"></span>
+      </label>`).join('')).join('');
 
     document.getElementById('panelPermisosUsuario').scrollIntoView({ behavior: 'smooth' });
   }
 
   async function guardarPermisosUsuarioActual() {
     if (!usuarioPermisosAbiertoId) return;
-    const permisos = Array.from(document.querySelectorAll('.chkPermisoModulo')).map(chk => ({
+    // De los procesos del SO solo se guardan los marcados (sin permiso es lo normal: no hace falta una fila en «no»).
+    const permisos = Array.from(document.querySelectorAll('.chkPermisoModulo')).filter(chk => chk.checked || !chk.dataset.clave.startsWith('so-proceso-')).map(chk => ({
       modulo_clave: chk.dataset.clave,
       otorgado: chk.checked
     }));
@@ -17757,6 +17804,14 @@
       body: JSON.stringify({ user_id: usuarioPermisosAbiertoId, permisos })
     });
     if (!resp.ok) { mostrarMensaje('mensajePermisosUsuario', 'No se pudieron guardar los permisos.', 'error'); return; }
+    // Fechas de vencimiento de los accesos al SO (tabla aparte: el guardado de arriba reescribe las filas de permisos).
+    let falloVence = false;
+    for (const inp of document.querySelectorAll('.fechaVenceSo')) {
+      const marcado = document.querySelector(`.chkPermisoModulo[data-clave="${inp.dataset.clave}"]`).checked;
+      const { error } = await supabaseClient.rpc('fn_so_acceso_fijar_vencimiento', { p_user: usuarioPermisosAbiertoId, p_clave: inp.dataset.clave, p_vence: marcado && inp.value ? inp.value : null });
+      if (error) falloVence = true;
+    }
+    if (falloVence) { mostrarMensaje('mensajePermisosUsuario', '⚠️ Los permisos se guardaron, pero no todas las fechas de vencimiento.', 'error'); return; }
     mostrarMensaje('mensajePermisosUsuario', '✅ Permisos guardados. Se aplicarán la próxima vez que esa persona inicie sesión (o si ya tiene una sesión abierta, al recargar la página).', 'exito');
   }
 
@@ -17769,7 +17824,8 @@
       body: JSON.stringify({ user_id: usuarioPermisosAbiertoId, permisos: [] })
     });
     if (!resp.ok) { mostrarMensaje('mensajePermisosUsuario', 'No se pudo restablecer.', 'error'); return; }
-    document.querySelectorAll('.chkPermisoModulo').forEach(chk => chk.checked = !PERMISOS_SIN_DEFECTO.includes(chk.dataset.clave));
+    document.querySelectorAll('.chkPermisoModulo').forEach(chk => chk.checked = !sinPermisoPorDefecto(chk.dataset.clave));
+    for (const inp of document.querySelectorAll('.fechaVenceSo')) { if (inp.value) await supabaseClient.rpc('fn_so_acceso_fijar_vencimiento', { p_user: usuarioPermisosAbiertoId, p_clave: inp.dataset.clave, p_vence: null }); inp.value = ''; }
     mostrarMensaje('mensajePermisosUsuario', '✅ Permisos personalizados eliminados. Ahora se rige solo por su rol.', 'exito');
   }
 
@@ -33689,8 +33745,8 @@
   let diaSeleccionadoCalendario = new Date().toISOString().slice(0, 10);
   let vistaCalendarioActual = 'mes';
 
-  const etiquetasTipoEvento = { reunion: '🗓️ Reunión', capacitacion: '🎓 Capacitación', junta: '🤝 Junta', salida: '🚗 Salida', otro: '📌 Otro', personal: '📝 Tarea personal', fondo_emprender: '🏦 Fondo Emprender', alerta_nomina: '💰 Alerta de nómina', clase_academia: '🧶 Clase de Academy', pedido_tejedora: '🧶 Entrega de pedido (CRM)' };
-  const coloresTipoEvento = { reunion: '#4a90d9', capacitacion: '#2e8b57', junta: '#e0922f', salida: '#8a5fc4', otro: '#999999', personal: '#d8017c', fondo_emprender: '#1a5f3f', alerta_nomina: '#c0392b', clase_academia: '#e0922f', pedido_tejedora: '#9b59b6' };
+  const etiquetasTipoEvento = { reunion: '🗓️ Reunión', capacitacion: '🎓 Capacitación', junta: '🤝 Junta', salida: '🚗 Salida', otro: '📌 Otro', personal: '📝 Tarea personal', fondo_emprender: '🏦 Fondo Emprender', alerta_nomina: '💰 Alerta de nómina', clase_academia: '🧶 Clase de Academy', pedido_tejedora: '🧶 Entrega de pedido (CRM)', ausencia: '🌴 Ausencia aprobada' };
+  const coloresTipoEvento = { reunion: '#4a90d9', capacitacion: '#2e8b57', junta: '#e0922f', salida: '#8a5fc4', otro: '#999999', personal: '#d8017c', fondo_emprender: '#1a5f3f', alerta_nomina: '#c0392b', clase_academia: '#e0922f', pedido_tejedora: '#9b59b6', ausencia: '#2a9d8f' };
 
   async function cargarEventosCalendario() {
     const [respEventos, respTareas] = await Promise.all([
@@ -33755,6 +33811,21 @@
         todosLosEventosCalendario = [...todosLosEventosCalendario, ...tejedorasNormalizados];
       }
     }
+
+    // Ausencias aprobadas (vacaciones, permisos, calamidad): solo nombre y tipo, nunca el motivo. La base decide quién las ve.
+    try {
+      const desdeAus = new Date(); desdeAus.setMonth(desdeAus.getMonth() - 1);
+      const { data: aus } = await supabaseClient.from('solicitudes_ausencia').select('tipo,fecha_inicio,fecha_fin,dias,empleado:empleado_id(nombre_completo)').eq('estado', 'aprobada').gte('fecha_fin', isoLocal(desdeAus)).limit(300);
+      const nombresTipoAus = { vacaciones: 'Vacaciones', permiso: 'Permiso', calamidad: 'Calamidad doméstica' };
+      (aus || []).forEach(a => {
+        const quien = a.empleado && a.empleado.nombre_completo ? a.empleado.nombre_completo : 'Yo';
+        for (let d = new Date(a.fecha_inicio + 'T12:00:00'); isoLocal(d) <= a.fecha_fin; d.setDate(d.getDate() + 1)) {
+          if (d.getDay() === 0) continue; // domingos no se trabaja
+          const dia = isoLocal(d);
+          todosLosEventosCalendario.push({ id: 'aus-' + a.fecha_inicio + '-' + quien + '-' + dia, titulo: `🌴 ${quien} · ${nombresTipoAus[a.tipo] || a.tipo}`, tipo: 'ausencia', fecha_inicio: dia + 'T08:00:00', fecha_fin: dia + 'T18:00:00', descripcion: `Ausencia aprobada del ${a.fecha_inicio} al ${a.fecha_fin}.`, recordatorio_minutos_antes: null, origen: 'ausencia' });
+        }
+      });
+    } catch (e) { /* las ausencias son un extra del calendario */ }
 
     renderizarGridCalendario();
     renderizarEventosDelDia();
@@ -33862,8 +33933,8 @@
       const esHoy = claveIso === hoyIso;
       const esSeleccionado = claveIso === diaSeleccionadoCalendario;
       const chipsVisibles = eventosDia.slice(0, 2).map(ev => {
-        const hora = new Date(ev.fecha_inicio).toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit' });
-        return `<div class="gcal-evento-chip" style="background:${coloresTipoEvento[ev.tipo] || '#999'};" title="${escaparHtml(ev.titulo)}">${hora} ${escaparHtml(ev.titulo)}</div>`;
+        const hora = ev.origen === 'ausencia' ? '' : new Date(ev.fecha_inicio).toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit' }) + ' ';
+        return `<div class="gcal-evento-chip" style="background:${coloresTipoEvento[ev.tipo] || '#999'};" title="${escaparHtml(ev.titulo)}">${hora}${escaparHtml(ev.titulo)}</div>`;
       }).join('');
       const masEventos = eventosDia.length > 2 ? `<div class="gcal-mas-eventos">+${eventosDia.length - 2} más</div>` : '';
       html += `
@@ -33912,10 +33983,10 @@
               <span class="fila-historial-consecutivo">${etiquetasTipoEvento[ev.tipo] || ev.tipo}</span>
             </div>
             <div style="font-weight:700;font-size:14px;margin-top:4px;">${escaparHtml(ev.titulo)}</div>
-            <div class="fila-historial-fecha">${inicio} — ${fin}${ev.ubicacion ? ' · ' + escaparHtml(ev.ubicacion) : ''}</div>
+            ${ev.origen === 'ausencia' ? '' : `<div class="fila-historial-fecha">${inicio} — ${fin}${ev.ubicacion ? ' · ' + escaparHtml(ev.ubicacion) : ''}</div>`}
             ${ev.descripcion ? `<div style="font-size:12.5px;opacity:0.75;margin-top:4px;">${escaparHtml(ev.descripcion)}</div>` : ''}
             ${ev.recordatorio_minutos_antes ? `<div style="font-size:11px;opacity:0.6;margin-top:4px;">🔔 Recordatorio ${ev.recordatorio_minutos_antes >= 1440 ? (ev.recordatorio_minutos_antes / 1440) + ' día(s)' : ev.recordatorio_minutos_antes + ' min'} antes</div>` : ''}
-            ${ev.origen === 'fe' ? '<div style="font-size:11px;opacity:0.5;margin-top:6px;">Se gestiona desde Fondo Emprender</div>' : ev.origen === 'crm_tejedora' ? '<div style="font-size:11px;opacity:0.5;margin-top:6px;">Se gestiona desde el CRM de pedidos</div>' : (ev.origen === 'personal' || rolActual === 'administrador' || esLiderDepartamentoActual) ? `
+            ${ev.origen === 'ausencia' ? '<div style="font-size:11px;opacity:0.5;margin-top:6px;">Se gestiona en Talento Humano → Vacaciones y permisos</div>' : ev.origen === 'fe' ? '<div style="font-size:11px;opacity:0.5;margin-top:6px;">Se gestiona desde Fondo Emprender</div>' : ev.origen === 'crm_tejedora' ? '<div style="font-size:11px;opacity:0.5;margin-top:6px;">Se gestiona desde el CRM de pedidos</div>' : (ev.origen === 'personal' || rolActual === 'administrador' || esLiderDepartamentoActual) ? `
               <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">
                 <button class="btn-mini editar" style="max-width:140px;" onclick="${ev.origen === 'personal' ? `reprogramarTareaPersonal('${ev.id}', '${ev.fecha_inicio}')` : `reprogramarEventoCalendario('${ev.id}', '${ev.fecha_inicio}')`}">🔄 Reprogramar</button>
                 <button class="btn-mini desactivar" style="max-width:140px;" onclick="pedirConfirmacionBoton(this, '¿Seguro?', () => ${ev.origen === 'personal' ? `eliminarTareaPersonal('${ev.id}')` : `eliminarEventoCalendario('${ev.id}')`})">${ev.origen === 'personal' ? 'Eliminar' : '❌ Cancelar evento'}</button>
