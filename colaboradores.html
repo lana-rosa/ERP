@@ -148,14 +148,15 @@
     </section>
     <section class="vista" id="v-autorizacion" hidden><button class="suave atras" data-atras="1">‹ Volver a la lista</button><h2 class="h2">📝 Autorización de datos</h2>
       <p class="sub">Borrador pendiente de revisión de la abogada: no usar hasta que Jennifer lo apruebe. Imprime el formato, la persona lo firma en papel y aquí queda el registro.</p>
-      <div class="nuevo"><select id="aPersona"></select>
+      <div class="nuevo"><label class="sub" style="display:block;margin:0 0 3px">¿Qué documento?</label><select id="aTipo"><option value="candidato">Autorización de candidatos</option><option value="trabajador">Autorización de trabajadores</option><option value="imagen">Autorización de imagen (opcional)</option><option value="aviso">Aviso de privacidad (para quien envía hoja de vida)</option></select><select id="aPersona" style="margin-top:6px"></select>
         <div class="fila" style="margin-top:6px"><input id="aNombre" placeholder="Nombre completo" class="inp" style="flex:1"><input id="aDoc" placeholder="Cédula" class="inp" style="width:130px"></div>
         <div class="fila"><button id="aImprimir">🖨️ Imprimir formato</button></div></div>
       <div class="nuevo"><strong>Registrar que firmó</strong>
         <label class="chk"><input type="checkbox" id="aDatos"> Autoriza datos personales</label>
+        <label class="chk" id="lFuturas"><input type="checkbox" id="aFuturas"> Autoriza guardar su hoja de vida para futuras vacantes</label>
         <label class="chk"><input type="checkbox" id="aSalud"> Autoriza dato de aptitud (salud)</label>
         <label class="chk"><input type="checkbox" id="aImagen"> Autoriza imagen (opcional)</label>
-        <div class="fila"><label>Fecha de firma</label><input type="date" id="aFecha" class="inp"><button id="aRegistrar">Registrar firma</button></div><p id="aMsg" class="sub" hidden></p></div>
+        <input id="aUbic" class="inp" placeholder="¿Dónde quedó archivado el papel firmado? (carpeta, enlace del escaneo)" style="margin-top:6px"><div class="fila"><label>Fecha de firma</label><input type="date" id="aFecha" class="inp"><button id="aRegistrar">Registrar firma</button></div><p id="aMsg" class="sub" hidden></p></div>
       <div id="aLista"></div>
     </section>
     <section id="hojaAut" hidden></section>
@@ -330,6 +331,7 @@
       return '<article class="cand" data-c="' + c.id + '"><div><strong>' + esc(c.nombre) + '</strong> <span class="etiqueta">' + ETAPAS[c.etapa] + '</span></div>' +
         '<div class="sub" style="margin:2px 0">' + esc(nom[c.vacante_id] || 'Sin vacante') + (c.origen ? ' · ' + esc(c.origen) : '') + (c.fecha_entrevista ? ' · entrevista ' + soloDia(c.fecha_entrevista) : '') + '</div>' +
         '<div class="sub" style="margin:2px 0">' + [wa, c.correo ? esc(c.correo) : '', c.hoja_vida_url ? '<a href="' + esc(c.hoja_vida_url) + '" target="_blank" rel="noopener">Hoja de vida</a>' : ''].filter(Boolean).join(' · ') + '</div>' +
+        (c.etapa === 'descartado' ? (function () { var lim = new Date(c.actualizado_en); lim.setMonth(lim.getMonth() + 6); var vencido = lim < new Date(); return '<div class="sub" style="margin:2px 0;' + (vencido ? 'color:#a12d2d;font-weight:600' : '') + '">' + (vencido ? 'Plazo de conservación vencido: eliminar sus datos (6 meses desde el ' + soloDia(c.actualizado_en.slice(0, 10)) + ')' : 'Sus datos se conservan hasta el ' + lim.toLocaleDateString('es-CO', { day: 'numeric', month: 'short', year: 'numeric' }) + ' (6 meses)') + '</div>'; })() : '') +
         (c.nota_entrevista ? '<div style="font-size:13px;white-space:pre-wrap">' + esc(c.nota_entrevista) + '</div>' : '') +
         '<div class="fila">' + (c.etapa !== 'contratado' ? '<button class="suave" data-ced="' + c.id + '">Editar</button>' : '') +
         (esAdmin && (c.etapa === 'seleccionado' || c.etapa === 'contratado') ? '<button class="suave" data-lista="' + c.id + '">📋 Lista de contratación</button>' : '') +
@@ -373,7 +375,7 @@
   }
 
   // ===== Autorización de datos (formato imprimible) =====
-  var VERSION_AUT = 'v0-borrador-2026-12-01';
+  var VERSION_AUT = 'v1-borrador-2026-12-01';
   async function llenarPersonasAut() {
     var o = '<option value="">Escoge a la persona…</option>' + candidatos.map(function (c) { return '<option value="c:' + c.id + '" data-n="' + esc(c.nombre) + '">Candidato/a: ' + esc(c.nombre) + '</option>'; }).join('');
     if (esAdmin) { var e = await sb.from('empleados').select('id,nombre_completo').eq('activo', true).order('nombre_completo'); o += (e.data || []).map(function (x) { return '<option value="e:' + x.id + '" data-n="' + esc(x.nombre_completo) + '">Trabajador/a: ' + esc(x.nombre_completo) + '</option>'; }).join(''); }
@@ -381,21 +383,30 @@
   }
   async function cargarRegistroAut() {
     var r = await sb.from('gestion_colab_autorizaciones_datos').select('*').order('registrada_en', { ascending: false }).limit(30);
-    $('#aLista').innerHTML = (r.data || []).map(function (a) { return '<div class="cand"><strong>' + esc(a.nombre_persona) + '</strong> · ' + soloDia(a.firmada_en) + ' · ' + esc(a.version) + '<div class="sub" style="margin:2px 0">Datos: ' + (a.acepta_datos ? 'sí' : 'no') + ' · Salud (aptitud): ' + (a.acepta_salud ? 'sí' : 'no') + ' · Imagen: ' + (a.acepta_imagen ? 'sí' : 'no') + '</div></div>'; }).join('');
+    $('#aLista').innerHTML = (r.data || []).map(function (a) { return '<div class="cand"><strong>' + esc(a.nombre_persona) + '</strong> · ' + soloDia(a.firmada_en) + ' · ' + esc(a.version) + ' · ' + esc({ candidato: 'Candidato', trabajador: 'Trabajador', imagen: 'Imagen', aviso: 'Aviso' }[a.tipo] || '') + '<div class="sub" style="margin:2px 0">' + (a.ubicacion_archivo ? 'Archivo: ' + esc(a.ubicacion_archivo) + ' · ' : '') + 'Datos: ' + (a.acepta_datos ? 'sí' : 'no') + ' · Salud (aptitud): ' + (a.acepta_salud ? 'sí' : 'no') + ' · Imagen: ' + (a.acepta_imagen ? 'sí' : 'no') + '</div></div>'; }).join('');
   }
-  function hojaAutorizacion(nombre, doc) {
+  function hojaAutorizacion(tipo, nombre, doc) {
     var L = function (v, ancho) { return v ? '<u>' + esc(v) + '</u>' : '<span class="lineaf" style="min-width:' + (ancho || 200) + 'px">&nbsp;</span>'; };
     var op = '☐ Autorizo &nbsp;&nbsp; ☐ No autorizo';
-    return '<div class="borrador">BORRADOR PENDIENTE DE REVISIÓN DE LA ABOGADA — ' + VERSION_AUT + '</div>' +
-      '<h1>AUTORIZACIÓN PARA EL TRATAMIENTO DE DATOS PERSONALES<br>Candidatos y trabajadores</h1>' +
-      '<p><strong>Responsable del tratamiento:</strong> ' + (empresa.razon_social ? esc(empresa.razon_social) : 'Lana Rosa Crochet') + (empresa.nit ? ', NIT ' + esc(empresa.nit) : '') + (empresa.direccion ? ', ' + esc(empresa.direccion) : '') + '. Contacto para datos personales: ' + (empresa.correo || '________________') + '.</p>' +
-      '<p>Yo, ' + L(nombre, 260) + ', identificado/a con C.C. ' + L(doc, 120) + ', en calidad de ☐ candidato/a ☐ trabajador/a, de manera libre, previa, expresa e informada y conforme a la Ley 1581 de 2012 y sus decretos reglamentarios, otorgo las siguientes autorizaciones. <strong>Cada una es independiente: puedo aceptar unas y no otras.</strong></p>' +
-      '<div class="cajaf"><strong>1. Datos personales (necesaria para la selección y la relación laboral).</strong> Identificación, contacto, hoja de vida, formación y experiencia, referencias, cuenta bancaria y afiliaciones a seguridad social. Finalidades: evaluar mi candidatura, contactarme, vincularme, afiliarme a EPS, pensión, ARL y caja de compensación, pagar mi salario y cumplir obligaciones laborales, tributarias y de seguridad social.<br>' + op + '</div>' +
-      '<div class="cajaf"><strong>2. Dato sensible de salud: solo aptitud laboral.</strong> Los datos de salud son sensibles y <u>no estoy obligado/a a autorizar su tratamiento</u>. Autorizo únicamente recibir y conservar el concepto de aptitud del examen médico de ingreso («apto» o «apto con recomendaciones») y las recomendaciones laborales, para asignar mi puesto y cumplir el Sistema de Seguridad y Salud en el Trabajo. La empresa no pedirá ni guardará diagnósticos ni historia clínica.<br>' + op + '</div>' +
-      '<div class="cajaf"><strong>3. Imagen (opcional).</strong> Uso de fotos o videos en los que aparezca, para comunicación interna y redes sociales de Lana Rosa. Esta autorización no afecta mi selección ni mi vinculación.<br>' + op + '</div>' +
-      '<p><strong>Mis derechos:</strong> conocer, actualizar y rectificar mis datos; pedir prueba de esta autorización; ser informado/a del uso de mis datos; presentar quejas ante la Superintendencia de Industria y Comercio; revocar esta autorización y solicitar la supresión de mis datos cuando no exista un deber legal o contractual de conservarlos. Puedo ejercerlos escribiendo al contacto indicado arriba. Los datos se conservarán durante el proceso, la relación laboral y los plazos que exija la ley. La política de tratamiento de datos está disponible en la empresa.</p>' +
-      '<p style="margin-top:22px">Firma: ' + L('', 200) + ' &nbsp; C.C. ' + L('', 120) + ' &nbsp; Fecha: ' + L('', 90) + '</p>' +
-      '<p>Recibido por (nombre y cargo): ' + L('', 340) + '</p>';
+    var resp = '<p><strong>Responsable del tratamiento:</strong> ' + (empresa.razon_social ? esc(empresa.razon_social) : 'Lana Rosa Crochet') + (empresa.nit ? ', NIT ' + esc(empresa.nit) : '') + (empresa.direccion ? ', ' + esc(empresa.direccion) : '') + '. Contacto para datos personales: ' + (empresa.correo || '________________') + '.</p>';
+    var politica = '<p>Declaro que he sido informado/a de que puedo consultar la Política de Tratamiento de Datos Personales de Lana Rosa Crochet en [enlace de la política] o solicitar una copia física en el local.</p>';
+    var derechos = '<p><strong>Mis derechos:</strong> conocer, actualizar y rectificar mis datos; pedir prueba de esta autorización; ser informado/a del uso de mis datos; presentar quejas ante la Superintendencia de Industria y Comercio; revocar esta autorización y solicitar la supresión de mis datos, salvo cuando exista un deber legal o contractual de conservarlos. Puedo ejercerlos escribiendo al contacto indicado arriba.</p>';
+    var firma = '<p style="margin-top:22px">Firma: ' + L('', 200) + ' &nbsp; C.C. ' + L('', 120) + ' &nbsp; Fecha: ' + L('', 90) + '</p><p>Recibido por (nombre y cargo): ' + L('', 340) + '</p>';
+    var cab = function (t, sub) { return '<div class="borrador">BORRADOR PENDIENTE DE REVISIÓN DE LA ABOGADA — ' + VERSION_AUT + '</div><h1>' + t + (sub ? '<br>' + sub : '') + '</h1>' + resp; };
+    var yo = function (calidad) { return '<p>Yo, ' + L(nombre, 260) + ', identificado/a con C.C. ' + L(doc, 120) + ', ' + calidad + ', de manera libre, previa, expresa e informada y conforme a la Ley 1581 de 2012 y sus decretos reglamentarios, otorgo las siguientes autorizaciones. <strong>Cada una es independiente: puedo aceptar unas y no otras.</strong></p>'; };
+    if (tipo === 'aviso') return '<div class="borrador">BORRADOR PENDIENTE DE REVISIÓN DE LA ABOGADA — ' + VERSION_AUT + '</div><h1>AVISO DE PRIVACIDAD<br>Postulaciones y hojas de vida</h1>' + resp +
+      '<p>Los datos que usted nos envía al postularse (nombre, contacto, hoja de vida, formación, experiencia y referencias) serán usados para evaluar su perfil, contactarlo/a y gestionar el proceso de selección. No le pedimos datos de salud ni su imagen para postularse.</p>' +
+      '<p><strong>Si no es seleccionado/a</strong>, conservaremos sus datos máximo seis (6) meses después de cerrado el proceso y luego los eliminaremos, salvo que usted autorice expresamente que los guardemos para futuras vacantes.</p>' + derechos.replace('Mis derechos', 'Sus derechos').replace(/Puedo ejercerlos/, 'Puede ejercerlos').replace(/mis datos/g, 'sus datos').replace('esta autorización', 'la autorización que haya dado') +
+      '<p>La Política de Tratamiento de Datos Personales de Lana Rosa Crochet está en [enlace de la política] y hay una copia física en el local. Al continuar con su postulación, usted declara haber leído este aviso.</p>';
+    if (tipo === 'imagen') return cab('AUTORIZACIÓN DE USO DE IMAGEN', 'Opcional') + yo('en calidad de ☐ candidato/a ☐ trabajador/a') +
+      '<div class="cajaf"><strong>Imagen y voz.</strong> Uso de fotos o videos en los que aparezca, para comunicación interna y redes sociales de Lana Rosa, mientras dure mi vinculación o hasta que revoque esta autorización. Esta autorización es <u>completamente opcional</u> y no afecta mi selección ni mi vinculación.<br>' + op + '</div>' + derechos + politica + firma;
+    if (tipo === 'trabajador') return cab('AUTORIZACIÓN PARA EL TRATAMIENTO DE DATOS PERSONALES', 'Trabajadores') + yo('en calidad de trabajador/a') +
+      '<div class="cajaf"><strong>1. Datos personales laborales.</strong> Identificación, contacto, hoja de vida e historia laboral, cuenta bancaria, afiliaciones a seguridad social y datos de mi contrato. Finalidades: administrar mi vinculación, afiliarme y reportar novedades a EPS, fondo de pensiones y cesantías, ARL y caja de compensación, liquidar y pagar mi nómina, cumplir obligaciones laborales y tributarias, gestionar el Sistema de Seguridad y Salud en el Trabajo y los beneficios derivados del contrato.<br>' + op + '</div>' +
+      '<div class="cajaf"><strong>2. Dato sensible de salud: solo aptitud laboral.</strong> Los datos de salud son sensibles y <u>no estoy obligado/a a autorizar su tratamiento</u>. Autorizo únicamente recibir y conservar el concepto de aptitud del examen médico de ingreso o periódico («apto» o «apto con recomendaciones») y las recomendaciones o restricciones necesarias para mi cargo. La empresa no pedirá ni guardará diagnósticos ni historia clínica, que custodia el prestador de salud ocupacional. Acceso restringido.<br>' + op + '</div>' +
+      '<p><strong>Quiénes reciben mis datos y para qué:</strong> el contador (nómina y obligaciones contables y tributarias), EPS, fondos de pensiones y cesantías, ARL y caja de compensación (afiliaciones, aportes y novedades), entidades bancarias (pago de nómina) y proveedores tecnológicos que almacenan o procesan la información por cuenta de Lana Rosa. Los datos se conservarán durante la relación laboral y los plazos legales aplicables.</p>' + derechos + politica + firma;
+    return cab('AUTORIZACIÓN PARA EL TRATAMIENTO DE DATOS PERSONALES', 'Candidatos') + yo('en calidad de candidato/a') +
+      '<div class="cajaf"><strong>1. Datos personales para el proceso de selección.</strong> Identificación, contacto, hoja de vida, formación, experiencia y referencias. Finalidades: evaluar mi candidatura, contactarme, verificar las referencias que indique y gestionar el proceso. Si no soy seleccionado/a, conservarán mis datos máximo seis (6) meses después de cerrado el proceso y luego los eliminarán. No se comparten con terceros, salvo las referencias que yo indique.<br>' + op + '</div>' +
+      '<div class="cajaf"><strong>2. Guardar mi hoja de vida para futuras vacantes (opcional).</strong> Autorizo conservar mis datos hasta doce (12) meses después del cierre del proceso para ser considerado/a en otras vacantes. Si no autorizo, mi participación en este proceso no se afecta.<br>' + op + '</div>' + derechos + politica + firma;
   }
   async function cargarEmpresa() {
     try { var r = await sb.from('configuracion_empresa').select('razon_social,nit,direccion,telefono').limit(1); if (r.data && r.data[0]) empresa = r.data[0]; } catch (e) { /* queda en blanco para llenar a mano */ }
@@ -455,12 +466,16 @@
         var fila = e.target.closest('[data-item]'), r = await sb.rpc('gestion_colab_contratacion_item_set', { p_candidato: $('#contratBox').dataset.cand, p_item: k, p_estado: fila.querySelector('[data-e]').value, p_fecha: fila.querySelector('[data-f]').value || null, p_resultado: fila.querySelector('[data-r]') ? (fila.querySelector('[data-r]').value || null) : null });
         if (r.error) alert(r.error.message); else { e.target.textContent = 'Guardado ✓'; }
       };
+      $('#aTipo').onchange = function () {
+        var t = this.value; $('#aDatos').parentNode.hidden = (t === 'imagen' || t === 'aviso'); $('#lFuturas').hidden = (t !== 'candidato'); $('#aSalud').parentNode.hidden = (t !== 'trabajador'); $('#aImagen').parentNode.hidden = (t !== 'imagen');
+        $('#aRegistrar').hidden = (t === 'aviso');
+      }; $('#aTipo').onchange();
       $('#aPersona').onchange = function () { var o = this.options[this.selectedIndex]; $('#aNombre').value = o && o.dataset.n ? o.dataset.n : ''; };
-      $('#aImprimir').onclick = function () { var h = $('#hojaAut'); h.innerHTML = hojaAutorizacion($('#aNombre').value.trim(), $('#aDoc').value.trim()); h.hidden = false; window.print(); h.hidden = true; };
+      $('#aImprimir').onclick = function () { var h = $('#hojaAut'); h.innerHTML = hojaAutorizacion($('#aTipo').value, $('#aNombre').value.trim(), $('#aDoc').value.trim()); h.hidden = false; window.print(); h.hidden = true; };
       $('#aRegistrar').onclick = async function () {
         var m = $('#aMsg'), p = $('#aPersona').value; m.hidden = true;
         if (!p || !$('#aNombre').value.trim()) { m.textContent = 'Escoge a la persona.'; m.style.color = '#a12d2d'; m.hidden = false; return; }
-        var r = await sb.rpc('gestion_colab_autorizacion_registrar', { p_candidato: p.indexOf('c:') === 0 ? p.slice(2) : null, p_empleado: p.indexOf('e:') === 0 ? p.slice(2) : null, p_nombre: $('#aNombre').value.trim(), p_documento: $('#aDoc').value.trim(), p_version: VERSION_AUT, p_datos: $('#aDatos').checked, p_salud: $('#aSalud').checked, p_imagen: $('#aImagen').checked, p_firmada: $('#aFecha').value });
+        var r = await sb.rpc('gestion_colab_autorizacion_registrar_v1', { p_candidato: p.indexOf('c:') === 0 ? p.slice(2) : null, p_empleado: p.indexOf('e:') === 0 ? p.slice(2) : null, p_nombre: $('#aNombre').value.trim(), p_documento: $('#aDoc').value.trim(), p_version: VERSION_AUT, p_tipo: $('#aTipo').value, p_datos: $('#aDatos').checked, p_salud: $('#aSalud').checked, p_imagen: $('#aImagen').checked, p_futuras: $('#aFuturas').checked, p_firmada: $('#aFecha').value, p_ubicacion: $('#aUbic').value.trim() || null });
         if (r.error) { m.textContent = r.error.message; m.style.color = '#a12d2d'; } else { m.textContent = 'Registrado ✓'; m.style.color = '#2e6b3a'; cargarRegistroAut(); }
         m.hidden = false;
       };
