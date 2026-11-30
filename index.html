@@ -15854,6 +15854,14 @@
   // ============================================================
   // Permisos que NO se dan por defecto: solo quedan marcados si se otorgan expresamente.
   const PERMISOS_SIN_DEFECTO = ['mkt-marketing'];
+  // Procesos del Sistema Operativo (SO): permiso de LECTURA por proceso (clave so-proceso-<CÓDIGO>). Nadie los tiene por defecto.
+  const PROCESOS_SO = [
+    ['Estratégicos', [['PE-01', 'Direccionamiento estratégico'], ['PE-02', 'Gestión de financiación'], ['PE-03', 'Gestión de alianzas y ecosistema'], ['PE-04', 'Gestión de marca y posicionamiento']]],
+    ['Misionales', [['PM-01', 'Ventas y atención al cliente'], ['PM-02', 'Producción de piezas en crochet'], ['PM-03', 'Formación (Lana Rosa Academy)'], ['PM-04', 'Venta de insumos y mercería'], ['PM-05', 'Logística de entrega y envíos']]],
+    ['De apoyo', [['PA-01', 'Gestión financiera y contable'], ['PA-02', 'Gestión de talento humano'], ['PA-03', 'Gestión de compras y proveedores'], ['PA-04', 'Gestión de inventario'], ['PA-05', 'Gestión de tecnología'], ['PA-06', 'Gestión documental'], ['PA-07', 'Gestión SST'], ['PA-08', 'Gestión ambiental']]],
+    ['Evaluación y mejora', [['PEM-01', 'Gestión de indicadores'], ['PEM-02', 'Gestión de calidad'], ['PEM-03', 'Gestión de riesgos (transversal)'], ['PEM-04', 'Mejora continua']]]
+  ];
+  const sinPermisoPorDefecto = clave => PERMISOS_SIN_DEFECTO.includes(clave) || clave.startsWith('so-proceso-');
   const CATALOGO_MODULOS = [
     { clave: 'mkt-marketing', etiqueta: '📣 Marketing y comunicación (LAROVA) — solo calendario y estadísticas' },
     { clave: 'deptoVentasGrupo', etiqueta: '🛍️ Punto de Venta (grupo completo)' },
@@ -17733,14 +17741,23 @@
         <input type="checkbox" class="chkPermisoModulo" data-clave="${m.clave}" style="width:auto;" ${(PERMISOS_SIN_DEFECTO.includes(m.clave) ? permisosActuales[m.clave] === true : permisosActuales[m.clave] !== false) ? 'checked' : ''}>
         <span style="white-space:pre;">${m.etiqueta}</span>
       </label>
-    `).join('');
+    `).join('') + `
+      <div style="margin-top:14px;padding-top:8px;border-top:2px solid #f0dfe9;font-weight:600;font-size:13px;">🧭 Sistema Operativo (SO) — solo lectura por proceso</div>
+      <div style="font-size:11.5px;color:#7a5a6b;margin:4px 0 6px;">Nadie los tiene por defecto. Marca solo los procesos que esta persona puede consultar en el SO.</div>
+    ` + PROCESOS_SO.map(([grupo, procesos]) => `
+      <div style="font-size:12px;font-weight:600;color:#a0185f;margin:8px 0 2px;">${grupo}</div>` + procesos.map(([codigo, nombre]) => `
+      <label style="display:flex;align-items:center;gap:8px;padding:6px 0;font-size:12.5px;font-weight:400;border-bottom:1px solid #f4eef2;">
+        <input type="checkbox" class="chkPermisoModulo" data-clave="so-proceso-${codigo}" style="width:auto;" ${permisosActuales['so-proceso-' + codigo] === true ? 'checked' : ''}>
+        <span>${codigo} · ${nombre}</span>
+      </label>`).join('')).join('');
 
     document.getElementById('panelPermisosUsuario').scrollIntoView({ behavior: 'smooth' });
   }
 
   async function guardarPermisosUsuarioActual() {
     if (!usuarioPermisosAbiertoId) return;
-    const permisos = Array.from(document.querySelectorAll('.chkPermisoModulo')).map(chk => ({
+    // De los procesos del SO solo se guardan los marcados (sin permiso es lo normal: no hace falta una fila en «no»).
+    const permisos = Array.from(document.querySelectorAll('.chkPermisoModulo')).filter(chk => chk.checked || !chk.dataset.clave.startsWith('so-proceso-')).map(chk => ({
       modulo_clave: chk.dataset.clave,
       otorgado: chk.checked
     }));
@@ -17763,7 +17780,7 @@
       body: JSON.stringify({ user_id: usuarioPermisosAbiertoId, permisos: [] })
     });
     if (!resp.ok) { mostrarMensaje('mensajePermisosUsuario', 'No se pudo restablecer.', 'error'); return; }
-    document.querySelectorAll('.chkPermisoModulo').forEach(chk => chk.checked = !PERMISOS_SIN_DEFECTO.includes(chk.dataset.clave));
+    document.querySelectorAll('.chkPermisoModulo').forEach(chk => chk.checked = !sinPermisoPorDefecto(chk.dataset.clave));
     mostrarMensaje('mensajePermisosUsuario', '✅ Permisos personalizados eliminados. Ahora se rige solo por su rol.', 'exito');
   }
 
