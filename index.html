@@ -6405,9 +6405,11 @@
     actualizarIndicadorOffline();
   }
 
-  function encolarVentaOffline(cuerpoVenta, feQuiere, feriaId) {
+  // clientePendiente: datos del cliente que NO se pudieron guardar por falta de internet (solo existe si el
+  // cliente autorizó el tratamiento de sus datos). Se envían al reconectar y se borran de la cola.
+  function encolarVentaOffline(cuerpoVenta, feQuiere, feriaId, clientePendiente) {
     const cola = obtenerColaOffline();
-    cola.push({ id: 'offline-' + Date.now() + '-' + Math.random().toString(36).slice(2), cuerpo: cuerpoVenta, feQuiere: feQuiere ?? null, feriaId: feriaId || null, guardadaEn: new Date().toISOString() });
+    cola.push({ id: 'offline-' + Date.now() + '-' + Math.random().toString(36).slice(2), cuerpo: cuerpoVenta, feQuiere: feQuiere ?? null, feriaId: feriaId || null, clientePendiente: clientePendiente || null, guardadaEn: new Date().toISOString() });
     guardarColaOffline(cola);
   }
 
@@ -6488,6 +6490,19 @@
             await finalizarVentaSincronizada(venta, previa.consecutivo);
             seDescartoAlguna = true;
             continue;
+          }
+
+          // 1b) Si quedó un cliente por guardar (se vendió sin internet), se guarda primero y se enlaza a la venta.
+          if (venta.clientePendiente && !venta.cuerpo.tercero_id) {
+            const respCliente = await fetch(WORKER_URL + '/api/pos/clientes', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + sesionActual.token },
+              body: JSON.stringify(venta.clientePendiente)
+            }); // si no hay internet lanza error → la venta sigue en espera con su cliente
+            let datosCliente = {};
+            try { datosCliente = await respCliente.json(); } catch { /* sin cuerpo */ }
+            if (respCliente.ok && datosCliente.tercero_id) venta.cuerpo.tercero_id = datosCliente.tercero_id;
+            venta.clientePendiente = null; // si el servidor lo rechazó, la venta sigue sin cliente (igual que en línea)
           }
 
           // 2) No está: se envía.
@@ -8629,22 +8644,30 @@
         mostrarMensaje('mensajeVenta', 'El cliente no autorizó el tratamiento de sus datos — la venta se registra sin guardar su nombre, teléfono o correo.', 'error');
       }
 
+      let clientePendiente = null; // datos del cliente por guardar cuando vuelva el internet
       if (clienteNombre && (clienteTelefono || clienteCorreo) && clienteAceptaDatos) {
-        const clienteResp = await fetch(WORKER_URL + '/api/pos/clientes', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + sesionActual.token },
-          body: JSON.stringify({
-            nombre: clienteNombre,
-            telefono: clienteTelefono || null,
-            correo: clienteCorreo || null,
-            identificacion: clienteIdentificacion || null,
-            direccion: clienteDireccion || null,
-            ciudad: clienteCiudad || null
-          })
-        });
-        const clienteDatos = await clienteResp.json();
-        if (clienteResp.ok) {
-          terceroId = clienteDatos.tercero_id;
+        const datosCliente = {
+          nombre: clienteNombre,
+          telefono: clienteTelefono || null,
+          correo: clienteCorreo || null,
+          identificacion: clienteIdentificacion || null,
+          direccion: clienteDireccion || null,
+          ciudad: clienteCiudad || null
+        };
+        try {
+          const clienteResp = await fetch(WORKER_URL + '/api/pos/clientes', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + sesionActual.token },
+            body: JSON.stringify(datosCliente)
+          });
+          const clienteDatos = await clienteResp.json();
+          if (clienteResp.ok) {
+            terceroId = clienteDatos.tercero_id;
+          }
+        } catch {
+          // Sin internet: antes esto cancelaba TODA la venta. Ahora la venta sigue (se encola con los
+          // datos del cliente, que se guardan al reconectar).
+          clientePendiente = datosCliente;
         }
       }
       // Centro de costo por defecto: Tienda Física (POS) — código '01'.
@@ -8698,6 +8721,8 @@
       const feANombre = document.querySelector('input[name="feQuiere"]:checked')?.value || 'consumidor_final';
       let resp, datos;
       try {
+        // Si el cliente no se pudo guardar por falta de internet, se va directo a la cola (no se vende sin su cliente).
+        if (clientePendiente) throw new TypeError('sin conexión al guardar el cliente');
         resp = await fetch(WORKER_URL + '/api/pos/ventas', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + sesionActual.token },
@@ -8707,8 +8732,8 @@
       } catch (errorRed) {
         // No hubo forma de contactar al servidor (sin internet en este momento):
         // se guarda la venta localmente en vez de perderla, y se avisa al cajero.
-        encolarVentaOffline(cuerpoVenta, feANombre, modoFeria ? feriaActivaId : null);
-        mostrarMensaje('mensajeVenta', '📴 Sin conexión — la venta quedó guardada en este dispositivo y se enviará sola apenas vuelva el internet. No cierres esta pantalla en el navegador sin haber sincronizado.', 'exito');
+        encolarVentaOffline(cuerpoVenta, feANombre, modoFeria ? feriaActivaId : null, clientePendiente);
+        mostrarMensaje('mensajeVenta', '📴 Sin conexión — la venta quedó guardada en este dispositivo' + (clientePendiente ? ' (con los datos del cliente)' : '') + ' y se enviará sola apenas vuelva el internet. No cierres esta pantalla en el navegador sin haber sincronizado.', 'exito');
         carrito = [];
         document.getElementById('checkPedidoMarketplace').checked = false;
         document.getElementById('bloqueEnvioMarketplace').classList.add('oculto');
