@@ -9,7 +9,7 @@ Quién lo hace: **Manuela** con **su propia cuenta** (rol cajero + Líder de Tie
 | A1 | Cuenta de Manuela (Laura Manuela Hoyos Correa): rol **cajero** + **Líder de Tienda** (Tienda/Mercería) | ✅ Existe y tiene los roles. ⚠️ **Nunca ha entrado desde el 18-jun** y su correo empieza con "caje…" (parece una cuenta genérica de cajero): confirmar que es suya y que sabe su contraseña |
 | A2 | Arreglo de la sesión sin internet (PR #249) | ✅ Ya publicado (28/30-nov) |
 | A3 | Anular venta devuelve la plata a la caja | ✅ Ya arreglado (24-nov, PR #214); verificado hoy en la base |
-| A4 | **Código de autorización para anular** (paso 6) | 🔴 **No existe ninguno.** Crear en **Talento Humano → Códigos → "Crear código"**: nombre "Manuela Hoyos (Líder de Tienda)" (o el de Sara), departamento *General* o *Tienda/Mercería*, y un PIN de 4+ caracteres. Lo crea **Sara o Jennifer**, no Claude |
+| A4 | **Códigos de autorización** (paso 6). **No son para las compras** (las compras usan "autorizaciones de compra" aparte): sirven para **anular una venta, devolver dinero, cambiar un artículo, cuando un cajero se vende a sí mismo y para que los líderes autoricen traslados de stock**. Deben ser **dos**: uno de **Sara** (departamento *General*) y uno de **Manuela** (*Tienda/Mercería*) | 🔴 **No existe ninguno.** Cada una lo crea en **Talento Humano → Códigos → "Crear código"** (nombre, departamento y un PIN propio de 4+ caracteres). Nunca se guardan en texto plano ni se pueden volver a ver: **no compartirlos por chat**. Los crean **Sara o Jennifer**, no Claude |
 | A5 | Turno de Sara del 13-nov sigue **abierto** | 🟡 Cerrarlo antes con efectivo contado **$0** |
 | A6 | Tarjeta / Wompi (paso 4): hoy el ERP la contabiliza en **Bancolombia**, que **no recibe pagos** | 🟡 Decidir a qué cuenta va. Si no está decidido, **saltar el paso 4** |
 | A7 | Un producto barato con stock (ej. Gato Separador de Libros, $8.000) y las **facturas de prueba**: se reversan con **nota crédito**, sin borrar nada | ✅ acordado |
@@ -34,7 +34,7 @@ Quién lo hace: **Manuela** con **su propia cuenta** (rol cajero + Líder de Tie
 ☐ **5. Facturas.** Por facturar → "📋 Datos para la DIAN" de las ventas 2 y 3 → emitir en el portal de la DIAN → "📤 Subir factura de la DIAN (ZIP o XML)".
    Debe pasar: la venta sale de "Por facturar" y queda con su factura. *Cada factura de prueba se reversa después con nota crédito (no se borra).*
 
-☐ **6. Anular la venta 1.** Historial de ventas → venta 1 → "❌ Anular venta" → "¿Seguro?" → escribir el **código de autorización**. (Solo se puede anular dentro del **mismo turno**.)
+☐ **6. Anular la venta 1.** Historial de ventas → venta 1 → "❌ Anular venta" → "¿Seguro?" → **Sara (o Jennifer) escribe su código de autorización** (Manuela no se autoriza a sí misma). (Solo se puede anular dentro del **mismo turno**.) *Opcional: anular otra venta de prueba con el código de Manuela para ver si el de su departamento también funciona.*
    Debe pasar: la venta queda **anulada**, el stock sube 1 y el **efectivo esperado baja $8.000**.
 
 ☐ **7. Sin internet.** Con el ERP abierto, **apagar el internet** (wifi/cable) unos minutos. Hacer la **Venta 4, efectivo $8.000** (otro cliente de prueba, sin datos).
