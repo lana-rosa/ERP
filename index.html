@@ -2462,6 +2462,7 @@
       <div id="feCarpetaPanel" style="font-size:12.5px;line-height:1.55;margin-top:6px;"></div>
     </div>
     <div class="mensaje" id="mensajeFePend"></div>
+    <div id="feContingencia"></div>
     <div id="feListaPendientes"><div class="cargando">Cargando...</div></div>
   </div>
 
@@ -6463,6 +6464,11 @@
     if (venta.feriaId && consecutivo) { try { await supabaseClient.rpc('fn_marcar_venta_feria', { p_consecutivo: consecutivo, p_feria_id: venta.feriaId }); } catch { /* se puede asociar luego */ } }
     if (venta.feQuiere !== null && venta.feQuiere !== undefined) {
       try { if (consecutivo) await supabaseClient.rpc('fn_fe_marcar_preferencia', { p_consecutivo: consecutivo, p_quiere: true, p_a_nombre_de: (venta.feQuiere === 'cliente' ? 'cliente' : 'consumidor_final') }); } catch { /* se puede marcar luego en Por facturar */ }
+    }
+    // Una venta que estuvo en espera por falta de internet queda en CONTINGENCIA: se guarda la hora real de la venta
+    // para controlar el plazo de 48 h de su factura (Por facturar → ⏱️ Contingencia). Si falla, se puede marcar a mano.
+    if (consecutivo && venta.guardadaEn) {
+      try { await supabaseClient.rpc('fn_fe_marcar_contingencia_consecutivo', { p_consecutivo: consecutivo, p_vendida_en: venta.guardadaEn, p_motivo: 'Venta registrada sin conexión a internet' }); } catch { /* se puede marcar luego en Por facturar */ }
     }
   }
 
@@ -25454,6 +25460,68 @@
     return lineas.join('\n');
   }
 
+  // ---- Contingencia: control del plazo de 48 h para emitir la factura -------------------------------
+  let cacheFeContingencia = [];
+
+  async function cargarFeContingencia() {
+    try {
+      cacheFeContingencia = await llamarReporteContable('fn_fe_contingencia_pendientes', {});
+    } catch {
+      cacheFeContingencia = []; // sin conexión o función aún no instalada: el panel simplemente no aparece
+    }
+    renderizarFeContingencia();
+  }
+
+  function renderizarFeContingencia() {
+    const cont = document.getElementById('feContingencia');
+    if (!cont) return;
+    const lista = cacheFeContingencia || [];
+    if (!lista.length) { cont.innerHTML = ''; return; }
+    const fmt = (iso) => new Date(iso).toLocaleString('es-CO', { timeZone: 'America/Bogota', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+    const etiqueta = (x) => {
+      const h = Math.abs(Number(x.horas_restantes));
+      if (x.estado === 'vencida') return `<span style="background:var(--rojo-error);color:#fff;border-radius:6px;padding:2px 8px;font-size:11.5px;font-weight:700;">🔴 VENCIDA hace ${h} h</span>`;
+      if (x.estado === 'urgente') return `<span style="background:#e67e22;color:#fff;border-radius:6px;padding:2px 8px;font-size:11.5px;font-weight:700;">🟠 Quedan ${h} h</span>`;
+      return `<span style="background:var(--verde-exito);color:#fff;border-radius:6px;padding:2px 8px;font-size:11.5px;font-weight:700;">🟢 Quedan ${h} h</span>`;
+    };
+    const vencidas = lista.filter(x => x.estado === 'vencida').length;
+    cont.innerHTML = `
+      <div class="panel" style="max-width:none;max-height:none;margin-bottom:14px;border-left:4px solid ${vencidas ? 'var(--rojo-error)' : '#e67e22'};">
+        <div style="font-weight:700;">⏱️ Contingencia: plazo para emitir la factura (${lista.length})</div>
+        <div style="font-size:12px;opacity:.75;margin:4px 0 8px;">Ventas que no se pudieron facturar en el momento. Plazo prudente: <strong>48 horas desde la venta</strong>. Al registrar la factura emitida, la venta sale sola de esta lista.</div>
+        ${lista.map((x, i) => `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 0;border-top:1px solid #f1e6ee;">
+            <div style="min-width:0;">
+              <div style="font-weight:600;font-size:13px;">${ORIGEN_VENTA_FE[x.origen] || escaparHtml(x.origen)} · ${escaparHtml(x.consecutivo || '')} · ${formatearMoneda(x.total)}</div>
+              <div style="font-size:11.5px;opacity:.75;">Vendida: ${fmt(x.vendida_en)} · Límite: <strong>${fmt(x.fecha_limite)}</strong>${x.motivo ? ' · ' + escaparHtml(x.motivo) : ''}</div>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+              ${etiqueta(x)}
+              ${esRolFe('administrador') ? `<button class="btn-mini desactivar" style="flex:0 0 auto;padding:4px 8px;" title="Quitar la marca (si se marcó por error)" onclick="quitarContingenciaFe(${i})">✖</button>` : ''}
+            </div>
+          </div>`).join('')}
+      </div>`;
+  }
+
+  async function marcarContingenciaFe(origen, origenId) {
+    const ok = await pedirConfirmacionModal('¿Marcar esta venta como CONTINGENCIA? Se empieza a contar el plazo de 48 horas para emitir su factura, desde la hora de la venta. Úsalo solo si de verdad no se pudo facturar por una falla (internet o portal de la DIAN).', 'Sí, marcar contingencia');
+    if (!ok) return;
+    const { error } = await supabaseClient.rpc('fn_fe_marcar_contingencia', { p_origen: origen, p_origen_id: origenId, p_vendida_en: null, p_motivo: 'Marcada a mano en Por facturar' });
+    if (error) { mostrarMensaje('mensajeFePend', 'No se pudo marcar: ' + error.message, 'error'); return; }
+    mostrarMensaje('mensajeFePend', '⏱️ Venta marcada como contingencia: ya aparece en el panel con su hora límite.', 'exito');
+    cargarFeContingencia();
+  }
+
+  async function quitarContingenciaFe(indice) {
+    const x = cacheFeContingencia[indice];
+    if (!x) return;
+    const ok = await pedirConfirmacionModal(`¿Quitar la marca de contingencia de ${x.consecutivo || 'esta venta'}? Úsalo solo si se marcó por error. La venta sigue en "Por facturar".`, 'Sí, quitar marca');
+    if (!ok) return;
+    const { error } = await supabaseClient.rpc('fn_fe_quitar_contingencia', { p_origen: x.origen, p_origen_id: x.origen_id });
+    if (error) { mostrarMensaje('mensajeFePend', 'No se pudo quitar: ' + error.message, 'error'); return; }
+    cargarFeContingencia();
+  }
+
   async function cargarFePendientes() {
     const cont = document.getElementById('feListaPendientes');
     cont.innerHTML = '<div class="cargando">Cargando...</div>';
@@ -25462,6 +25530,7 @@
       const lista = await llamarReporteContable('fn_fe_ventas', { p_desde: document.getElementById('feDesde').value, p_hasta: document.getElementById('feHasta').value, p_solo_pendientes: !soloRecibo });
       // Modo recibo: ventas que no llevan factura (anteriores a la obligación o que el cliente no pidió).
       cacheFePendientes = soloRecibo ? lista.filter(v => v.quiere_factura === false && !v.documento) : lista;
+      cargarFeContingencia(); // panel del plazo de 48 h (no bloquea la lista)
     } catch (e) {
       cont.innerHTML = `<div class="cargando">No se pudo cargar: ${escaparHtml(e.message)}</div>`;
       return;
@@ -25504,6 +25573,7 @@
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
             ${modoRecibo ? '' : `<button class="btn-mini editar" style="flex:0 0 auto;padding:7px 12px;" onclick="alternarAccionFe('${clave}:datos')">📋 Datos para la DIAN</button>`}
             ${modoRecibo ? '' : `<button class="btn-mini" style="flex:0 0 auto;padding:7px 12px;background:var(--verde-exito);color:#fff;" onclick="alternarAccionFe('${clave}:registrar')">✅ Registrar factura emitida</button>`}
+            ${modoRecibo ? '' : `<button class="btn-mini editar" style="flex:0 0 auto;padding:7px 12px;" title="No se pudo facturar por una falla de internet o de la DIAN: empieza a contar el plazo de 48 horas" onclick="marcarContingenciaFe('${v.origen}', '${v.origen_id}')">⏱️ Marcar contingencia</button>`}
             <button class="btn-mini editar" style="flex:0 0 auto;padding:7px 12px;" title="Comprobante de venta de Lana Rosa con la fecha de la venta (no es factura electrónica)" onclick="imprimirReciboVentaFe('${v.origen}', '${v.origen_id}')">🖨️ Recibo de venta</button>
             ${esRolFe('administrador') ? `<button class="btn-mini editar" style="flex:0 0 auto;padding:7px 12px;" title="Completar o corregir los datos del cliente antes de emitir la factura" onclick="abrirEditarClienteFe('${v.origen}', '${v.origen_id}')">✏️ Datos del cliente</button>` : ''}
           </div>

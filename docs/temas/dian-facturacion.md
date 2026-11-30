@@ -10,3 +10,4 @@
 - Pendiente de Sara: numeración de documento soporte, primer respaldo y vigencia de la resolución.
 - Pendiente del contador: aplicabilidad del documento soporte.
 - Ideas no hechas: ingesta de facturas por correo (`docs/factura-por-correo/`, solo borrador).
+- 1-dic-2026 (en rama, sin publicar): control del plazo de 48 h de ventas en contingencia (`fe_contingencia`, `fn_fe_marcar_contingencia`, `fn_fe_marcar_contingencia_consecutivo`, `fn_fe_quitar_contingencia`, `fn_fe_contingencia_pendientes`; panel en Por facturar). Ver `docs/temas/protocolo-sin-internet.md`.
