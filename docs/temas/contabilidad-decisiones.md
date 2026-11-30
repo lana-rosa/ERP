@@ -111,6 +111,11 @@ Alerta: la reunión dice honorarios del contador $350.000 al mes; la propuesta d
 - **Aplicado en la base (con el sí de Sara):** medio `breb` pasó de Davivienda a **Nequi (111010)**. Hoy `medios_pago_cuenta` tiene `nequi` y `breb`, ambos → Nequi 111010.
 - **También aplicado (24-nov, sí de Sara):** `transferencia` → Nequi 111010; la cuenta «Davivienda ahorros» (111015) quedó **desactivada** (sin borrar, sin movimientos). `medios_pago_cuenta` = nequi, breb y transferencia → Nequi. **Falta:** tarjeta y Wompi (cuando Wompi apruebe el cambio) siguen por defecto en Bancolombia 111005; y Bancolombia sigue marcada «general» y predeterminada: pasarla a uso «Fondo Emprender» y dejar Nequi como predeterminada (con el sí de Sara). Pregunta para el contador (20-nov, punto 7): el Nequi de la operación no debe mezclarse con gastos personales; límites de Nequi.
 
+### Bancos cerrados el 30-nov-2026 (sí de Jennifer en este chat)
+- Wompi confirmó el cambio: los pagos llegan al Nequi 320 507 2801 (111010). Aplicado en la base: medio `wompi` → Nequi; tarjeta débito/crédito y Daviplata ya iban a Nequi (29-nov). Todos los medios (nequi, breb, transferencia, daviplata, tarjetas, wompi) → Nequi 111010; probado: `fn_cuenta_banco_medio('wompi')` = 111010.
+- Nequi quedó **predeterminada** y con nota actualizada; Bancolombia pasó a uso **fondo_emprender** (UPDATE directo, no hay función para eso) y su cuenta del PUC ahora se llama «Bancos — Fondo Emprender: Bancolombia ****7905». Davivienda sigue desactivada.
+- Falta: extracto y conciliación solo del Fondo (Bancolombia) para el informe mensual.
+
 ## Texto de arranque para un chat NUEVO de Contabilidad
 ```
 TEMA: Contabilidad (archivo: docs/temas/contabilidad-decisiones.md)
