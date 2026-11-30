@@ -17735,6 +17735,8 @@
 
     const resp = await fetch(WORKER_URL + '/api/pos/usuarios/permisos?user_id=' + userId, { headers: { Authorization: 'Bearer ' + sesionActual.token } });
     const permisosActuales = resp.ok ? Object.fromEntries((await resp.json()).permisos.map(p => [p.modulo_clave, p.otorgado])) : {};
+    const vencSo = {};
+    try { const { data: vv } = await supabaseClient.from('so_acceso_vencimiento').select('clave,vence_en').eq('user_id', userId); (vv || []).forEach(x => { vencSo[x.clave] = x.vence_en; }); } catch (e) { /* sin fechas */ }
 
     document.getElementById('listaPermisosModulos').innerHTML = CATALOGO_MODULOS.map(m => `
       <label style="display:flex;align-items:center;gap:8px;padding:6px 0;font-size:12.5px;font-weight:400;border-bottom:1px solid #f4eef2;">
@@ -17748,7 +17750,8 @@
       <div style="font-size:12px;font-weight:600;color:#a0185f;margin:8px 0 2px;">${grupo}</div>` + procesos.map(([codigo, nombre]) => `
       <label style="display:flex;align-items:center;gap:8px;padding:6px 0;font-size:12.5px;font-weight:400;border-bottom:1px solid #f4eef2;">
         <input type="checkbox" class="chkPermisoModulo" data-clave="so-proceso-${codigo}" style="width:auto;" ${permisosActuales['so-proceso-' + codigo] === true ? 'checked' : ''}>
-        <span>${codigo} · ${nombre}</span>
+        <span style="flex:1;">${codigo} · ${nombre}</span>
+        <span style="font-size:11px;color:#7a5a6b;">vence el <input type="date" class="fechaVenceSo" data-clave="so-proceso-${codigo}" value="${vencSo['so-proceso-' + codigo] || ''}" style="width:auto;padding:2px 4px;font-size:11px;"></span>
       </label>`).join('')).join('');
 
     document.getElementById('panelPermisosUsuario').scrollIntoView({ behavior: 'smooth' });
@@ -17768,6 +17771,14 @@
       body: JSON.stringify({ user_id: usuarioPermisosAbiertoId, permisos })
     });
     if (!resp.ok) { mostrarMensaje('mensajePermisosUsuario', 'No se pudieron guardar los permisos.', 'error'); return; }
+    // Fechas de vencimiento de los accesos al SO (tabla aparte: el guardado de arriba reescribe las filas de permisos).
+    let falloVence = false;
+    for (const inp of document.querySelectorAll('.fechaVenceSo')) {
+      const marcado = document.querySelector(`.chkPermisoModulo[data-clave="${inp.dataset.clave}"]`).checked;
+      const { error } = await supabaseClient.rpc('fn_so_acceso_fijar_vencimiento', { p_user: usuarioPermisosAbiertoId, p_clave: inp.dataset.clave, p_vence: marcado && inp.value ? inp.value : null });
+      if (error) falloVence = true;
+    }
+    if (falloVence) { mostrarMensaje('mensajePermisosUsuario', '⚠️ Los permisos se guardaron, pero no todas las fechas de vencimiento.', 'error'); return; }
     mostrarMensaje('mensajePermisosUsuario', '✅ Permisos guardados. Se aplicarán la próxima vez que esa persona inicie sesión (o si ya tiene una sesión abierta, al recargar la página).', 'exito');
   }
 
@@ -17781,6 +17792,7 @@
     });
     if (!resp.ok) { mostrarMensaje('mensajePermisosUsuario', 'No se pudo restablecer.', 'error'); return; }
     document.querySelectorAll('.chkPermisoModulo').forEach(chk => chk.checked = !sinPermisoPorDefecto(chk.dataset.clave));
+    for (const inp of document.querySelectorAll('.fechaVenceSo')) { if (inp.value) await supabaseClient.rpc('fn_so_acceso_fijar_vencimiento', { p_user: usuarioPermisosAbiertoId, p_clave: inp.dataset.clave, p_vence: null }); inp.value = ''; }
     mostrarMensaje('mensajePermisosUsuario', '✅ Permisos personalizados eliminados. Ahora se rige solo por su rol.', 'exito');
   }
 
