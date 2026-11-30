@@ -1,0 +1,62 @@
+# Ensayo completo de caja — apertura del 13-dic-2026
+Quién lo hace: **Manuela** con **su propia cuenta** (rol cajero + Líder de Tienda). Quién acompaña: Jennifer / Sara (y Claude revisa la base al final, solo lectura).
+**Cuándo:** una fecha entre semana, **NO** el sábado de 9 a. m. a 7 p. m. **ni el 12 y 13-dic**. Fecha elegida: ______________
+
+---
+## A. ANTES DEL ENSAYO (lo prepara el equipo, no Manuela) — estado al 1-dic
+| # | Qué | Estado |
+|---|---|---|
+| A1 | Cuenta de Manuela (Laura Manuela Hoyos Correa): rol **cajero** + **Líder de Tienda** (Tienda/Mercería) | ✅ Existe y tiene los roles. ⚠️ **Nunca ha entrado desde el 18-jun** y su correo empieza con "caje…" (parece una cuenta genérica de cajero): confirmar que es suya y que sabe su contraseña |
+| A2 | Arreglo de la sesión sin internet (PR #249) | ✅ Ya publicado (28/30-nov) |
+| A3 | Anular venta devuelve la plata a la caja | ✅ Ya arreglado (24-nov, PR #214); verificado hoy en la base |
+| A4 | **Códigos de autorización** (paso 6). **No son para las compras** (las compras usan "autorizaciones de compra" aparte): sirven para **anular una venta, devolver dinero, cambiar un artículo, cuando un cajero se vende a sí mismo y para que los líderes autoricen traslados de stock**. Deben ser **dos**: uno de **Sara** (departamento *General*) y uno de **Manuela** (*Tienda/Mercería*) | 🔴 **No existe ninguno.** Cada una lo crea en **Talento Humano → Códigos → "Crear código"** (nombre, departamento y un PIN propio de 4+ caracteres). Nunca se guardan en texto plano ni se pueden volver a ver: **no compartirlos por chat**. Los crean **Sara o Jennifer**, no Claude |
+| A5 | Turno de Sara del 13-nov sigue **abierto** | 🟡 Cerrarlo antes con efectivo contado **$0** |
+| A6 | Tarjeta / Wompi (paso 4): hoy el ERP la contabiliza en **Bancolombia**, que **no recibe pagos** | 🟡 Decidir a qué cuenta va. Si no está decidido, **saltar el paso 4** |
+| A7 | Un producto barato con stock (ej. Gato Separador de Libros, $8.000) y las **facturas de prueba**: se reversan con **nota crédito**, sin borrar nada | ✅ acordado |
+| A8 | Datáfono / QR de Wompi listo | ❓ confirmar |
+
+---
+## B. LISTA PARA IMPRIMIR (Manuela, paso a paso)
+> Usa siempre el **mismo producto barato** (ej. $8.000). Anota la hora de cada paso. **No cierres ni recargues la pestaña del ERP** durante todo el ensayo.
+
+☐ **1. Abrir turno.** Punto de venta → Turno de caja → efectivo inicial **$50.000** → "Abrir turno".
+   Debe pasar: queda el turno activo con $50.000.
+
+☐ **2. Venta 1, efectivo.** 1 producto, factura a **Consumidor final**, pago **Efectivo** $8.000, "Confirmar venta".
+   Debe pasar: sale el recibo; el stock baja 1.
+
+☐ **3. Venta 2, Nequi / Bre-B.** Misma venta, pago **Nequi / Bre-B** $8.000. Pagar a la llave **320 507 2801** (LANA ROSA CROCHET) y **ver el pago en la app de Nequi** antes de confirmar.
+   Debe pasar: queda como Nequi (va a la cuenta Nequi, **no** a la caja de efectivo).
+
+☐ **4. Venta 3, tarjeta o QR de Wompi** (solo si A6 y A8 están listos). Pago **Tarjeta débito/crédito** $8.000.
+   Debe pasar: queda registrada con ese medio.
+
+☐ **5. Facturas.** Por facturar → "📋 Datos para la DIAN" de las ventas 2 y 3 → emitir en el portal de la DIAN → "📤 Subir factura de la DIAN (ZIP o XML)".
+   Debe pasar: la venta sale de "Por facturar" y queda con su factura. *Cada factura de prueba se reversa después con nota crédito (no se borra).*
+
+☐ **6. Anular la venta 1.** Historial de ventas → venta 1 → "❌ Anular venta" → "¿Seguro?" → **Sara (o Jennifer) escribe su código de autorización** (Manuela no se autoriza a sí misma). (Solo se puede anular dentro del **mismo turno**.) *Opcional: anular otra venta de prueba con el código de Manuela para ver si el de su departamento también funciona.*
+   Debe pasar: la venta queda **anulada**, el stock sube 1 y el **efectivo esperado baja $8.000**.
+
+☐ **7. Sin internet.** Con el ERP abierto, **apagar el internet** (wifi/cable) unos minutos. Hacer la **Venta 4, efectivo $8.000** (otro cliente de prueba, sin datos).
+   Debe pasar: aviso "📴 Sin conexión — la venta quedó guardada…" y el aviso rojo de ventas sin guardar. **No sale recibo del ERP** (usar el talonario). **No cerrar ni recargar.**
+   **Volver el internet:** esperar hasta 1 minuto (o tocar el aviso rojo). Debe pasar: el aviso rojo desaparece y la venta aparece **UNA sola vez** en el Historial.
+
+☐ **8. Cerrar el turno.** Contar el **efectivo físico** y escribirlo en "Cerrar turno".
+   Debe pasar: esperado = $50.000 (base) + $8.000 (venta 4) = **$58.000**, diferencia **$0**. (La venta 1 anulada no cuenta; Nequi y tarjeta no son efectivo.)
+
+**Si algo falla:** no repetir la venta. Copiar el mensaje exacto (o captura) y avisar a Jennifer/Sara.
+
+---
+## C. REVISIÓN EN LA BASE (Claude, solo lectura, después del ensayo)
+1. `ventas_pos`: 4 ventas del turno (3 completadas + 1 anulada), consecutivos seguidos y sin duplicados.
+2. `ventas_pos_pagos`: medios efectivo / nequi / tarjeta / efectivo; la marca `[LR#…]` está en la referencia (confirma que el Worker la guarda y la protección anti-duplicado funciona).
+3. Contabilidad: asientos de cada venta cuadrados; el cobro Nequi en la cuenta **111010**; asiento de reversa de la venta anulada.
+4. Caja: `fn_efectivo_turno` y `cajas_departamentales` (el saldo vuelve a bajar $8.000 al anular); movimientos de caja.
+5. Inventario: stock del producto = inicial − 4 + 1 (anulada).
+6. Facturas: `documentos_electronicos` con las facturas subidas; ventas sin factura quedan en Por facturar.
+7. Turno: cierre con esperado $58.000, declarado $58.000, diferencia $0; `reportes_turno` sin novedad.
+8. Resultado en **3 líneas**: qué salió bien / qué falló / qué toca arreglar.
+
+## D. DESPUÉS
+- Reversar las facturas de prueba con **nota crédito** (no borrar). Dejar anotado qué número de factura y de nota crédito.
+- Anotar el resultado en `docs/temas/ventas-pos.md` y en `docs/PENDIENTES.md`.

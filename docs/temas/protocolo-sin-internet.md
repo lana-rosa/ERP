@@ -56,7 +56,7 @@ Jennifer · Sara · proveedor de internet: *(poner nombre y teléfono)* · conta
 - **Nequi/Bre-B:** el ERP solo anota el medio; la confirmación está en la app Nequi (necesita datos del celular). El cobro se registra como `nequi` al reconectar.
 
 ### Facturación (resumen, ver `docs/auditoria-dian-software-propio.md`)
-Hoy se emite en el portal gratuito de la DIAN (necesita internet) y se registra en el ERP. La factura de contingencia solo vale con **falla tecnológica real**, con **numeración de contingencia autorizada antes**, y se transmite dentro de **48 horas** desde que se supere el problema. El ERP solo marca "contingencia" y **no controla las 48 horas**.
+Hoy se emite en el portal gratuito de la DIAN (necesita internet) y se registra en el ERP. La factura de contingencia solo vale con **falla tecnológica real**, con **numeración de contingencia autorizada antes**, y se transmite dentro de **48 horas** desde que se supere el problema. El ERP solo marca "contingencia" y **no controla las 48 horas**. **Preparado en la rama (sw v104; migración `docs/migraciones/2026-12-01-contingencia-plazo-48h.sql` SIN aplicar; pendiente de publicar con el sí directo):** tabla `fe_contingencia` + 4 funciones; panel "⏱️ Contingencia: plazo para emitir la factura" en Por facturar con semáforo (🟢 en plazo, 🟠 quedan <12 h, 🔴 vencida); las ventas que estuvieron en espera por falta de internet se marcan solas con su hora real de venta; botón "⏱️ Marcar contingencia" por venta para marcar a mano (p. ej. si cayó el portal de la DIAN); al registrar la factura emitida la venta sale sola del panel. **Plazo prudente: 48 h desde la venta** (la norma habla de 48 h desde que se supere la falla, que puede ser después; contar desde la venta nunca vence más tarde que el plazo legal). Pendiente: confirmar con el contador y, si dice otra cosa, cambiar `plazo_horas`/la regla.
 
 ---
 ## 3. LO QUE FALTA EN EL ERP (propuestas; cada cambio necesita el "sí" de Sara/Jennifer)
@@ -65,7 +65,7 @@ Hoy se emite en el portal gratuito de la DIAN (necesita internet) y se registra 
 3. ✅ (en rama, v103) **Que guardar datos del cliente no bloquee la venta sin internet**: la venta se encola con los datos del cliente y se guardan al reconectar.
 4. ✅ (en rama, v101) **Guardar las librerías en el service worker** para que recargar sin internet sí abra la app. Si se cambia una versión de librería en `index.html`, cambiarla también en `LIBRERIAS_EXTERNAS` de `sw.js` y subir `CACHE_NAME`.
 5. 🟡 **Recibo de contingencia** impreso desde el ERP con número provisional (hoy se usa el talonario).
-6. 🟡 **Control de las 48 horas**: lista de ventas en "contingencia" con la hora límite para emitir su factura.
+6. ✅ (en rama, v104 + migración sin aplicar) **Control de las 48 horas**: lista de ventas en "contingencia" con la hora límite para emitir su factura. Falta (otra vez, con sí): aviso fuera de Por facturar (p. ej. en el Dashboard) cuando haya ventas por vencer.
 7. 🟡 **Aviso al abrir** si quedan ventas en la cola (hoy el aviso rojo solo aparece al entrar a ciertas pantallas).
 
 ## 4. PREGUNTAS PARA EL CONTADOR

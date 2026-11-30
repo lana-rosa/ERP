@@ -2,7 +2,7 @@
 Detalle por tema en `docs/temas/`; pendientes en `docs/PENDIENTES.md`. Equipo: Sara y Jennifer (administradoras), Manuela (Líder de Tienda), Hernando (contador, prestación de servicios).
 
 ## Chats del ERP y estado
-- **1 Ventas:** arregló token vencido y bloqueo de cuentas sin rol (#143). **Falta venta de prueba real** (cuenta ERP de Sara = `saralmunoz1301@gmai.com`, mal escrita; corregir correo después).
+- **1 Ventas (1-dic):** venta de prueba real hecha y verificada (24-nov); arreglados token (#143/#249), anular→caja (#214), Nequi/Bre-B→cuenta Nequi (#212), sin internet (sesión #249, librerías #252, anti-duplicado #253, datos de cliente #254). En rama, sin publicar: control de 48 h de contingencia (#255). **Ensayo de caja de Manuela preparado** (`docs/temas/ensayo-caja-apertura.md`): cuenta de Manuela OK (cajero + Líder de Tienda), pero **falta crear el código de autorización** para anular, cerrar el turno de Sara del 13-nov y decidir a qué cuenta va tarjeta/Wompi (hoy cae en Bancolombia).
 - **2 Pedidos (listo para archivar, 28-nov):** anticipos, recibos, OP por línea, editar cliente/domicilio, cambiar fecha de entrega y pago manual de pedidos web (#107–#167).
   Abiertos (detalle en PENDIENTES, Chat 2): Nequi/Bre-B bloqueados hasta que el chat 7 asigne cuenta (decide la dueña); probar cobro con el Worker real; texto de la abogada para anticipos; tablero de cumplimiento (si la dueña lo quiere).
 - **3 Compras SENA:** nuevo modelo de desembolsos, soportes de legalización (#103–#116). Pendiente: marcar proveedores aprobados; respuesta de la interventora sobre el Formato de Solicitud de Desembolso.
