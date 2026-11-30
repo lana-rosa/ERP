@@ -116,6 +116,12 @@ Alerta: la reunión dice honorarios del contador $350.000 al mes; la propuesta d
 - Nequi quedó **predeterminada** y con nota actualizada; Bancolombia pasó a uso **fondo_emprender** (UPDATE directo, no hay función para eso) y su cuenta del PUC ahora se llama «Bancos — Fondo Emprender: Bancolombia ****7905». Davivienda sigue desactivada.
 - Falta: extracto y conciliación solo del Fondo (Bancolombia) para el informe mensual.
 
+### Regla de fechas de los medios de pago (Jennifer, 30-nov-2026)
+- Todo asiento **antes del 1-dic-2026** queda en **efectivo (1105)**; **desde el 1-dic** el medio registrado (transferencia/Nequi, Bre-B, Wompi, tarjeta) va a la cuenta mapeada (Nequi 111010), con posibilidad de corregir caso por caso.
+- Aplicado: `fn_cuenta_banco_medio` devuelve 1105 si la fecha de hoy en Bogotá es anterior al 1-dic-2026 (se puede quitar la línea después). Probado: wompi, transferencia y breb → 1105 hoy.
+- Limitación: la función usa la fecha de **hoy**, no la del asiento; un asiento de noviembre digitado en diciembre quedaría en Nequi (corregir a mano).
+- Revisado en solo lectura: en noviembre no hay apuntes en Nequi; hay en Bancolombia 111005 los del POS del 11-nov ($13.887,67 de Wompi), 12, 13 y 18-nov (ya revertidos) y 24-nov ($8.000, con salida manual). **No toqué asientos pasados**; el de $13.887,67 sigue en Bancolombia.
+
 ## Texto de arranque para un chat NUEVO de Contabilidad
 ```
 TEMA: Contabilidad (archivo: docs/temas/contabilidad-decisiones.md)
