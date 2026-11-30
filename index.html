@@ -3647,6 +3647,16 @@
       <h2>⏳ Solicitudes por responder</h2>
       <div class="subtitulo">Las pide cada empleada desde Mi perfil. Los días son un cálculo (lunes a sábado, sin domingos ni festivos): puedes ajustarlos al aprobar. Al aprobar, recuerda registrar los días de vacaciones en la nómina del período (Nómina → Empleados → caso especial). Tú no puedes responder tu propia solicitud.</div>
       <div class="mensaje" id="mensajeAusenciasAdmin"></div>
+      <details style="margin:0 0 12px;"><summary style="cursor:pointer;font-weight:600;color:var(--rosa);" onclick="cargarEmpleadosParaAusencia()">➕ Registrar una ausencia a nombre de otra persona</summary>
+        <div style="padding:10px;background:var(--rosa-suave);border-radius:10px;margin-top:8px;">
+          <div class="subtitulo" style="margin:0 0 6px;">Para cuando te avisan por WhatsApp o ya ocurrió. Queda <strong>aprobada</strong> de una vez y puedes poner fechas pasadas.</div>
+          <label style="margin-top:0;">Persona</label><select id="ausAdmEmpleado"></select>
+          <label>Tipo</label><select id="ausAdmTipo"><option value="vacaciones">🌴 Vacaciones</option><option value="permiso">🕒 Permiso</option><option value="calamidad">🏠 Calamidad doméstica</option></select>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><div><label>Desde</label><input type="date" id="ausAdmDesde"></div><div><label>Hasta</label><input type="date" id="ausAdmHasta"></div></div>
+          <label>Motivo <span style="opacity:0.6;">(obligatorio en permiso y calamidad)</span></label><input type="text" id="ausAdmMotivo" maxlength="300">
+          <button class="btn-mini guardar" style="margin-top:10px;" onclick="registrarAusenciaAdmin()">Registrar ausencia</button>
+        </div>
+      </details>
       <div id="listaAusenciasPendientes"><div class="cargando">Cargando...</div></div>
     </div>
     <div class="panel" style="max-width:none;max-height:none;margin-top:16px;">
@@ -16623,6 +16633,23 @@
         <span><strong>${nombre(a)}</strong> · ${ETIQUETAS_AUSENCIA[a.tipo] || a.tipo} · ${rangoFechasAusencia(a)} · ${Number(a.dias).toFixed(1).replace('.0', '')} d${a.respuesta ? ' · 💬 ' + escaparHtml(a.respuesta) : ''}</span>${chipEstadoAusencia(a.estado)}
       </div>`).join('');
     refrescarChipAusencias();
+  }
+
+  async function cargarEmpleadosParaAusencia() {
+    const sel = document.getElementById('ausAdmEmpleado');
+    if (!sel || sel.options.length) return;
+    const { data } = await supabaseClient.from('empleados').select('id,nombre_completo').eq('activo', true).order('nombre_completo');
+    sel.innerHTML = (data || []).map(e => `<option value="${e.id}">${escaparHtml(e.nombre_completo)}</option>`).join('');
+  }
+  async function registrarAusenciaAdmin() {
+    ocultarMensaje('mensajeAusenciasAdmin');
+    const empleado = document.getElementById('ausAdmEmpleado').value, desde = document.getElementById('ausAdmDesde').value, hasta = document.getElementById('ausAdmHasta').value;
+    if (!empleado || !desde || !hasta) { mostrarMensaje('mensajeAusenciasAdmin', 'Escoge la persona y las fechas.', 'error'); return; }
+    const { error } = await supabaseClient.rpc('fn_aus_solicitar', { p_tipo: document.getElementById('ausAdmTipo').value, p_inicio: desde, p_fin: hasta, p_motivo: document.getElementById('ausAdmMotivo').value.trim() || null, p_empleado: empleado });
+    if (error) { mostrarMensaje('mensajeAusenciasAdmin', error.message, 'error'); return; }
+    ['ausAdmDesde', 'ausAdmHasta', 'ausAdmMotivo'].forEach(id => { document.getElementById(id).value = ''; });
+    mostrarMensaje('mensajeAusenciasAdmin', '✅ Ausencia registrada y aprobada.', 'exito');
+    await cargarSolicitudesAusenciaAdmin();
   }
 
   async function resolverAusencia(id, aprobar) {
