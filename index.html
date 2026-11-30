@@ -6424,43 +6424,109 @@
     }
   }
 
-  async function sincronizarVentasOfflinePendientes() {
-    const cola = obtenerColaOffline();
-    if (cola.length === 0 || !navigator.onLine) return;
+  // ---- Protección contra ventas duplicadas al reconectar ----------------------
+  // Cada venta lleva una marca única en la "referencia" de su primer pago (se pone al
+  // armar la venta, ver confirmarVenta). Si el servidor guardó la venta pero la respuesta
+  // se perdió, el ERP creía que había fallado y la reenviaba → venta doble. Ahora, ANTES de
+  // reenviar una venta en espera, se busca su marca en el servidor: si ya está, NO se reenvía.
+  function generarMarcaVenta() {
+    return '[LR#' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8).padEnd(6, '0') + ']';
+  }
 
-    const pendientes = [];
-    for (const venta of cola) {
+  function extraerMarcaVenta(cuerpo) {
+    const ref = (cuerpo && cuerpo.pagos && cuerpo.pagos[0] && cuerpo.pagos[0].referencia) || '';
+    const m = /\[LR#[a-z0-9]{10,}\]/.exec(ref);
+    return m ? m[0] : null;
+  }
+
+  // { guardada: true, consecutivo } si ya existe · { guardada: false } si no · { error } si no se pudo verificar
+  async function buscarVentaYaGuardada(marca) {
+    if (!marca) return { guardada: false }; // ventas en espera de versiones anteriores: sin marca, se envían como antes
+    try {
+      const { data, error } = await supabaseClient.from('ventas_pos_pagos').select('venta_id').ilike('referencia', '%' + marca + '%').limit(1);
+      if (error) return { error: error.message || 'no se pudo verificar' };
+      if (!data || data.length === 0) return { guardada: false };
+      let consecutivo = null;
       try {
-        const resp = await fetch(WORKER_URL + '/api/pos/ventas', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + sesionActual.token },
-          body: JSON.stringify(venta.cuerpo)
-        });
-        if (!resp.ok) {
-          // Error real del servidor (ej: sin stock) — no se reintenta sola,
-          // se deja visible para que la administradora la revise a mano.
-          venta.error = (await resp.json()).error || 'Error al sincronizar';
-          pendientes.push(venta);
-        } else {
-          let d = {};
-          try { d = await resp.json(); } catch { /* sin cuerpo */ }
-          if (venta.feriaId && d.consecutivo) { try { await supabaseClient.rpc('fn_marcar_venta_feria', { p_consecutivo: d.consecutivo, p_feria_id: venta.feriaId }); } catch { /* se puede asociar luego */ } }
-          if (venta.feQuiere !== null && venta.feQuiere !== undefined) {
-          try { if (d.consecutivo) await supabaseClient.rpc('fn_fe_marcar_preferencia', { p_consecutivo: d.consecutivo, p_quiere: true, p_a_nombre_de: (venta.feQuiere === 'cliente' ? 'cliente' : 'consumidor_final') }); } catch { /* se puede marcar luego en Por facturar */ }
-        }
-        }
-        // Si resp.ok, la venta ya quedó registrada — se descarta de la cola.
-      } catch {
-        pendientes.push(venta); // seguimos sin internet, se reintenta después
-      }
+        const { data: v } = await supabaseClient.from('ventas_pos').select('consecutivo').eq('id', data[0].venta_id).single();
+        consecutivo = v ? v.consecutivo : null;
+      } catch { /* el consecutivo solo sirve para marcar feria/factura; se puede hacer luego */ }
+      return { guardada: true, consecutivo };
+    } catch {
+      return { error: 'sin conexión' };
     }
-    guardarColaOffline(pendientes);
-    if (pendientes.length < cola.length) {
-      await cargarCatalogo().catch(() => {});
+  }
+
+  async function finalizarVentaSincronizada(venta, consecutivo) {
+    if (venta.feriaId && consecutivo) { try { await supabaseClient.rpc('fn_marcar_venta_feria', { p_consecutivo: consecutivo, p_feria_id: venta.feriaId }); } catch { /* se puede asociar luego */ } }
+    if (venta.feQuiere !== null && venta.feQuiere !== undefined) {
+      try { if (consecutivo) await supabaseClient.rpc('fn_fe_marcar_preferencia', { p_consecutivo: consecutivo, p_quiere: true, p_a_nombre_de: (venta.feQuiere === 'cliente' ? 'cliente' : 'consumidor_final') }); } catch { /* se puede marcar luego en Por facturar */ }
+    }
+  }
+
+  let sincronizandoOffline = false; // evita dos sincronizaciones a la vez (otra fuente de duplicados)
+
+  async function sincronizarVentasOfflinePendientes() {
+    if (sincronizandoOffline) return;
+    const cola = obtenerColaOffline();
+    if (cola.length === 0 || !navigator.onLine || !sesionActual) return;
+
+    sincronizandoOffline = true;
+    try {
+      const pendientes = [];
+      let seDescartoAlguna = false;
+      for (const venta of cola) {
+        try {
+          // 1) ¿Ya está guardada en el servidor? Entonces NO se reenvía.
+          const previa = await buscarVentaYaGuardada(extraerMarcaVenta(venta.cuerpo));
+          if (previa.error) {
+            venta.error = 'Esperando verificar si ya se guardó (' + previa.error + ')';
+            pendientes.push(venta); // sin poder verificar, no se arriesga un duplicado: se reintenta luego
+            continue;
+          }
+          if (previa.guardada) {
+            await finalizarVentaSincronizada(venta, previa.consecutivo);
+            seDescartoAlguna = true;
+            continue;
+          }
+
+          // 2) No está: se envía.
+          const resp = await fetch(WORKER_URL + '/api/pos/ventas', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + sesionActual.token },
+            body: JSON.stringify(venta.cuerpo)
+          });
+          if (!resp.ok) {
+            // Error real del servidor (ej: sin stock) — no se reintenta sola,
+            // se deja visible para que la administradora la revise a mano.
+            venta.error = (await resp.json()).error || 'Error al sincronizar';
+            pendientes.push(venta);
+          } else {
+            let d = {};
+            try { d = await resp.json(); } catch { /* sin cuerpo */ }
+            await finalizarVentaSincronizada(venta, d.consecutivo);
+            seDescartoAlguna = true;
+          }
+          // Si resp.ok, la venta ya quedó registrada — se descarta de la cola.
+        } catch {
+          pendientes.push(venta); // seguimos sin internet; al reintentar se verifica antes de reenviar
+        }
+      }
+      // Ventas que se encolaron MIENTRAS se sincronizaba (no estaban en `cola`): no se pierden.
+      const idsRevisados = new Set(cola.map(v => v.id));
+      const nuevas = obtenerColaOffline().filter(v => !idsRevisados.has(v.id));
+      guardarColaOffline([...pendientes, ...nuevas]);
+      if (seDescartoAlguna) {
+        await cargarCatalogo().catch(() => {});
+      }
+    } finally {
+      sincronizandoOffline = false;
     }
   }
 
   window.addEventListener('online', () => { sincronizarVentasOfflinePendientes(); });
+  // Reintento automático cada minuto mientras haya ventas en espera (ahora es seguro: verifica antes de reenviar).
+  setInterval(() => { sincronizarVentasOfflinePendientes(); }, 60000);
 
   // Aplicar el tema guardado desde el primer momento (incluso antes de iniciar sesión)
   function aplicarTema(tema) {
@@ -8622,6 +8688,12 @@
           referencia: p.referencia || null
         }))
       };
+
+      // Marca única de esta venta en la "referencia" del primer pago: si la respuesta del
+      // servidor se pierde, al reconectar se puede saber si la venta SÍ quedó guardada (sin duplicarla).
+      if (cuerpoVenta.pagos.length > 0) {
+        cuerpoVenta.pagos[0].referencia = ((cuerpoVenta.pagos[0].referencia || '') + ' ' + generarMarcaVenta()).trim();
+      }
 
       const feANombre = document.querySelector('input[name="feQuiere"]:checked')?.value || 'consumidor_final';
       let resp, datos;
