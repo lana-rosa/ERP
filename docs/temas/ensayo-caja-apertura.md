@@ -1,6 +1,6 @@
-# Ensayo completo de caja — apertura del 13-dic-2026
+# Ensayo completo de caja — inauguración de la tienda física (sábado 26-dic-2026, 2:00–6:00 p. m.)
 Quién lo hace: **Manuela** con **su propia cuenta** (rol cajero + Líder de Tienda). Quién acompaña: Jennifer / Sara (y Claude revisa la base al final, solo lectura).
-**Cuándo:** una fecha entre semana, **NO** el sábado de 9 a. m. a 7 p. m. **ni el 12 y 13-dic**. Fecha elegida: ______________
+**Cuándo:** una fecha entre semana, **hasta el 23-dic** (aviso del Orquestador general, 30-nov). **NO** los sábados de 9 a. m. a 7 p. m. **ni el viernes 25 y sábado 26-dic** (días sin tocar la base). Horario normal desde el lunes 28-dic. Fecha elegida: ______________
 
 ---
 ## A. ANTES DEL ENSAYO (lo prepara el equipo, no Manuela) — estado al 1-dic
