@@ -4444,8 +4444,16 @@
           <div><label for="ausHasta" style="margin-top:0;">Hasta</label><input type="date" id="ausHasta" onchange="actualizarAyudaAusencia()"></div>
         </div>
         <div id="ausDiasEstimados" style="font-size:12.5px;margin-top:8px;font-weight:600;"></div>
+        <div id="ausLicenciaBox" style="display:none;">
+          <label for="ausLicencia" style="margin-top:8px;">¿Qué tipo de licencia es?</label>
+          <select id="ausLicencia"></select>
+        </div>
         <label for="ausMotivo" style="margin-top:8px;">Motivo <span id="ausMotivoOpcional" style="font-size:10px;opacity:0.6;">(opcional)</span></label>
         <input type="text" id="ausMotivo" placeholder="Ej. Cita médica">
+        <div id="ausSoporteBox" style="display:none;">
+          <label for="ausSoporte" style="margin-top:8px;">Soporte <span style="font-size:10px;opacity:0.6;">(enlace al Drive de la cita, citación o certificado; solo lo ve la administración)</span></label>
+          <input type="text" id="ausSoporte" placeholder="https://drive.google.com/…">
+        </div>
         <button class="btn-principal" onclick="enviarSolicitudAusencia()">Enviar solicitud</button>
         <div class="mensaje" id="mensajeAusencia"></div>
       </div>
@@ -16508,6 +16516,9 @@
   // VACACIONES Y PERMISOS (la empleada pide, una administradora responde)
   // ============================================================
   const ETIQUETAS_AUSENCIA = { vacaciones: '🌴 Vacaciones', permiso: '🕒 Permiso', calamidad: '🏠 Calamidad doméstica' };
+  const ETIQUETAS_LICENCIA = { calamidad_grave: 'Calamidad grave comprobada', cita_urgencia: 'Cita médica de urgencia', cita_especialista: 'Cita con especialista (con soporte)', citacion_escolar: 'Citación escolar como acudiente', citacion_judicial_administrativa: 'Citación judicial o administrativa', votar: 'Votar', cargo_forzosa_aceptacion: 'Cargo de forzosa aceptación', otra: 'Otra' };
+  const ETIQUETAS_CLASE_PAGO = { remunerada: '💚 Remunerada', no_remunerada: '⚪ No remunerada', otra_regla: '🔶 Otra regla', por_definir: '⏳ Clase por definir' };
+  const opcionesLicencia = (sel) => Object.keys(ETIQUETAS_LICENCIA).map(k => `<option value="${k}"${k === sel ? ' selected' : ''}>${ETIQUETAS_LICENCIA[k]}</option>`).join('');
   const ESTADOS_AUSENCIA = { pendiente: ['⏳ Pendiente', '#fff3d6', '#8a5a00'], aprobada: ['✅ Aprobada', '#e3f1e6', '#2e6b3a'], rechazada: ['❌ Rechazada', '#fde2e2', '#a12d2d'], cancelada: ['Cancelada', '#f4eef2', '#7a5a6b'] };
 
   function chipEstadoAusencia(estado) {
@@ -16534,10 +16545,12 @@
       listaEl.innerHTML = '<div class="cargando">Sin solicitudes.</div>';
       return;
     }
-    const [rs, rl] = await Promise.all([
+    const [rs, rl, rd] = await Promise.all([
       supabaseClient.rpc('fn_saldo_vacaciones_empleado'),
-      supabaseClient.from('solicitudes_ausencia').select('*').eq('empleado_id', miId).order('created_at', { ascending: false }).limit(50)
+      supabaseClient.from('solicitudes_ausencia').select('*').eq('empleado_id', miId).order('created_at', { ascending: false }).limit(50),
+      supabaseClient.from('ausencia_licencia_detalle').select('solicitud_id,licencia_tipo,soporte_url,clase_pago,clase_nota').eq('empleado_id', miId)
     ]);
+    const detalleLic = {}; ((rd && rd.data) || []).forEach(x => { detalleLic[x.solicitud_id] = x; });
     const s = rs.data && rs.data[0];
     const f1 = n => Number(n).toFixed(1).replace('.0', '');
     saldoEl.innerHTML = s ? `
@@ -16554,6 +16567,8 @@
       <div style="padding:9px 0;border-bottom:1px solid #f4eef2;font-size:12.5px;">
         <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;"><strong>${ETIQUETAS_AUSENCIA[a.tipo] || a.tipo}</strong>${chipEstadoAusencia(a.estado)}</div>
         <div style="opacity:0.8;">${rangoFechasAusencia(a)} · ${Number(a.dias).toFixed(1).replace('.0', '')} día${Number(a.dias) === 1 ? '' : 's'}${a.motivo ? ' · ' + escaparHtml(a.motivo) : ''}</div>
+        ${detalleLic[a.id] ? `<div style="opacity:0.8;margin-top:2px;">📋 ${ETIQUETAS_LICENCIA[detalleLic[a.id].licencia_tipo] || ''}${a.estado === 'aprobada' ? ' · ' + (ETIQUETAS_CLASE_PAGO[detalleLic[a.id].clase_pago] || '') : ''}${detalleLic[a.id].clase_nota ? ' · ' + escaparHtml(detalleLic[a.id].clase_nota) : ''}</div>` : ''}
+        ${detalleLic[a.id] && ['pendiente', 'aprobada'].includes(a.estado) ? `<button class="btn-mini editar" style="margin-top:4px;max-width:200px;" onclick="agregarSoporteLicencia('${a.id}')">${detalleLic[a.id].soporte_url ? '📎 Cambiar el soporte' : '📎 Agregar soporte'}</button>` : ''}
         ${a.respuesta ? `<div style="opacity:0.8;margin-top:2px;">💬 ${escaparHtml(a.respuesta)}</div>` : ''}
         ${a.estado === 'pendiente' ? `<button class="btn-mini desactivar" style="margin-top:4px;" onclick="pedirConfirmacionBoton(this, '¿Seguro?', () => cancelarMiAusencia('${a.id}'))">Cancelar solicitud</button>` : ''}
       </div>`).join('');
@@ -16562,6 +16577,12 @@
   async function actualizarAyudaAusencia() {
     const tipo = document.getElementById('ausTipo').value;
     document.getElementById('ausMotivoOpcional').textContent = tipo === 'vacaciones' ? '(opcional)' : '(obligatorio)';
+    const esLic = tipo !== 'vacaciones';
+    document.getElementById('ausLicenciaBox').style.display = esLic ? '' : 'none';
+    document.getElementById('ausSoporteBox').style.display = esLic ? '' : 'none';
+    const selLic = document.getElementById('ausLicencia');
+    if (esLic && !selLic.options.length) selLic.innerHTML = opcionesLicencia(tipo === 'calamidad' ? 'calamidad_grave' : 'cita_urgencia');
+    if (esLic && tipo === 'calamidad' && selLic.value === 'cita_urgencia') selLic.value = 'calamidad_grave';
     const desde = document.getElementById('ausDesde').value;
     let hasta = document.getElementById('ausHasta').value;
     const cont = document.getElementById('ausDiasEstimados');
@@ -16577,11 +16598,23 @@
     const desde = document.getElementById('ausDesde').value;
     const hasta = document.getElementById('ausHasta').value || desde;
     if (!desde) { mostrarMensaje('mensajeAusencia', 'Escoge desde qué día.', 'error'); return; }
-    const { error } = await supabaseClient.rpc('fn_aus_solicitar', { p_tipo: tipo, p_inicio: desde, p_fin: hasta, p_motivo: document.getElementById('ausMotivo').value.trim() || null });
+    const motivoAus = document.getElementById('ausMotivo').value.trim() || null;
+    const { error } = tipo === 'vacaciones'
+      ? await supabaseClient.rpc('fn_aus_solicitar', { p_tipo: tipo, p_inicio: desde, p_fin: hasta, p_motivo: motivoAus })
+      : await supabaseClient.rpc('fn_aus_licencia_solicitar', { p_tipo: tipo, p_inicio: desde, p_fin: hasta, p_motivo: motivoAus, p_licencia: document.getElementById('ausLicencia').value, p_soporte_url: document.getElementById('ausSoporte').value.trim() || null });
     if (error) { mostrarMensaje('mensajeAusencia', error.message, 'error'); return; }
-    document.getElementById('ausMotivo').value = '';
+    document.getElementById('ausMotivo').value = ''; document.getElementById('ausSoporte').value = '';
     await cargarMisAusencias();
     mostrarMensaje('mensajeAusencia', '✅ Solicitud enviada. Una administradora la va a revisar.', 'exito');
+  }
+
+  async function agregarSoporteLicencia(id) {
+    const url = await pedirTexto('Pega el enlace al soporte (Drive, empieza por https://):', 'https://drive.google.com/…');
+    if (!url) return;
+    const { error } = await supabaseClient.rpc('fn_aus_licencia_soporte', { p_id: id, p_url: url.trim() });
+    if (error) { mostrarMensaje('mensajeAusencia', error.message, 'error'); return; }
+    await cargarMisAusencias();
+    mostrarMensaje('mensajeAusencia', '✅ Soporte guardado. Solo lo ve la administración.', 'exito');
   }
 
   async function cancelarMiAusencia(id) {
@@ -16608,6 +16641,9 @@
     const pendientes = todas.filter(a => a.estado === 'pendiente').sort((a, b) => a.fecha_inicio.localeCompare(b.fecha_inicio));
     const proximas = todas.filter(a => a.estado === 'aprobada' && a.fecha_fin >= hoy).sort((a, b) => a.fecha_inicio.localeCompare(b.fecha_inicio));
     const historial = todas.filter(a => a.estado !== 'pendiente' && !(a.estado === 'aprobada' && a.fecha_fin >= hoy)).slice(0, 40);
+    const detLicAdmin = {};
+    try { const { data: dl } = await supabaseClient.from('ausencia_licencia_detalle').select('solicitud_id,licencia_tipo,soporte_url,clase_pago,clase_nota'); (dl || []).forEach(x => { detLicAdmin[x.solicitud_id] = x; }); } catch (e) { /* sin licencias */ }
+    const infoLic = a => { const d = detLicAdmin[a.id]; return d ? `<div style="font-size:12px;margin-top:3px;">📋 ${ETIQUETAS_LICENCIA[d.licencia_tipo] || ''} · ${d.soporte_url ? `<a href="${escaparHtml(d.soporte_url)}" target="_blank" rel="noopener">📎 Ver soporte</a>` : '<span style="color:#a12d2d;">sin soporte</span>'}${a.estado === 'aprobada' ? ' · ' + (ETIQUETAS_CLASE_PAGO[d.clase_pago] || '') : ''}</div>` : ''; };
     const saldos = {};
     await Promise.all(pendientes.filter(a => a.tipo === 'vacaciones').map(async a => {
       const { data: s } = await supabaseClient.rpc('fn_saldo_vacaciones_empleado', { p_empleado: a.empleado_id });
@@ -16619,11 +16655,13 @@
       <div style="padding:12px;margin-bottom:10px;background:var(--rosa-suave);border-radius:10px;font-size:13px;">
         <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;"><strong>${nombre(a)}${a.empleado && a.empleado.area ? ` <span style="font-weight:400;opacity:0.65;">· ${escaparHtml(a.empleado.area)}</span>` : ''}</strong><span>${ETIQUETAS_AUSENCIA[a.tipo] || a.tipo}</span></div>
         <div style="margin-top:3px;">${rangoFechasAusencia(a)}${a.motivo ? ' · ' + escaparHtml(a.motivo) : ''}</div>
+        ${infoLic(a)}
         ${a.tipo === 'vacaciones' && saldos[a.id] !== null && saldos[a.id] !== undefined ? `<div style="font-size:12px;margin-top:3px;color:${saldos[a.id] - Number(a.dias) < 0 ? '#a12d2d' : 'inherit'};">Le quedan ${saldos[a.id].toFixed(1).replace('.0', '')} días de vacaciones${saldos[a.id] - Number(a.dias) < 0 ? ' (esta solicitud los pasa)' : ''}.</div>` : ''}
         <div style="display:grid;grid-template-columns:110px 1fr;gap:8px;margin-top:8px;align-items:end;">
           <div><label style="margin-top:0;font-size:11px;">Días</label><input type="number" id="ausDias-${a.id}" min="0.5" step="0.5" value="${Number(a.dias)}" style="padding:7px 8px;"></div>
           <div><label style="margin-top:0;font-size:11px;">Respuesta <span style="opacity:0.6;">(obligatoria si rechazas)</span></label><input type="text" id="ausResp-${a.id}" style="padding:7px 8px;"></div>
         </div>
+        ${detLicAdmin[a.id] ? `<div style="margin-top:8px;"><label style="margin-top:0;font-size:11px;">Clase de la licencia <span style="opacity:0.6;">(no descuenta ni repone nada solo)</span></label><select id="ausClase-${a.id}"><option value="por_definir">⏳ Por definir</option><option value="remunerada">💚 Remunerada</option><option value="no_remunerada">⚪ No remunerada</option><option value="otra_regla">🔶 Otra regla</option></select></div>` : ''}
         <div style="display:flex;gap:8px;margin-top:8px;">
           <button class="btn-mini guardar" onclick="resolverAusencia('${a.id}', true)">✅ Aprobar</button>
           <button class="btn-mini desactivar" onclick="resolverAusencia('${a.id}', false)">❌ Rechazar</button>
@@ -16631,7 +16669,7 @@
       </div>`).join('');
     document.getElementById('listaAusenciasProximas').innerHTML = proximas.length === 0 ? sinDatos('No hay ausencias aprobadas próximas.') : proximas.map(a => `
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #f4eef2;font-size:12.5px;">
-        <span><strong>${nombre(a)}</strong> · ${ETIQUETAS_AUSENCIA[a.tipo] || a.tipo} · ${rangoFechasAusencia(a)} · ${Number(a.dias).toFixed(1).replace('.0', '')} d</span>
+        <span><strong>${nombre(a)}</strong> · ${ETIQUETAS_AUSENCIA[a.tipo] || a.tipo} · ${rangoFechasAusencia(a)} · ${Number(a.dias).toFixed(1).replace('.0', '')} d${detLicAdmin[a.id] ? infoLic(a).replace(/<div[^>]*>/, ' <span style="font-size:11px;">').replace('</div>', '</span>') : ''}</span>
         <button class="btn-mini desactivar" onclick="pedirConfirmacionBoton(this, '¿Seguro?', () => cancelarAusenciaAdmin('${a.id}'))">Cancelar</button>
       </div>`).join('');
     document.getElementById('listaAusenciasHistorial').innerHTML = historial.length === 0 ? sinDatos('Sin historial todavía.') : historial.map(a => `
@@ -16663,6 +16701,11 @@
     const dias = Number(document.getElementById(`ausDias-${id}`).value);
     const { error } = await supabaseClient.rpc('fn_aus_resolver', { p_id: id, p_aprobar: aprobar, p_respuesta: document.getElementById(`ausResp-${id}`).value.trim() || null, p_dias: aprobar && dias > 0 ? dias : null });
     if (error) { mostrarMensaje('mensajeAusenciasAdmin', error.message, 'error'); return; }
+    const selClase = aprobar ? document.getElementById(`ausClase-${id}`) : null;
+    if (selClase && selClase.value !== 'por_definir') {
+      const { error: errClase } = await supabaseClient.rpc('fn_aus_licencia_clasificar', { p_id: id, p_clase: selClase.value, p_nota: null });
+      if (errClase) mostrarMensaje('mensajeAusenciasAdmin', 'Se respondió, pero no se guardó la clase: ' + errClase.message, 'error');
+    }
     await cargarSolicitudesAusenciaAdmin();
     actualizarBadgesPendientes();
   }
