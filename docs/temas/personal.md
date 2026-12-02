@@ -264,3 +264,5 @@ El contador de Lana Rosa ahora es **Oscar** (antes Hernando Franco, cuya cuenta 
 - **Falta:** que el abogado confirme los casos dudosos.
 
 - **Botón de la exoneración (sw v113):** Nómina → Configuración muestra si la exoneración del art. 114-1 está activa y permite activarla desde una fecha o apagarla (`fn_nomina_exoneracion_fijar`, solo administradora, con confirmación de que Contabilidad verificó los 2 contratos firmados). Cuenta desde la fecha de inicio de cada período; los anteriores no cambian.
+
+- **SENA e ICBF en la liquidación completa, el asiento y las pantallas (2-dic, aplicado y publicado, sw v114):** `fn_liquidar_nomina_periodo` usa los mismos parámetros por fecha y la misma exoneración que la liquidación por persona; `fn_contabilizar_liquidacion_nomina` suma SENA e ICBF a la 2370 (antes quedaban como diferencia en 2505). El desprendible muestra SENA e ICBF reales o «exonerado» y el Excel de liquidaciones tiene las columnas SENA e ICBF. El reporte PILA (Worker) no los muestra.
