@@ -262,3 +262,5 @@ El contador de Lana Rosa ahora es **Oscar** (antes Hernando Franco, cuya cuenta 
 - **Pantalla (sw v111):** Mi perfil → Vacaciones y permisos pide el tipo de licencia y el soporte, y permite agregar o cambiar el soporte después; la administración ve el tipo y el enlace, y fija la clase al aprobar. **No descuenta ni repone nada solo.**
 - **Registrar a nombre de otra persona (sw v112):** el formulario de administración también pide tipo de licencia, clase y soporte cuando es permiso o calamidad.
 - **Falta:** que el abogado confirme los casos dudosos.
+
+- **Botón de la exoneración (sw v113):** Nómina → Configuración muestra si la exoneración del art. 114-1 está activa y permite activarla desde una fecha o apagarla (`fn_nomina_exoneracion_fijar`, solo administradora, con confirmación de que Contabilidad verificó los 2 contratos firmados). Cuenta desde la fecha de inicio de cada período; los anteriores no cambian.

@@ -3528,6 +3528,17 @@
 
   <!-- ===== SUBTAB: CONFIGURACIÓN ===== -->
   <div id="subtabNominaConfig" class="subtab-nomina oculto">
+    <div class="panel" style="max-width:none;" id="panelExoneracion114">
+      <h2>🧾 Exoneración de aportes del empleador (art. 114-1 del Estatuto Tributario)</h2>
+      <div class="subtitulo">Solo aplica cuando haya <strong>mínimo 2 trabajadoras dependientes con contrato firmado</strong> (lo confirma Contabilidad). <strong>Apagada:</strong> se pagan salud del empleador 8,5 %, SENA 2 % e ICBF 3 %. <strong>Activa:</strong> esos tres salen en $0; siguen pensión 12 %, caja 4 % y ARL. Cuenta desde la fecha de inicio de cada período de nómina: los períodos anteriores no cambian. Debe estar activa antes de la primera nómina si ya se firmaron los contratos. La exoneración se pide en la PILA con el operador.</div>
+      <div id="estadoExoneracion" style="margin:10px 0;font-weight:600;">Cargando...</div>
+      <div style="display:grid;grid-template-columns:minmax(150px,220px) auto auto;gap:8px;align-items:end;">
+        <div><label style="margin-top:0;font-size:11px;">Activar desde</label><input type="date" id="exoDesde"></div>
+        <button class="btn-mini guardar" id="btnExoActivar" onclick="activarExoneracion114(this)">Activar</button>
+        <button class="btn-mini desactivar" id="btnExoApagar" onclick="pedirConfirmacionBoton(this, '¿Apagar?', () => apagarExoneracion114())">Apagar</button>
+      </div>
+      <div class="mensaje" id="mensajeExoneracion"></div>
+    </div>
     <div class="panel" style="max-width:none;">
       <h2>Datos del empleador (aparecen en el desprendible de pago)</h2>
       <div class="grid-campos-inventario">
@@ -23164,8 +23175,36 @@
     document.getElementById(mapa[tab]).classList.remove('oculto');
     document.querySelectorAll('[data-subtab-nomina]').forEach(b => b.classList.remove('activo'));
     if (botonEl) botonEl.classList.add('activo');
+    if (tab === 'config') cargarExoneracion114();
     if (tab === 'reportes') cargarConsolidadoNomina();
     if (tab === 'provisiones') cargarProvisionesNomina();
+  }
+
+  async function cargarExoneracion114() {
+    const el = document.getElementById('estadoExoneracion');
+    if (!el) return;
+    const { data, error } = await supabaseClient.from('nomina_exoneracion_114_1').select('activa_desde,activa_hasta,nota,actualizado_en').eq('id', 1).maybeSingle();
+    if (error || !data) { el.textContent = 'No se pudo leer el estado.'; return; }
+    const f = d => new Date(d + 'T12:00:00').toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' });
+    el.innerHTML = data.activa_desde ? `<span style="color:#2e6b3a;">🟢 Activa desde el ${f(data.activa_desde)}${data.activa_hasta ? ' hasta el ' + f(data.activa_hasta) : ''}</span>` : '<span style="color:#a12d2d;">🔴 Apagada: se pagan salud 8,5 %, SENA 2 % e ICBF 3 %</span>';
+    if (data.activa_desde) document.getElementById('exoDesde').value = data.activa_desde;
+  }
+  async function activarExoneracion114(btn) {
+    ocultarMensaje('mensajeExoneracion');
+    const desde = document.getElementById('exoDesde').value;
+    if (!desde) { mostrarMensaje('mensajeExoneracion', 'Escoge desde qué fecha se activa.', 'error'); return; }
+    if (!confirm('¿Contabilidad confirmó que hay al menos 2 contratos laborales firmados? La exoneración quedará activa desde el ' + desde + ' (salud, SENA e ICBF del empleador en $0).')) return;
+    const { error } = await supabaseClient.rpc('fn_nomina_exoneracion_fijar', { p_desde: desde, p_hasta: null, p_nota: null });
+    if (error) { mostrarMensaje('mensajeExoneracion', error.message, 'error'); return; }
+    mostrarMensaje('mensajeExoneracion', '✅ Exoneración activada.', 'exito');
+    cargarExoneracion114();
+  }
+  async function apagarExoneracion114() {
+    const { error } = await supabaseClient.rpc('fn_nomina_exoneracion_fijar', { p_desde: null, p_hasta: null, p_nota: null });
+    if (error) { mostrarMensaje('mensajeExoneracion', error.message, 'error'); return; }
+    document.getElementById('exoDesde').value = '';
+    mostrarMensaje('mensajeExoneracion', '✅ Exoneración apagada.', 'exito');
+    cargarExoneracion114();
   }
 
   function alternarNovedades(empleadoId) {
