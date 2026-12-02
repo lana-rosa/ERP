@@ -30991,6 +30991,52 @@
   // ---------- Informe mensual para el Fondo Emprender ----------
   let cacheInformeFondo = null;
 
+  // Ejecución de recursos del Fondo (solo lectura): desembolsos recibidos vs legalizados, rubros, alertas de soportes repetidos.
+  async function cargarEjecucionFondo(hasta, saldoLibrosBanco) {
+    const [d, l, c, r] = await Promise.all([
+      supabaseClient.from('fondo_desembolsos').select('id, numero, fecha_recibido, monto, estado, descripcion'),
+      supabaseClient.from('fondo_desembolso_lineas').select('id, desembolso_id, compra_id, rubro, actividad, proveedor, factura, monto_legalizado'),
+      supabaseClient.from('compras_requisitos_sena').select('id, numero_factura, proveedor_nit, monto, fuente, fecha_factura, actividad_plan_operativo'),
+      supabaseClient.from('fe_plan_operativo_conceptos').select('numero_actividad, concepto, monto_total_aprobado, monto_ejecutado').order('numero_actividad'),
+    ]);
+    if (d.error || l.error || c.error || r.error) throw new Error((d.error || l.error || c.error || r.error).message);
+    const num = (x) => Number(x) || 0;
+    const recibidos = (d.data || []).filter(x => ['desembolsado', 'pagado', 'legalizado', 'con_observaciones'].includes(x.estado) && (!x.fecha_recibido || x.fecha_recibido <= hasta));
+    const idsRec = new Set(recibidos.map(x => x.id));
+    const lineas = (l.data || []).filter(x => idsRec.has(x.desembolso_id));
+    const porDesembolso = recibidos.map(x => {
+      const leg = lineas.filter(y => y.desembolso_id === x.id).reduce((a, y) => a + num(y.monto_legalizado), 0);
+      return { numero: x.numero, fecha: x.fecha_recibido, estado: x.estado, recibido: num(x.monto), legalizado: leg, pendiente: num(x.monto) - leg };
+    }).sort((a, b) => a.numero - b.numero);
+    const compras = (c.data || []).filter(x => x.fuente && x.fuente !== 'propios' && (!x.fecha_factura || x.fecha_factura <= hasta));
+    const idsEnLineas = new Set((l.data || []).map(x => x.compra_id).filter(Boolean));
+    const pagadoFondo = compras.filter(x => x.fuente === 'fondo').reduce((a, x) => a + num(x.monto), 0);
+    const pagadoMixto = compras.filter(x => x.fuente === 'mixto').reduce((a, x) => a + num(x.monto), 0);
+    const totalRecibido = porDesembolso.reduce((a, x) => a + x.recibido, 0);
+    const alertas = [];
+    const norm = (t) => String(t || '').trim().toUpperCase().replace(/\s+/g, '');
+    const veces = {};
+    (c.data || []).forEach(x => { if (x.numero_factura) { const k = norm(x.proveedor_nit) + '|' + norm(x.numero_factura); (veces[k] = veces[k] || []).push(x); } });
+    Object.values(veces).filter(a => a.length > 1).forEach(a => alertas.push(`La factura ${a[0].numero_factura} (NIT ${a[0].proveedor_nit || 'sin NIT'}) está en ${a.length} compras: un mismo soporte no puede justificar dos gastos.`));
+    const enLin = {};
+    (l.data || []).forEach(x => { if (x.factura) { const k = norm(x.proveedor) + '|' + norm(x.factura); (enLin[k] = enLin[k] || []).push(x); } });
+    Object.values(enLin).filter(a => a.length > 1).forEach(a => alertas.push(`La factura ${a[0].factura} de ${a[0].proveedor || 'un proveedor'} aparece en ${a.length} líneas de legalización.`));
+    const sinDesembolso = compras.filter(x => !idsEnLineas.has(x.id));
+    if (sinDesembolso.length) alertas.push(`${sinDesembolso.length} compra(s) con recursos del Fondo (${formatearMoneda(sinDesembolso.reduce((a, x) => a + num(x.monto), 0))}) todavía no están en ninguna legalización de desembolso.`);
+    const sinRubro = compras.filter(x => !x.actividad_plan_operativo);
+    if (sinRubro.length) alertas.push(`${sinRubro.length} compra(s) con recursos del Fondo no tienen rubro del plan operativo.`);
+    const lineasSinRubro = lineas.filter(x => !x.rubro && !x.actividad);
+    if (lineasSinRubro.length) alertas.push(`${lineasSinRubro.length} línea(s) de legalización no tienen rubro ni actividad.`);
+    const saldoEsperado = totalRecibido - pagadoFondo;
+    if (pagadoMixto > 0) alertas.push(`Hay ${formatearMoneda(pagadoMixto)} en compras «mixtas»: la parte pagada con el Fondo no se separa aquí; revisa el saldo a mano.`);
+    return {
+      porDesembolso, totalRecibido, totalLegalizado: porDesembolso.reduce((a, x) => a + x.legalizado, 0),
+      pagadoFondo, pagadoMixto, saldoEsperado, saldoLibrosBanco: num(saldoLibrosBanco), diferenciaSaldo: saldoEsperado - num(saldoLibrosBanco),
+      rubros: (r.data || []).map(x => ({ actividad: x.numero_actividad, concepto: x.concepto, aprobado: num(x.monto_total_aprobado), ejecutado: num(x.monto_ejecutado) })),
+      alertas,
+    };
+  }
+
   async function generarInformeMensualFondo() {
     const cont = document.getElementById('contenidoInformeFondo');
     const mes = document.getElementById('ifMes').value;
@@ -31025,7 +31071,9 @@
         fondo = { cuenta, resumen, datos };
       }
     } catch (e) { avisoFondo = 'No se pudo cargar la conciliación de la cuenta del Fondo: ' + e.message; }
-    cacheInformeFondo = { mes, desde, hasta, bg: cacheBalanceGeneral, er: cacheEstadoResultados, fondo };
+    let ejecucion = null, avisoEjecucion = '';
+    try { ejecucion = await cargarEjecucionFondo(hasta, fondo ? fondo.resumen.saldo_libros : 0); } catch (e) { avisoEjecucion = 'No se pudo cargar la ejecución de recursos del Fondo: ' + e.message; }
+    cacheInformeFondo = { mes, desde, hasta, bg: cacheBalanceGeneral, er: cacheEstadoResultados, fondo, ejecucion };
     let htmlFondo;
     if (fondo) {
       const r = fondo.resumen, d = fondo.datos;
@@ -31053,10 +31101,35 @@
     } else {
       htmlFondo = `<div class="no-exportar" style="margin-top:22px;padding:12px 14px;border-radius:10px;border:1px dashed var(--borde, #d9c9d2);font-size:12.5px;"><strong>Falta la conciliación de la cuenta del Fondo:</strong> ${escaparHtml(avisoFondo)}</div>`;
     }
+    let htmlEjecucion = '';
+    if (ejecucion) {
+      const e = ejecucion;
+      const fCo = (f) => f ? new Date(f + 'T00:00:00').toLocaleDateString('es-CO') : 'sin fecha';
+      htmlEjecucion = `
+        <h2 style="margin-top:26px;">Ejecución de recursos del Fondo al ${escaparHtml(hasta)}</h2>
+        <div class="resumen-cierre">
+          <div class="resumen-fila"><span>Desembolsos recibidos</span><strong>${formatearMoneda(e.totalRecibido)}</strong></div>
+          <div class="resumen-fila"><span>Legalizado</span><strong>${formatearMoneda(e.totalLegalizado)}</strong></div>
+          <div class="resumen-fila"><span>Pendiente por legalizar</span><strong>${formatearMoneda(e.totalRecibido - e.totalLegalizado)}</strong></div>
+          <div class="resumen-fila"><span>Pagado con recursos del Fondo (compras «Fondo»)</span><strong>${formatearMoneda(e.pagadoFondo)}</strong></div>
+          <div class="resumen-fila"><span>Saldo esperado del Fondo (recibido − pagado)</span><strong>${formatearMoneda(e.saldoEsperado)}</strong></div>
+          <div class="resumen-fila"><span>Saldo de Bancolombia según libros</span><strong>${formatearMoneda(e.saldoLibrosBanco)}</strong></div>
+          <div class="resumen-fila total"><span>Diferencia entre ambos</span><strong>${formatearMoneda(e.diferenciaSaldo)}</strong></div>
+        </div>
+        <h2 style="font-size:14px;margin-top:14px;">Por desembolso</h2>
+        ${e.porDesembolso.length ? e.porDesembolso.map(x => `<div class="resumen-fila"><span>N.º ${x.numero} — ${fCo(x.fecha)} (${escaparHtml(x.estado)})</span><strong>${formatearMoneda(x.recibido)} · legalizado ${formatearMoneda(x.legalizado)} · pendiente ${formatearMoneda(x.pendiente)}</strong></div>`).join('') : '<div class="cargando">Todavía no hay desembolsos recibidos.</div>'}
+        <h2 style="font-size:14px;margin-top:14px;">Por rubro del plan operativo</h2>
+        ${e.rubros.map(x => `<div class="resumen-fila"><span>${x.actividad}. ${escaparHtml(x.concepto || '')}</span><strong>aprobado ${formatearMoneda(x.aprobado)} · ejecutado ${formatearMoneda(x.ejecutado)}</strong></div>`).join('') || '<div class="cargando">Sin rubros cargados.</div>'}
+        <h2 style="font-size:14px;margin-top:14px;">Alertas (${e.alertas.length})</h2>
+        ${e.alertas.length ? e.alertas.map(a => `<div class="resumen-fila"><span>⚠️ ${escaparHtml(a)}</span></div>`).join('') : '<div class="cargando">Sin alertas.</div>'}`;
+    } else if (avisoEjecucion) {
+      htmlEjecucion = `<div class="no-exportar" style="margin-top:22px;font-size:12.5px;">${escaparHtml(avisoEjecucion)}</div>`;
+    }
     cont.innerHTML = `
       <h2 style="margin-top:6px;">Estado de situación financiera al ${escaparHtml(hasta)}</h2>${bg}
       <h2 style="margin-top:26px;">Estado de resultados del ${escaparHtml(desde)} al ${escaparHtml(hasta)}</h2>${er}
-      ${htmlFondo}`;
+      ${htmlFondo}
+      ${htmlEjecucion}`;
   }
 
   function imprimirInformeFondo() {
@@ -31096,6 +31169,17 @@
         ['CONCILIADOS'], ['Fecha extracto', 'Descripción extracto', 'Fecha libros', 'Asiento', 'Valor'],
         ...d.conciliados.map(m => [m.fecha, m.descripcion, m.fecha_libros, m.numero_asiento, firmado(m)])];
       XLSX.utils.book_append_sheet(libro, XLSX.utils.aoa_to_sheet(con), 'Cuenta del Fondo');
+    }
+    if (f.ejecucion) {
+      const e = f.ejecucion;
+      const ej = [['Lana Rosa Crochet — Ejecución de recursos del Fondo'], [`Al ${f.hasta}`], [],
+        ['Desembolsos recibidos', e.totalRecibido], ['Legalizado', e.totalLegalizado], ['Pendiente por legalizar', e.totalRecibido - e.totalLegalizado],
+        ['Pagado con recursos del Fondo', e.pagadoFondo], ['Saldo esperado (recibido − pagado)', e.saldoEsperado], ['Saldo de Bancolombia según libros', e.saldoLibrosBanco], ['Diferencia', e.diferenciaSaldo], [],
+        ['POR DESEMBOLSO'], ['N.º', 'Fecha', 'Estado', 'Recibido', 'Legalizado', 'Pendiente'],
+        ...e.porDesembolso.map(x => [x.numero, x.fecha || '', x.estado, x.recibido, x.legalizado, x.pendiente]), [],
+        ['POR RUBRO'], ['Actividad', 'Concepto', 'Aprobado', 'Ejecutado'], ...e.rubros.map(x => [x.actividad, x.concepto, x.aprobado, x.ejecutado]), [],
+        ['ALERTAS'], ...e.alertas.map(a => [a])];
+      XLSX.utils.book_append_sheet(libro, XLSX.utils.aoa_to_sheet(ej), 'Ejecución del Fondo');
     }
     XLSX.writeFile(libro, `LanaRosa_Informe_mensual_Fondo_${f.mes}.xlsx`);
   }
