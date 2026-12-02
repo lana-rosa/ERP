@@ -265,7 +265,9 @@ Dos chats no deben cambiar `index.html` en la misma zona a la vez.
 - [x] PROC-E-001 y plan operativo oficial guardados y verificados; lista del 7-dic y borrador corregidos con los números oficiales
 - [x] `fe_plan_operativo_conceptos` corregida con el plan oficial (materia prima y estrategia comercial) el 2-dic (Orquestador general + Jennifer; verificado)
 - [x] Bancolombia marcada como cuenta exclusiva «Fondo Emprender»; pendiente de Contabilidad: aclarar $0,94 en libros antes del corte del 11-dic
-- [ ] Sara/Jennifer: elegir rubros de destino y montos ya pagados con recursos propios; confirmar un solo proveedor por rubro; listar los cargos de nómina; confirmar con la interventora si el plan se refirma (fecha firma 24/09/2026); luego Claude completa los textos listos para pegar
+- [x] Sara definió (3-dic): vitrinas $3.500.000 → materia prima; adecuaciones $2.500.000 → nómina; página web sin traslado (solo evidencias). Textos y `informe-sencillo-reasignacion-rubros.md` redactados en `docs/fondo-emprender/`
+- [ ] Sara/Jennifer: completar los `[ ... ]` del informe (facturas, fechas, fotos); copiar los nombres exactos de las actividades en la plataforma; confirmar los meses de destino propuestos (materia prima 2 y nómina, mes 1); enviar las dos solicitudes de cambio al interventor
+- [ ] Sara/Jennifer: listar los cargos de nómina (actividades de cargo en $0); confirmar un solo proveedor por rubro; preguntar a la interventora si el plan se refirma (fecha firma 24/09/2026)
 - [ ] Construir (con sí de Sara): acta de recibo a satisfacción, alerta «desembolso recibido → pagar hoy», carpeta de evidencias por compra/contrapartida, informe de reasignación de rubros
 - [ ] Contabilidad: fechas de vencimiento de las declaraciones tributarias (se suben 5 días hábiles después) y cortes de pagos del Fondo posteriores a diciembre
 
