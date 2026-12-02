@@ -892,6 +892,9 @@
   .cargando { text-align: center; color: var(--texto-suave); font-size: 13px; padding: 18px 0; }
 
   /* ===== OCULTO ===== */
+  .guias-seccion > summary.guias-seccion-titulo { cursor:pointer; font-weight:700; font-size:16px; padding:12px 16px; background:#fff; border-radius:12px; box-shadow:0 1px 4px rgba(0,0,0,.06); display:flex; align-items:center; gap:8px; }
+  .guias-seccion > summary.guias-seccion-titulo:focus-visible { outline:2px solid var(--rosa-principal); outline-offset:2px; }
+  .guias-seccion-n { margin-left:auto; font-size:12px; font-weight:600; opacity:.7; background:var(--rosa-suave); border-radius:999px; padding:2px 10px; }
   .oculto { display: none !important; }
 
   footer { font-size: 10.5px; color: var(--texto-oscuro); opacity: 0.45; text-align: center; padding: 12px 0 20px; }
@@ -13784,8 +13787,13 @@
     const buscando = !!document.getElementById('guiasBuscar').value.trim();
     const grupos = {};
     lista.forEach(g => { (grupos[g.modulo] = grupos[g.modulo] || []).push(g); });
-    cont.innerHTML = Object.keys(grupos).sort((a, b) => ordenModuloGuia(a) - ordenModuloGuia(b)).map(m => `
-      <h2 style="margin:20px 0 10px;font-size:17px;">${iconoModuloGuia(m)} ${escaparHtml(m)}</h2>
+    const nombresGrupos = Object.keys(grupos).sort((a, b) => ordenModuloGuia(a) - ordenModuloGuia(b));
+    // Secciones plegadas: solo se ve el título y cuántas guías tiene; al buscar (o al elegir un módulo) se abren las que coinciden.
+    const abrirSecciones = buscando || !!moduloGuiasActivo || nombresGrupos.length === 1;
+    cont.innerHTML = nombresGrupos.map(m => `
+      <details class="guias-seccion" ${abrirSecciones ? 'open' : ''} style="margin:0 0 10px;">
+        <summary class="guias-seccion-titulo">${iconoModuloGuia(m)} ${escaparHtml(m)} <span class="guias-seccion-n">${grupos[m].length} ${grupos[m].length === 1 ? 'guía' : 'guías'}</span></summary>
+        <div style="margin-top:10px;">
       ${grupos[m].map(g => `
         <details class="panel guia-usuario" data-seccion="${escaparHtml(g.seccion)}" style="max-width:none;max-height:none;margin-bottom:10px;padding:14px 18px;" ${buscando || lista.length === 1 ? 'open' : ''}>
           <summary style="cursor:pointer;font-weight:700;font-size:14.5px;">${escaparHtml(g.titulo)}</summary>
@@ -13794,7 +13802,15 @@
             <span style="font-size:11px;opacity:0.55;">Actualizada: ${new Date(g.actualizado).toLocaleDateString('es-CO', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
             <button class="btn-mini editar" style="flex:0 0 auto;" onclick="imprimirGuiasUsuario('${escaparHtml(g.seccion)}')">🖨️ Imprimir esta guía</button>
           </div>
-        </details>`).join('')}`).join('');
+        </details>`).join('')}
+        </div>
+      </details>`).join('');
+    // Una sola sección abierta a la vez (salvo al buscar o filtrar).
+    if (!abrirSecciones) {
+      cont.querySelectorAll('details.guias-seccion').forEach(d => d.addEventListener('toggle', () => {
+        if (d.open) cont.querySelectorAll('details.guias-seccion').forEach(o => { if (o !== d) o.open = false; });
+      }));
+    }
   }
 
   // Imprime una guía o todas las que se ven en pantalla (respeta el filtro y la búsqueda).
