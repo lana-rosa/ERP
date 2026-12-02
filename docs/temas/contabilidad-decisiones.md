@@ -134,6 +134,8 @@ Alerta: la reunión dice honorarios del contador $350.000 al mes; la propuesta d
 
 - **Oscar respondió la pregunta 2 (2-dic):** **sí hay exoneración del art. 114-1** (cambia lo que decían las reglas del 1-dic, que suponían que no). Con 2 trabajadores a término fijo (Jennifer y Manuela) y sueldo menor a 10 SMMLV: no se pagan salud empleador 8,5 %, SENA 2 % ni ICBF 3 %; sí se pagan pensión empleador 12 %, caja 4 %, salud 4 % y pensión 4 % de la trabajadora, y ARL según riesgo. Hay que pedirla en la PILA verificando con el operador. Sin aplicar en el ERP: las tarifas de nómina/provisiones las parametriza el Chat 9 con el sí de Jennifer; aviso al Orquestador porque cambia `reglas-laborales-2026.md` (sección E). Faltan respuestas 3 a 14.
 
+- **Oscar respondió la pregunta 3 (2-dic):** tarifas confirmadas (ver `docs/preguntas-para-oscar-2dic.md`). Corrección: provisión de **intereses a las cesantías ≈ 1 % mensual** (12 % anual sobre las cesantías), no 12 % del salario. Prima y cesantías incluyen auxilio de transporte; vacaciones sobre salario sin auxilio. Sin aplicar. Faltan respuestas 4 a 14.
+
 ## Texto de arranque para un chat NUEVO de Contabilidad
 ```
 TEMA: Contabilidad (archivo: docs/temas/contabilidad-decisiones.md)
