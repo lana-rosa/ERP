@@ -38,3 +38,12 @@ Calzado y vestido de labor gratis 3 veces al año (30-abr, 31-ago y 20-dic) a qu
 - **Recargos 90 % dominical/festivo y noche desde las 7 p. m.:** confirmar con el abogado que rigen así en dic-2026.
 - **Sara sin contrato y sin nómina:** coherente con la reunión del contador del 24-nov (autoempleo), pero su ficha hoy figura como empleada: cambiarla toca dinero y contabilidad (aviso al Chat 7).
 - **Sin exoneración del art. 114-1:** Oscar debe confirmarlo por escrito; cambia el costo de nómina (SENA, ICBF y salud empleador).
+
+## Nota de Sara (2-dic-2026): su pago como gerente y «costo»
+Sara, como autoempleada, cumple funciones administrativas de gerente y plantea que su remuneración es un costo. Lo que se encontró (búsqueda general, **no es concepto de contador ni de abogado; Oscar debe confirmarlo**):
+- **Persona natural = una sola persona jurídica con su establecimiento:** no hay contrato de trabajo consigo misma (el contrato laboral exige dos partes y subordinación, CST arts. 22–23). La doctrina práctica trata lo que la dueña se paga como **retiro de capital** (cuenta 3805, ya adoptada el 14-oct), no como nómina. El concepto DIAN 0040229 de 1999 que acepta el salario del gerente-fundador como deducible se refiere a una **empresa unipersonal (persona jurídica)**, no a una persona natural.
+- **En el régimen SIMPLE no se declaran costos ni gastos** (el impuesto se calcula sobre ingresos brutos × tarifa): llamarlo «salario» o «retiro» no cambia el impuesto. El concepto DIAN 9534 de 2026 dice que no procede tratar los pagos laborales del SIMPLE como costos deducibles; el aporte patronal a pensión por los trabajadores es un **descuento tributario**, no una deducción.
+- **Sus aportes** a salud y pensión van como independiente sobre sus ingresos (no son aporte patronal).
+- **Costo interno:** para fijar precios y medir rentabilidad, el ERP puede incluir una **remuneración de gerencia imputada** en el costeo interno, claramente separada de la nómina y de la contabilidad legal.
+- **Fondo Emprender:** si su remuneración es un rubro financiable depende del presupuesto aprobado y del manual vigente (no se pudo leer el texto aquí): confirmar con la interventoría.
+**Preguntas para Oscar:** (1) tratamiento de la remuneración de la dueña en SIMPLE (retiro vs. otra forma); (2) base de cotización como independiente; (3) soporte que exige Fondo Emprender para ese pago.
