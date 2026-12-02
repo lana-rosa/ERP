@@ -260,4 +260,5 @@ El contador de Lana Rosa ahora es **Oscar** (antes Hernando Franco, cuya cuenta 
 ## Licencias remuneradas (2-dic-2026)
 - **Base (aplicada):** `ausencia_licencia_detalle` (tipo de licencia de la ley 2466, enlace https al soporte, clase de pago: remunerada, no remunerada, otra regla o por definir, y nota). Solo la empleada dueña y las administradoras lo ven (el contador y los líderes no: puede ser información médica). Funciones `fn_aus_licencia_solicitar` (permiso o calamidad; usa `fn_aus_solicitar`), `fn_aus_licencia_clasificar` (solo administradora, queda en la bitácora) y `fn_aus_licencia_soporte` (la empleada o la administradora).
 - **Pantalla (sw v111):** Mi perfil → Vacaciones y permisos pide el tipo de licencia y el soporte, y permite agregar o cambiar el soporte después; la administración ve el tipo y el enlace, y fija la clase al aprobar. **No descuenta ni repone nada solo.**
-- **Falta:** tipo de licencia al registrar una ausencia a nombre de otra persona, y que el abogado confirme los casos dudosos.
+- **Registrar a nombre de otra persona (sw v112):** el formulario de administración también pide tipo de licencia, clase y soporte cuando es permiso o calamidad.
+- **Falta:** que el abogado confirme los casos dudosos.
