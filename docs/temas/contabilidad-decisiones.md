@@ -142,6 +142,8 @@ Alerta: la reunión dice honorarios del contador $350.000 al mes; la propuesta d
 
 - **Oscar, pregunta 5, segunda parte (2-dic):** Sara inició labores el **1-dic-2026**. La cuenta contable de su pago quedó «**pendiente por confirmar**, de acuerdo con su verdadera naturaleza jurídica»: se sigue sin cambiar (hoy 3805). Faltan respuestas 6 a 14.
 
+- **Oscar respondió la pregunta 6 (2-dic):** sus honorarios son **$350.000 al mes** (cierra la alerta de $350.000 vs $600.000). Contrato de prestación de servicios profesionales por escrito (alcance, periodicidad, entregables, obligaciones tributarias, confidencialidad, independencia); no es de nómina. Faltan respuestas 7 a 14.
+
 ## Texto de arranque para un chat NUEVO de Contabilidad
 ```
 TEMA: Contabilidad (archivo: docs/temas/contabilidad-decisiones.md)
