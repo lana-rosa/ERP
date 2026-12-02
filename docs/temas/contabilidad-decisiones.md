@@ -136,6 +136,8 @@ Alerta: la reunión dice honorarios del contador $350.000 al mes; la propuesta d
 
 - **Oscar respondió la pregunta 3 (2-dic):** tarifas confirmadas (ver `docs/preguntas-para-oscar-2dic.md`). Corrección: provisión de **intereses a las cesantías ≈ 1 % mensual** (12 % anual sobre las cesantías), no 12 % del salario. Prima y cesantías incluyen auxilio de transporte; vacaciones sobre salario sin auxilio. Sin aplicar. Faltan respuestas 4 a 14.
 
+- **Oscar respondió la pregunta 4 (2-dic):** la clase de riesgo ARL NO se asume en I; el 0,522 % queda **provisional** hasta tener la clasificación escrita de la ARL (Decreto 768/2022; CIIU 1391 + enseñanza + mercería; centros de trabajo por separado si aplica). Tarea: pedirla a la ARL (lo gestiona Jennifer/Chat 9). Faltan respuestas 5 a 14.
+
 ## Texto de arranque para un chat NUEVO de Contabilidad
 ```
 TEMA: Contabilidad (archivo: docs/temas/contabilidad-decisiones.md)
