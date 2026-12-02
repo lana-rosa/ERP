@@ -257,6 +257,13 @@ Dos chats no deben cambiar `index.html` en la misma zona a la vez.
 - [ ] Cargar los festivos de 2027 en `fe_festivos_co` (hoy solo llega a 2026)
 - [ ] Sara: cuando la interventora fije las visitas (aprox. 6-mar y 6-jul-2027), ajustar las fechas en el calendario
 
+## Compras SENA — semana del 2-dic-2026
+- [x] Calendario corregido con el Instructivo y la interventora (47 entregas): actas por visita, contable día 15, producción y ventas día 5 o hábil anterior, avances hasta el día 7, corte de pagos 11-dic; festivos 2027 cargados
+- [ ] Jennifer/Sara: marcar la lista `docs/fondo-emprender/lista-chequeo-avance-mes-1.md` y subir los avances COMPLETOS antes del **lunes 7-dic** (corte de pagos 11-dic)
+- [ ] Revisar con Jennifer qué parte de adecuaciones y de comunicación ya se pagó con recursos propios (no se reembolsa); vitrinas fuera del avance del mes 1
+- [ ] Construir (con sí de Sara): acta de recibo a satisfacción, alerta «desembolso recibido → pagar hoy», carpeta de evidencias por compra/contrapartida, informe de reasignación de rubros
+- [ ] Contabilidad: fechas de vencimiento de las declaraciones tributarias (se suben 5 días hábiles después) y cortes de pagos del Fondo posteriores a diciembre
+
 ## Opcionales (Claude, si se pide)
 - [ ] Enlazar soporte de compras a crédito
 - [ ] Soporte para facturas manuales antiguas

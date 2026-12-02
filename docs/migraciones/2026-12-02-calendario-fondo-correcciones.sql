@@ -1,0 +1,10 @@
+-- Correcciones del calendario de entregas del Fondo (2-dic-2026), aplicadas en Supabase con el sí de Sara tras una prueba con rollback.
+-- Resumen de lo que hizo el bloque (el SQL completo se ejecutó desde el chat de Compras SENA; es idempotente):
+--  1) Festivos 2027 (15) en fe_festivos_co.
+--  2) Borró las 12 actas de seguimiento mensuales «🏦 Entrega Fondo Emprender — Acta de seguimiento de … (actividad 90)».
+--  3) Informe contable: día 15 del mes siguiente o hábil anterior (noviembre 4-dic y octubre 5-nov-2027 se dejan).
+--  4) Producción y ventas: día 5 del mes siguiente o hábil anterior.
+--  5) Bimestrales: descripción «confirmar fecha con la interventora».
+--  6) Actas de las visitas 2 y 3 (5 días hábiles después de la visita aproximada).
+--  7) «Subir los avances de <mes> (hasta el día 7)» dic-2026 a oct-2027 (recordatorio 7200 min) y «Corte de pagos del Fondo de diciembre (11-dic)».
+-- Además se actualizó fn_avisar_entregas_fondo: ventana de correo de 5 días para «Subir los avances», 3 para «Corte de pagos» y 2 para el resto.
