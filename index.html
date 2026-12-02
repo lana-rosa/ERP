@@ -4409,6 +4409,7 @@
     <button class="chip-filtro activo" data-subtab-btn="miPerfil" onclick="mostrarSubTabGrupo('miPerfil', 'subtabPerfilDatos', this)">👤 Datos personales</button>
     <button class="chip-filtro" data-subtab-btn="miPerfil" onclick="mostrarSubTabGrupo('miPerfil', 'subtabPerfilCuenta', this)">🔐 Cuenta y seguridad</button>
     <button class="chip-filtro" data-subtab-btn="miPerfil" onclick="mostrarSubTabGrupo('miPerfil', 'subtabPerfilAusencias', this); cargarMisAusencias();">🌴 Vacaciones y permisos</button>
+    <button class="chip-filtro" data-subtab-btn="miPerfil" onclick="mostrarSubTabGrupo('miPerfil', 'subtabPerfilCalendario', this); cargarEstadoCalendarioIcal();">📅 Google Calendar</button>
   </div>
 
   <div id="subtabPerfilDatos" data-subtab-grupo="miPerfil">
@@ -4438,6 +4439,30 @@
       <input type="password" id="miPerfilPasswordNueva">
       <button class="btn-secundario" onclick="cambiarMiPassword()">Cambiar contraseña</button>
       <div class="mensaje" id="mensajeMiPassword"></div>
+    </div>
+  </div>
+
+  <div id="subtabPerfilCalendario" data-subtab-grupo="miPerfil" class="oculto">
+    <div class="panel" style="max-width:520px;">
+      <h2>📅 Ver el calendario del ERP en tu Google Calendar</h2>
+      <p style="font-size:13px;margin:0 0 10px;">Genera un enlace <strong>privado y solo tuyo</strong>. Google Calendar lo lee y muestra tus turnos, los eventos del equipo, tus vacaciones y permisos aprobados. Es de una sola vía: lo que hagas en Google no cambia el ERP.</p>
+      <p style="font-size:12.5px;margin:0 0 10px;background:#fff6e0;border-radius:8px;padding:8px 10px;">⏱️ Google actualiza este calendario <strong>cada varias horas</strong> (a veces hasta 24 h): un cambio en el ERP no aparece al instante.</p>
+      <div id="calIcalEstado" class="cargando">Cargando...</div>
+      <div id="calIcalEnlaceCaja" class="oculto" style="margin:10px 0;">
+        <input type="text" id="calIcalEnlace" readonly style="font-size:11.5px;" onclick="this.select()">
+        <div style="font-size:11.5px;opacity:.75;margin-top:4px;">Quien tenga este enlace puede ver tu calendario. No lo compartas. Si se filtra, toca «Cambiar enlace».</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+        <button class="btn-principal" id="btnCalIcalGenerar" onclick="generarEnlaceCalendarioIcal()">Generar enlace</button>
+        <button class="btn-secundario oculto" id="btnCalIcalCopiar" onclick="copiarEnlaceCalendarioIcal()">Copiar enlace</button>
+        <button class="btn-secundario oculto" id="btnCalIcalDesactivar" onclick="pedirConfirmacionBoton(this, '¿Seguro?', desactivarEnlaceCalendarioIcal)">Desactivar</button>
+      </div>
+      <div class="mensaje" id="mensajeCalIcal"></div>
+      <details style="margin-top:14px;font-size:13px;">
+        <summary style="cursor:pointer;font-weight:600;">¿Cómo lo pego en Google Calendar?</summary>
+        <p style="margin:8px 0 4px;"><strong>En el computador:</strong> abre calendar.google.com → a la izquierda, «Otros calendarios» → <strong>+</strong> → «Desde URL» → pega el enlace → «Agregar calendario».</p>
+        <p style="margin:4px 0;"><strong>En el celular:</strong> la app de Google Calendar no deja agregar por URL. Hazlo una vez en el computador (con la misma cuenta de Google) y el calendario aparecerá también en el celular. Si hace falta, en la app ve a Ajustes → tu cuenta → marca «Lana Rosa ERP».</p>
+      </details>
     </div>
   </div>
 
@@ -18098,11 +18123,56 @@
   // ============================================================
   // MI PERFIL
   // ============================================================
+  // ---- Suscripción iCal (solo lectura) al calendario del ERP ----
+  let enlaceCalendarioIcalActual = '';
+  function urlCalendarioIcal(token) { return SUPABASE_URL + '/functions/v1/calendario-ics/' + token + '.ics'; }
+  async function cargarEstadoCalendarioIcal() {
+    ocultarMensaje('mensajeCalIcal');
+    const est = document.getElementById('calIcalEstado');
+    const { data, error } = await supabaseClient.rpc('fn_calendario_estado');
+    const activo = !error && data && data.activo;
+    est.className = ''; est.style.fontSize = '13px';
+    est.textContent = error ? 'No se pudo consultar el estado. Intenta de nuevo.' : activo
+      ? '✅ Enlace activo' + (data.ultimo_uso ? ' · último uso: ' + new Date(data.ultimo_uso).toLocaleString('es-CO') : ' · todavía no lo ha usado Google')
+      : 'Aún no tienes un enlace.';
+    document.getElementById('btnCalIcalGenerar').textContent = activo ? 'Cambiar enlace' : 'Generar enlace';
+    document.getElementById('btnCalIcalDesactivar').classList.toggle('oculto', !activo);
+    // Por seguridad el enlace solo se muestra completo al generarlo (la base guarda únicamente su huella).
+    if (!enlaceCalendarioIcalActual) { document.getElementById('calIcalEnlaceCaja').classList.add('oculto'); document.getElementById('btnCalIcalCopiar').classList.add('oculto'); }
+  }
+  async function generarEnlaceCalendarioIcal() {
+    ocultarMensaje('mensajeCalIcal');
+    const btn = document.getElementById('btnCalIcalGenerar');
+    if (btn.textContent === 'Cambiar enlace' && !confirm('El enlace anterior dejará de funcionar y tendrás que pegar el nuevo en Google Calendar. ¿Continuar?')) return;
+    btn.disabled = true;
+    const { data, error } = await supabaseClient.rpc('fn_calendario_generar_enlace');
+    btn.disabled = false;
+    if (error || !data) { mostrarMensaje('mensajeCalIcal', 'No se pudo generar el enlace. Intenta de nuevo.', 'error'); return; }
+    enlaceCalendarioIcalActual = urlCalendarioIcal(data);
+    document.getElementById('calIcalEnlace').value = enlaceCalendarioIcalActual;
+    document.getElementById('calIcalEnlaceCaja').classList.remove('oculto');
+    document.getElementById('btnCalIcalCopiar').classList.remove('oculto');
+    mostrarMensaje('mensajeCalIcal', '✅ Enlace listo. Cópialo y pégalo en Google Calendar (guía abajo).', 'exito');
+    await cargarEstadoCalendarioIcal();
+    document.getElementById('calIcalEnlaceCaja').classList.remove('oculto');
+    document.getElementById('btnCalIcalCopiar').classList.remove('oculto');
+  }
+  async function copiarEnlaceCalendarioIcal() {
+    try { await navigator.clipboard.writeText(enlaceCalendarioIcalActual); mostrarMensaje('mensajeCalIcal', '✅ Enlace copiado.', 'exito'); }
+    catch (e) { document.getElementById('calIcalEnlace').select(); mostrarMensaje('mensajeCalIcal', 'Selecciona el enlace y cópialo con Ctrl+C.', 'error'); }
+  }
+  async function desactivarEnlaceCalendarioIcal() {
+    const { error } = await supabaseClient.rpc('fn_calendario_desactivar');
+    if (error) { mostrarMensaje('mensajeCalIcal', 'No se pudo desactivar.', 'error'); return; }
+    enlaceCalendarioIcalActual = '';
+    mostrarMensaje('mensajeCalIcal', 'Enlace desactivado. Google dejará de mostrar el calendario.', 'exito');
+    await cargarEstadoCalendarioIcal();
+  }
+
   async function mostrarPantallaMiPerfil() {
     mostrarPantalla('pantallaMiPerfil');
     mostrarSubTabGrupo('miPerfil', 'subtabPerfilDatos', document.querySelector('[data-subtab-btn="miPerfil"]'));
     ocultarMensaje('mensajeMiPerfil');
-    ocultarMensaje('mensajeMiCorreo');
     ocultarMensaje('mensajeMiPassword');
 
     document.getElementById('miPerfilCorreo').value = sesionActual.email || '';
