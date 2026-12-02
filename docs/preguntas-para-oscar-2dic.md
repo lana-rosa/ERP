@@ -2,7 +2,7 @@
 
 **Nómina y aportes**
 1. Valor de la hora: con 42 horas a la semana, ¿se divide el salario entre 210 (como quedó en las reglas) o entre 180? Cambia el valor de la hora y de cada extra.
-2. ¿Lana Rosa tiene la exoneración de aportes del art. 114-1 (SENA, ICBF y salud del empleador)? Se supone que no (hace falta más de 2 trabajadores); necesitamos su confirmación por escrito.
+2. ✅ RESPONDIDA (Oscar, 2-dic): **SÍ aplica la exoneración del art. 114-1** (2 trabajadores a término fijo: Jennifer y Manuela; cada una gana menos de 10 SMMLV; el SIMPLE la contempla; DIAN Concepto 012990/2026). Exonerado: salud empleador 8,5 %, SENA 2 %, ICBF 3 %. Se paga: pensión empleador 12 %, caja 4 %, salud trabajadora 4 %, pensión trabajadora 4 %, ARL según riesgo. Pedir la exoneración en la PILA con el operador (no dejar de pagar por decisión propia). Contratos por escrito; término fijo máximo 4 años (Ley 2466). Pregunta original: ¿Lana Rosa tiene la exoneración de aportes del art. 114-1 (SENA, ICBF y salud del empleador)? Se supone que no (hace falta más de 2 trabajadores); necesitamos su confirmación por escrito.
 3. ¿Confirma las tarifas: salud 4 %/8,5 %, pensión 4 %/12 %, caja 4 %, SENA 2 %, ICBF 3 %, ARL riesgo I 0,522 % y provisiones (prima 8,33 %, cesantías 8,33 %, intereses 12 % anual, vacaciones 4,17 %)?
 4. ¿Qué clase de riesgo ARL corresponde a Lana Rosa (taller de tejido y tienda)?
 

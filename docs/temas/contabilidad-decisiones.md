@@ -132,6 +132,8 @@ Alerta: la reunión dice honorarios del contador $350.000 al mes; la propuesta d
 
 - **Recomendación de Oscar (2-dic):** el divisor de la hora (hoy 210) y los recargos nocturnos y dominicales deben ser **parametrizables por fecha de vigencia**, no fijos, para liquidar bien cada período (ej.: dominical/festivo 90 % hasta 30-jun-2027 y 100 % desde el 1-jul-2027; divisor distinto si cambia la jornada). Sin aplicar: lo implementa el Chat 9 (Personal, cálculo de horas) con el sí de Jennifer; Contabilidad solo lee esos parámetros.
 
+- **Oscar respondió la pregunta 2 (2-dic):** **sí hay exoneración del art. 114-1** (cambia lo que decían las reglas del 1-dic, que suponían que no). Con 2 trabajadores a término fijo (Jennifer y Manuela) y sueldo menor a 10 SMMLV: no se pagan salud empleador 8,5 %, SENA 2 % ni ICBF 3 %; sí se pagan pensión empleador 12 %, caja 4 %, salud 4 % y pensión 4 % de la trabajadora, y ARL según riesgo. Hay que pedirla en la PILA verificando con el operador. Sin aplicar en el ERP: las tarifas de nómina/provisiones las parametriza el Chat 9 con el sí de Jennifer; aviso al Orquestador porque cambia `reglas-laborales-2026.md` (sección E). Faltan respuestas 3 a 14.
+
 ## Texto de arranque para un chat NUEVO de Contabilidad
 ```
 TEMA: Contabilidad (archivo: docs/temas/contabilidad-decisiones.md)
