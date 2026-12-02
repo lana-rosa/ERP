@@ -272,8 +272,10 @@ Dos chats no deben cambiar `index.html` en la misma zona a la vez.
 - [ ] Contabilidad: fechas de vencimiento de las declaraciones tributarias (se suben 5 días hábiles después) y cortes de pagos del Fondo posteriores a diciembre
 
 ## Nómina del avance del mes 1 (3-dic-2026)
-- [x] Cálculo por empleado y total del mes (2 empleados fijos a salario mínimo desde el 1-dic + contador $350.000 = $5.780.980/mes) en `docs/fondo-emprender/nomina-avance-mes-1-calculo.md`; propuesta de repartir los $2.500.000 de adecuaciones en meses 1, 2 y 4
-- [ ] Sara: decir cómo va ella en nómina (contrato laboral a salario mínimo u otra forma); cambia el monto
+- [x] Cálculo en `docs/fondo-emprender/nomina-avance-mes-1-calculo.md`: 3 personas a salario mínimo (2 empleados fijos + Sara) + contador $350.000 = $8.496.470 al mes; el plan firmado ($5.384.384 en meses 1 y 2) no alcanza: faltan $13.207.045 en 4 meses; los $2.500.000 de adecuaciones se proponen en meses 1 y 2 ($1.250.000 cada uno)
+- [ ] Confirmar con la interventora si se puede pagar con el Fondo el salario de la emprendedora; con el contador cómo se vincula Sara si la empresa es persona natural
+- [ ] Jennifer: decidir cómo cubrir lo que falta de nómina (recursos propios o más traslados de otros rubros)
+- [ ] Sara: decir el tipo de contrato de ella (fijo 1 año o indefinido) para corregir los empleados del ERP
 - [ ] Contador (Oscar): confirmar tarifas y si aplica la exoneración del art. 114-1 (salud, SENA, ICBF) en el SIMPLE; firmar la planilla de nómina
 - [ ] Sara: corregir en el ERP los empleados (hoy 3 como indefinido desde 1-ago; real: 2 a término fijo desde 1-dic) antes de liquidar diciembre
 - [ ] Contador: propuesta con comparación de 3 contadores, contrato, tarjeta profesional, antecedentes de la Junta Central de Contadores (máx. 90 días), afiliación independiente y ARL a nombre de la empresa
