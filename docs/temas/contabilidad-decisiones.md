@@ -150,6 +150,8 @@ Alerta: la reunión dice honorarios del contador $350.000 al mes; la propuesta d
 
 - **Oscar respondió la pregunta 9 (2-dic):** conciliación mensual independiente de Bancolombia con los soportes por pago (aprobación del Fondo, factura, comprobante, extracto, asiento, rubro, evidencia de recepción) y relación desembolso ↔ gastos ejecutados. Recomienda un **módulo de ejecución de recursos del Fondo** y que un soporte no justifique dos gastos. Esto se cruza con Compras SENA (Chat 3, ya tiene fuente/rubro/legalización) y con el informe mensual del Fondo (punto 7, falta extracto y conciliación solo del Fondo). Por diseñar con el sí de Jennifer; antes revisar qué ya cubre Compras SENA. Faltan respuestas 10 a 14.
 
+- **Oscar, punto 4 / pregunta 10 (2-dic):** documento soporte electrónico: el procedimiento se revisa en la plataforma DIAN (en proceso); no hacer solución definitiva hasta tener el procedimiento, la resolución de numeración y los datos de habilitación. Lista a verificar en el ERP: proveedor, concepto, fecha, numeración, XML, transmisión/validación, almacenamiento, relación con comprobante y pago. Queda sin respuesta la fecha y los topes. Es tema del Chat 4 (DIAN). Faltan respuestas 11 a 14.
+
 ## Texto de arranque para un chat NUEVO de Contabilidad
 ```
 TEMA: Contabilidad (archivo: docs/temas/contabilidad-decisiones.md)
