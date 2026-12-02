@@ -146,6 +146,8 @@ Alerta: la reunión dice honorarios del contador $350.000 al mes; la propuesta d
 
 - **Oscar respondió la pregunta 7 (2-dic):** el cambio a Nequi desde el 1-dic está bien, pero hace falta una **conciliación de apertura** (al 1-dic). Dos cuentas separadas: Bancolombia solo Fondo Emprender (desembolsos y pagos aprobados por el SENA) y Nequi solo operación (clientes, Wompi, proveedores, gastos, nómina). **Regla nueva:** distinguir en el ERP qué pagó el SENA y qué pagó la empresa; los pagos con recursos del SENA salen solo por Bancolombia (se cruza con Compras SENA, Chat 3). **Wompi 11-nov ($13.887,67):** Oscar y Jennifer coinciden en dejarlo como está en Bancolombia (no pasarlo a Nequi); guardar comprobante de Wompi, retiro posterior y su soporte; el saldo de $0,94 se identifica en la conciliación como diferencia por aclarar, sin borrarlo. Pendiente propuesto: conciliación de apertura de Nequi al 1-dic (necesita saldo real y el sí de Jennifer). Faltan respuestas 8 a 14.
 
+- **Oscar respondió la pregunta 8 (2-dic):** reglas de Nequi solo para la operación (sin gastos ni transferencias personales, sin prestarla, todo movimiento con cliente/concepto, extracto mensual conciliado). 4x1000: Bancolombia es la cuenta exenta, Nequi **sin exención** → presupuestar el GMF de Nequi como gasto financiero (¿ya existe esa cuenta/rubro en el ERP? por revisar). Verificar límites transaccionales de Nequi. Faltan respuestas 9 a 14.
+
 ## Texto de arranque para un chat NUEVO de Contabilidad
 ```
 TEMA: Contabilidad (archivo: docs/temas/contabilidad-decisiones.md)
