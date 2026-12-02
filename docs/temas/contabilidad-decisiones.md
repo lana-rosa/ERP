@@ -156,6 +156,11 @@ Alerta: la reunión dice honorarios del contador $350.000 al mes; la propuesta d
 
 - **Oscar, punto 6 / pregunta 12 (2-dic):** contabilidad regular (art. 19 C. de Co.), grupo 3 microempresas; estados completos (situación, resultados, notas), mensuales para control. Libro fiscal ≠ libros de contabilidad; todo sale de **una sola contabilidad**. Informes mensuales pedidos: balance de comprobación, resultados, situación, libro de ingresos y egresos, relación de compras, producción, ventas, inventario, conciliaciones, ejecución presupuestal del Fondo. Por hacer (con sí de Jennifer): revisar qué de esa lista ya existe en el ERP y documentar catálogo de cuentas, políticas y libros. Faltan respuestas 13 y 14 (13 es la misma de la 5).
 
+### Revisión de informes mensuales pedidos por Oscar (2-dic-2026; solo lectura, con el sí de Jennifer)
+- **Ya existe en el ERP:** Libro Diario, Libro Mayor, Balance de prueba (= de comprobación), Estado de resultados, Estado de situación financiera, Flujo de caja, Gastos y compras por categoría, Informe mensual del Fondo (situación + resultados), Conciliación bancaria (importa Excel/CSV), Kardex/inventario, Informe de costos y Mi producción (tejedoras), soportes de pagos y seguridad social del mes, Catálogo de cuentas para el contador.
+- **Falta o está a medias:** (1) **Notas a los estados financieros** (no encontré nada); (2) **Libro de ingresos y egresos** como informe propio (se puede armar del Libro Diario); (3) **Relación de compras** como informe mensual (hoy hay «Gastos y compras por categoría» y las compras de Compras SENA); (4) **Ejecución de recursos del Fondo** por desembolso (recibido, legalizado, saldo): propuesto en `compras-sena.md`, no hecho; (5) **Extracto y conciliación solo de Bancolombia** dentro del informe del Fondo; (6) **Políticas contables y lista de libros** documentadas; (7) informes de **ventas y producción** mensuales: existen pantallas, pero no verifiqué que salgan como un informe mensual único.
+- Nada se cambió. Siguiente paso posible, con el sí de Jennifer: empezar por (5) y (4), que son los del Fondo.
+
 ## Texto de arranque para un chat NUEVO de Contabilidad
 ```
 TEMA: Contabilidad (archivo: docs/temas/contabilidad-decisiones.md)
