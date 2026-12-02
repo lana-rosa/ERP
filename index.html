@@ -31603,6 +31603,8 @@
         'Aporte pensión empleador': Number(l.aporte_pension_empleador || 0),
         'Aporte ARL': Number(l.aporte_arl_empleador || 0),
         'Aporte CCF': Number(l.aporte_ccf_empleador || 0),
+        'Aporte SENA': Number(l.aporte_sena_empleador || 0),
+        'Aporte ICBF': Number(l.aporte_icbf_empleador || 0),
         'Provisión prima': Number(l.provision_prima || 0),
         'Provisión cesantías': Number(l.provision_cesantias || 0),
         'Provisión intereses cesantías': Number(l.provision_intereses_cesantias || 0),
@@ -35044,8 +35046,8 @@
             <div class="resumen-fila"><span>Pensión (12%)</span><strong>${formatearMoneda(l.aporte_pension_empleador)}</strong></div>
             <div class="resumen-fila"><span>ARL</span><strong>${formatearMoneda(l.aporte_arl_empleador)}</strong></div>
             <div class="resumen-fila"><span>Caja de Compensación (4%)</span><strong>${formatearMoneda(l.aporte_ccf_empleador)}</strong></div>
-            <div class="resumen-fila"><span>SENA (exonerado)</span><strong>$0</strong></div>
-            <div class="resumen-fila"><span>ICBF (exonerado)</span><strong>$0</strong></div>
+            <div class="resumen-fila"><span>SENA${Number(l.aporte_sena_empleador || 0) === 0 ? ' (exonerado)' : ' (2%)'}</span><strong>${formatearMoneda(l.aporte_sena_empleador || 0)}</strong></div>
+            <div class="resumen-fila"><span>ICBF${Number(l.aporte_icbf_empleador || 0) === 0 ? ' (exonerado)' : ' (3%)'}</span><strong>${formatearMoneda(l.aporte_icbf_empleador || 0)}</strong></div>
 
             <div style="font-size:11px;font-weight:700;opacity:0.6;margin-top:10px;">PROVISIONES (prestaciones sociales)</div>
             <div class="resumen-fila"><span>Prima</span><strong>${formatearMoneda(l.provision_prima)}</strong></div>
