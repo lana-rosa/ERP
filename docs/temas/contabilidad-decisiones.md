@@ -122,6 +122,10 @@ Alerta: la reunión dice honorarios del contador $350.000 al mes; la propuesta d
 - Limitación: la función usa la fecha de **hoy**, no la del asiento; un asiento de noviembre digitado en diciembre quedaría en Nequi (corregir a mano).
 - Revisado en solo lectura: en noviembre no hay apuntes en Nequi; hay en Bancolombia 111005 los del POS del 11-nov ($13.887,67 de Wompi), 12, 13 y 18-nov (ya revertidos) y 24-nov ($8.000, con salida manual). **No toqué asientos pasados**; el de $13.887,67 (Wompi, 11-nov) sigue en Bancolombia: **Jennifer decidió dejar los pagos de Wompi como están (30-nov)**.
 
+### Reglas de nómina 2026 recibidas (2-dic-2026) — SIN aplicar
+- Fuente: `docs/temas/reglas-laborales-2026.md` (secciones B y E; Chat 9 las guarda). Para Contabilidad: pago quincenal; tarifas salud 4/8,5 %, pensión 4/12 %, caja 4 %, ARL riesgo I 0,522 %, SENA 2 %, ICBF 3 %; provisiones prima 8,33 %, cesantías 8,33 %, intereses 12 % anual, vacaciones 4,17 %; sin exoneración art. 114-1; nómina electrónica de Jennifer y Manuela dentro de los 10 primeros días del mes siguiente; Sara fuera de nómina (autoempleo).
+- **No toqué base ni asientos:** falta que Oscar confirme por escrito el divisor de la hora (÷210 vs ÷180), la exoneración 114-1 y las tarifas, y la clase de riesgo con la ARL. Aplicar solo con el sí de Jennifer aquí. Cambiar la ficha de Sara toca dinero: avisar al Orquestador.
+
 ## Texto de arranque para un chat NUEVO de Contabilidad
 ```
 TEMA: Contabilidad (archivo: docs/temas/contabilidad-decisiones.md)
