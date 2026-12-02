@@ -16,4 +16,8 @@
 9. Bancolombia es solo del Fondo Emprender (exonerada del 4x1000, inembargable): ¿cómo conciliamos y qué soportes necesita el informe mensual del Fondo?
 
 **Pendientes de la reunión del 24-nov**
-10. Puntos 4 a 6, 8 y 9 del plan quedaron esperando su respuesta.
+10. Documento soporte electrónico (punto 4): ¿a qué compras o pagos hay que hacerlo (tejedoras externas, proveedores no obligados a facturar)? ¿Desde qué fecha lo exige la DIAN a Lana Rosa y con qué topes?
+11. Conciliación con extracto (punto 5): ¿le sirve que el extracto se suba en Excel o CSV, o necesita PDF? El Fondo solo pide Bancolombia.
+12. Libros (punto 6): ¿qué libros fiscales y contables exige para una persona natural en régimen SIMPLE (diario, mayor, inventarios)? ¿En qué formato y cada cuánto se los entregamos?
+13. Salario de Sara (punto 8): lo que preguntamos arriba en el punto 5 (cuenta y fecha).
+14. Nómina electrónica (punto 9): ¿confirma que Sara no va en la nómina electrónica y que solo van Jennifer y Manuela dentro de los 10 primeros días del mes siguiente?
