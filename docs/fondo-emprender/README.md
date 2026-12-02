@@ -26,3 +26,9 @@ Resumen y plan del ERP: `docs/temas/sena-desembolsos-legalizacion.md`.
 |---|---|
 | Acta de inicio del contrato de cooperación empresarial FE-0392-2026 (firmada el 6-nov-2026) | `2026-acta-de-inicio-contrato-FE-0392-2026.pdf` |
 Datos: contrato **FE-0392-2026** suscrito el 21-ago-2026; ID plan de negocios **113463** («CREAR ESP – LANA ROSA CROCHET»), aprobado por el Consejo Directivo Nacional del SENA en la sesión 1634 del 12-dic-2025; valor **$78.182.642**; CDP 1125 del 16-jul-2025; beneficiaria Sara Loaiza Muñoz; interventora designada Liliana Marcela Garcés Nieto; **plazo de 12 meses desde la firma del acta (6-nov-2026 → 6-nov-2027)**; lugar de ejecución: Carrera 18 Nro. 3-10 Apto 3, Villamaría (Caldas). El acta deja constancia de pagaré y carta de instrucciones firmados, modelo de contrapartidas firmado y póliza de cumplimiento No. 55-47-101015655 de Seguros del Estado S.A. (aprobada el 3-nov-2026) con el recibo de la prima.
+
+## Instructivo de pagos 2024 y lista de chequeo
+| Documento | Archivo |
+|---|---|
+| Instructivo de Pagos Fondo Emprender (8-may-2024, 58 págs.): documento oficial de referencia para requisitos, soportes y procedimientos | `2024-instructivo-pagos.pdf` (resumen: `resumen-instructivo-pagos-2024.md`) |
+| Lista de chequeo del avance del mes 1 (dic-2026), para marcar antes de subir | `lista-chequeo-avance-mes-1.md` |
