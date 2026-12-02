@@ -23,5 +23,6 @@ Venta de prueba; revisar 2 detalles de las 7 facturas; sí a vincular 16 pedidos
 
 ## Riesgos para la apertura (inauguración 26-dic; antes 13-dic)
 1. Ventas sin confirmar con una venta real. 2. Facturas de oct–nov sin emitir. 3. Permisos de cuentas nuevas (crear cuentas de Manuela y Hernando con su rol, nunca compartir usuario). 4. 24 funciones de la base ejecutables sin sesión por revisar. 5. Rotación de la llave service_role (planear después de la apertura). 6. Informe bimestral a la interventora: 2-dic.
+- 30-nov Contabilidad: mapeo Wompi/tarjetas → Nequi 111010 aplicado; Nequi predeterminada; Bancolombia = Fondo Emprender.
 
 - **Chat 9 Personal (30-nov):** base de selección y contratación aplicada (candidatos, lista de 12 puntos, registro de autorización de datos); pantallas y formato imprimible listos en la rama, esperando el «¿Lo pongo?» de Jennifer y la revisión de la abogada del texto. Corrección de seguridad en 13 funciones (cuenta sin rol). Detalle en `docs/temas/personal.md`.
