@@ -144,6 +144,8 @@ Alerta: la reunión dice honorarios del contador $350.000 al mes; la propuesta d
 
 - **Oscar respondió la pregunta 6 (2-dic):** sus honorarios son **$350.000 al mes** (cierra la alerta de $350.000 vs $600.000). Contrato de prestación de servicios profesionales por escrito (alcance, periodicidad, entregables, obligaciones tributarias, confidencialidad, independencia); no es de nómina. Soportes a conservar: contrato firmado, cuenta de cobro o factura electrónica, soporte de pago, informe del servicio y verificación de seguridad social si aplica (van en «Soportes del mes»). Faltan respuestas 7 a 14.
 
+- **Oscar respondió la pregunta 7 (2-dic):** el cambio a Nequi desde el 1-dic está bien, pero hace falta una **conciliación de apertura** (al 1-dic). Dos cuentas separadas: Bancolombia solo Fondo Emprender (desembolsos y pagos aprobados por el SENA) y Nequi solo operación (clientes, Wompi, proveedores, gastos, nómina). **Regla nueva:** distinguir en el ERP qué pagó el SENA y qué pagó la empresa; los pagos con recursos del SENA salen solo por Bancolombia (se cruza con Compras SENA, Chat 3). Sigue sin respuesta lo del pago Wompi del 11-nov. Pendiente propuesto: conciliación de apertura de Nequi al 1-dic (necesita saldo real y el sí de Jennifer). Faltan respuestas 8 a 14.
+
 ## Texto de arranque para un chat NUEVO de Contabilidad
 ```
 TEMA: Contabilidad (archivo: docs/temas/contabilidad-decisiones.md)
