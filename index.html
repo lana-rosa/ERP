@@ -3652,7 +3652,10 @@
         <div style="padding:10px;background:var(--rosa-suave);border-radius:10px;margin-top:8px;">
           <div class="subtitulo" style="margin:0 0 6px;">Para cuando te avisan por WhatsApp o ya ocurrió. Queda <strong>aprobada</strong> de una vez y puedes poner fechas pasadas.</div>
           <label style="margin-top:0;">Persona</label><select id="ausAdmEmpleado"></select>
-          <label>Tipo</label><select id="ausAdmTipo"><option value="vacaciones">🌴 Vacaciones</option><option value="permiso">🕒 Permiso</option><option value="calamidad">🏠 Calamidad doméstica</option></select>
+          <label>Tipo</label><select id="ausAdmTipo" onchange="actualizarLicenciaAdmin()"><option value="vacaciones">🌴 Vacaciones</option><option value="permiso">🕒 Permiso</option><option value="calamidad">🏠 Calamidad doméstica</option></select>
+          <div id="ausAdmLicBox" style="display:none;"><label>Tipo de licencia</label><select id="ausAdmLicencia"></select>
+            <label>Clase <span style="opacity:0.6;">(no descuenta ni repone nada solo)</span></label><select id="ausAdmClase"><option value="por_definir">⏳ Por definir</option><option value="remunerada">💚 Remunerada</option><option value="no_remunerada">⚪ No remunerada</option><option value="otra_regla">🔶 Otra regla</option></select>
+            <label>Soporte <span style="opacity:0.6;">(enlace https, opcional)</span></label><input type="text" id="ausAdmSoporte" placeholder="https://drive.google.com/…"></div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><div><label>Desde</label><input type="date" id="ausAdmDesde"></div><div><label>Hasta</label><input type="date" id="ausAdmHasta"></div></div>
           <label>Motivo <span style="opacity:0.6;">(obligatorio en permiso y calamidad)</span></label><input type="text" id="ausAdmMotivo" maxlength="300">
           <button class="btn-mini guardar" style="margin-top:10px;" onclick="registrarAusenciaAdmin()">Registrar ausencia</button>
@@ -16685,13 +16688,27 @@
     const { data } = await supabaseClient.from('empleados').select('id,nombre_completo').eq('activo', true).order('nombre_completo');
     sel.innerHTML = (data || []).map(e => `<option value="${e.id}">${escaparHtml(e.nombre_completo)}</option>`).join('');
   }
+  function actualizarLicenciaAdmin() {
+    const esLic = document.getElementById('ausAdmTipo').value !== 'vacaciones';
+    document.getElementById('ausAdmLicBox').style.display = esLic ? '' : 'none';
+    const sel = document.getElementById('ausAdmLicencia');
+    if (esLic && !sel.options.length) sel.innerHTML = opcionesLicencia('cita_urgencia');
+  }
   async function registrarAusenciaAdmin() {
     ocultarMensaje('mensajeAusenciasAdmin');
     const empleado = document.getElementById('ausAdmEmpleado').value, desde = document.getElementById('ausAdmDesde').value, hasta = document.getElementById('ausAdmHasta').value;
     if (!empleado || !desde || !hasta) { mostrarMensaje('mensajeAusenciasAdmin', 'Escoge la persona y las fechas.', 'error'); return; }
-    const { error } = await supabaseClient.rpc('fn_aus_solicitar', { p_tipo: document.getElementById('ausAdmTipo').value, p_inicio: desde, p_fin: hasta, p_motivo: document.getElementById('ausAdmMotivo').value.trim() || null, p_empleado: empleado });
+    const tipoAdm = document.getElementById('ausAdmTipo').value, motivoAdm = document.getElementById('ausAdmMotivo').value.trim() || null;
+    let idAus = null, error = null;
+    if (tipoAdm === 'vacaciones') {
+      ({ data: idAus, error } = await supabaseClient.rpc('fn_aus_solicitar', { p_tipo: tipoAdm, p_inicio: desde, p_fin: hasta, p_motivo: motivoAdm, p_empleado: empleado }));
+    } else {
+      ({ data: idAus, error } = await supabaseClient.rpc('fn_aus_licencia_solicitar', { p_tipo: tipoAdm, p_inicio: desde, p_fin: hasta, p_motivo: motivoAdm, p_licencia: document.getElementById('ausAdmLicencia').value, p_soporte_url: document.getElementById('ausAdmSoporte').value.trim() || null, p_empleado: empleado }));
+      const clase = document.getElementById('ausAdmClase').value;
+      if (!error && idAus && clase !== 'por_definir') await supabaseClient.rpc('fn_aus_licencia_clasificar', { p_id: idAus, p_clase: clase, p_nota: null });
+    }
     if (error) { mostrarMensaje('mensajeAusenciasAdmin', error.message, 'error'); return; }
-    ['ausAdmDesde', 'ausAdmHasta', 'ausAdmMotivo'].forEach(id => { document.getElementById(id).value = ''; });
+    ['ausAdmDesde', 'ausAdmHasta', 'ausAdmMotivo', 'ausAdmSoporte'].forEach(id => { document.getElementById(id).value = ''; });
     mostrarMensaje('mensajeAusenciasAdmin', '✅ Ausencia registrada y aprobada.', 'exito');
     await cargarSolicitudesAusenciaAdmin();
   }
