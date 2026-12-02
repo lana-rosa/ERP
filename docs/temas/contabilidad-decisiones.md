@@ -152,6 +152,8 @@ Alerta: la reunión dice honorarios del contador $350.000 al mes; la propuesta d
 
 - **Oscar, punto 4 / pregunta 10 (2-dic):** documento soporte electrónico: el procedimiento se revisa en la plataforma DIAN (en proceso); no hacer solución definitiva hasta tener el procedimiento, la resolución de numeración y los datos de habilitación. Lista a verificar en el ERP: proveedor, concepto, fecha, numeración, XML, transmisión/validación, almacenamiento, relación con comprobante y pago. Queda sin respuesta la fecha y los topes. Es tema del Chat 4 (DIAN). Faltan respuestas 11 a 14.
 
+- **Oscar, punto 5 / pregunta 11 (2-dic):** de acuerdo con dejar el PDF para después de la apertura; conciliar por cada cuenta; usar Excel/CSV si Bancolombia y Nequi los dan (**Jennifer: consultar a cada banco**); guardar siempre el PDF como soporte oficial. Faltan respuestas 12 a 14.
+
 ## Texto de arranque para un chat NUEVO de Contabilidad
 ```
 TEMA: Contabilidad (archivo: docs/temas/contabilidad-decisiones.md)
