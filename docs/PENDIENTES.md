@@ -271,6 +271,14 @@ Dos chats no deben cambiar `index.html` en la misma zona a la vez.
 - [ ] Construir (con sí de Sara): acta de recibo a satisfacción, alerta «desembolso recibido → pagar hoy», carpeta de evidencias por compra/contrapartida, informe de reasignación de rubros
 - [ ] Contabilidad: fechas de vencimiento de las declaraciones tributarias (se suben 5 días hábiles después) y cortes de pagos del Fondo posteriores a diciembre
 
+## Nómina del avance del mes 1 (3-dic-2026)
+- [x] Cálculo por empleado y total del mes (2 empleados fijos a salario mínimo desde el 1-dic + contador $350.000 = $5.780.980/mes) en `docs/fondo-emprender/nomina-avance-mes-1-calculo.md`; propuesta de repartir los $2.500.000 de adecuaciones en meses 1, 2 y 4
+- [ ] Sara: decir cómo va ella en nómina (contrato laboral a salario mínimo u otra forma); cambia el monto
+- [ ] Contador (Oscar): confirmar tarifas y si aplica la exoneración del art. 114-1 (salud, SENA, ICBF) en el SIMPLE; firmar la planilla de nómina
+- [ ] Sara: corregir en el ERP los empleados (hoy 3 como indefinido desde 1-ago; real: 2 a término fijo desde 1-dic) antes de liquidar diciembre
+- [ ] Contador: propuesta con comparación de 3 contadores, contrato, tarjeta profesional, antecedentes de la Junta Central de Contadores (máx. 90 días), afiliación independiente y ARL a nombre de la empresa
+- [ ] Sara: certificación bancaria y carta a la interventoría si los aportes se giran desde su cuenta y no desde una cuenta de persona jurídica
+
 ## Opcionales (Claude, si se pide)
 - [ ] Enlazar soporte de compras a crédito
 - [ ] Soporte para facturas manuales antiguas
