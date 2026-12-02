@@ -262,7 +262,9 @@ Dos chats no deben cambiar `index.html` en la misma zona a la vez.
 - [ ] Jennifer/Sara: marcar la lista `docs/fondo-emprender/lista-chequeo-avance-mes-1.md` y subir los avances COMPLETOS antes del **lunes 7-dic** (corte de pagos 11-dic)
 - [ ] Revisar con Jennifer qué parte de adecuaciones y de comunicación ya se pagó con recursos propios (no se reembolsa); vitrinas fuera del avance del mes 1
 - [x] Lista de chequeo del 7-dic actualizada (meses 1 y 2) y borrador de la solicitud de cambio del plan operativo (`docs/fondo-emprender/`)
-- [ ] Sara/Jennifer: subir el PROC-E-001; elegir rubros de destino; confirmar si materia prima, muebles y equipos tienen un solo proveedor; listar los cargos de nómina; luego Claude completa los textos listos para pegar
+- [x] PROC-E-001 y plan operativo oficial guardados y verificados; lista del 7-dic y borrador corregidos con los números oficiales
+- [ ] Corregir `fe_plan_operativo_conceptos` (materia prima y estrategia comercial) con lo oficial (necesita el sí de Sara)
+- [ ] Sara/Jennifer: elegir rubros de destino y montos ya pagados con recursos propios; confirmar un solo proveedor por rubro; listar los cargos de nómina; confirmar con la interventora si el plan se refirma (fecha firma 24/09/2026); luego Claude completa los textos listos para pegar
 - [ ] Construir (con sí de Sara): acta de recibo a satisfacción, alerta «desembolso recibido → pagar hoy», carpeta de evidencias por compra/contrapartida, informe de reasignación de rubros
 - [ ] Contabilidad: fechas de vencimiento de las declaraciones tributarias (se suben 5 días hábiles después) y cortes de pagos del Fondo posteriores a diciembre
 
