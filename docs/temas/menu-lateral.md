@@ -144,3 +144,9 @@
 
 ## 25-nov-2026 — Roles «Gerencia SO» y «Taller SO» retirados
 El chat «SO · Fase 0» (con el sí de Jennifer) los borró (0 usuarios) y dejó Gestión/SO solo para administradoras. Ya no existen: lo que este archivo dice arriba sobre `ROLES_PERSONALIZADOS_SO` y esos dos roles quedó obsoleto. Quedan los roles personalizados Contador y Líder de Tienda.
+
+## 2-dic-2026 — Calendario del ERP en Google Calendar (suscripción iCal, solo lectura)
+- Base (migración `docs/migraciones/calendario_suscripcion_ical.sql`): tabla `calendario_suscripciones` (RLS forzado, solo huella sha256 del token; 30 peticiones/hora), funciones `fn_calendario_generar_enlace/estado/desactivar` (solo `authenticated`) y `fn_calendario_eventos_por_token` (solo `service_role`). Probado con rollback: administradora ve Fondo Emprender/impuestos (3), otra persona no (0); enlace viejo se revoca al cambiarlo; desactivado no sirve; token falso no sirve; `anon` sin ejecución.
+- Función de borde `calendario-ics` (sin JWT, `supabase/functions/calendario-ics/index.ts`): `…/functions/v1/calendario-ics/<token>.ics`; VCALENDAR validado con `icalendar` (UID estable, DTSTAMP, líneas plegadas, escapes). Muestra: eventos del equipo (sin descripción), turnos propios, vacaciones/permisos aprobados (sin motivo; calamidad sale como «Permiso»), y a administradora/contador Fondo Emprender e impuestos. NO hay motivos, salud, montos ni clientas.
+- Pantalla: Mi perfil → pestaña «📅 Google Calendar» (generar/cambiar/copiar/desactivar + guía + aviso de que Google tarda horas). `sw.js` v115. También se quitó una línea que fallaba en Mi perfil (`mensajeMiCorreo` no existe) y que impedía cargar los datos.
+- Falta: «entregas a su cargo» (viven en el CRM/Worker, otra base) y probar el enlace real desde Google.
