@@ -85,6 +85,7 @@
       <button class="item" data-ir="rec">⭐ Reconocimientos<span>›</span></button>
       <button class="item" data-ir="candidatos" id="itemCand" hidden>🧑‍💼 Vacantes y candidatos<span>›</span></button>
       <button class="item" data-ir="autorizacion" id="itemAut" hidden>📝 Autorización de datos<span>›</span></button>
+      <button class="item" data-ir="dotacion" id="itemDot" hidden>👟 Dotación<span>›</span></button>
       <button class="item" data-ir="cumplimiento" id="itemCump" hidden>✅ Centro de cumplimiento<span>›</span></button>
     </nav>
     <section class="vista" id="v-ficha" hidden><button class="suave atras" data-atras="1">‹ Volver a la lista</button><h2 class="h2">👤 Mi ficha</h2>
@@ -160,6 +161,16 @@
       <div id="aLista"></div>
     </section>
     <section id="hojaAut" hidden></section>
+    <section class="vista" id="v-dotacion" hidden><button class="suave atras" data-atras="1">‹ Volver a la lista</button><h2 class="h2">👟 Dotación</h2>
+      <p class="sub">Calzado y vestido de labor gratis 3 veces al año (30-abr, 31-ago y 20-dic) a quien gane hasta 2 salarios mínimos y lleve más de 3 meses. No se paga en dinero. Imprime el acta, que la firmen y registra aquí la entrega.</p>
+      <div class="fila"><label>Entrega del:</label><select id="dCorte"></select></div>
+      <div id="dLista"></div>
+      <div class="nuevo" id="dForm" hidden><strong id="dTitulo"></strong>
+        <input id="dPrendas" class="inp" placeholder="Prendas entregadas (ej. botas y overol)" style="margin-top:6px">
+        <div class="fila"><label>Fecha de entrega</label><input type="date" id="dFecha" class="inp" style="width:auto"></div>
+        <input id="dUbic" class="inp" placeholder="¿Dónde quedó archivada el acta firmada? (carpeta, enlace)" style="margin-top:6px">
+        <div class="fila"><button id="dImprimir" class="suave">🖨️ Imprimir acta</button><button id="dRegistrar">Registrar entrega</button></div><p id="dMsg" class="sub" hidden></p></div>
+    </section>
     <section class="vista" id="v-cumplimiento" hidden><button class="suave atras" data-atras="1">‹ Volver a la lista</button><h2 class="h2">✅ Centro de cumplimiento</h2>
 <section id="cump">
       
@@ -412,6 +423,39 @@
     try { var r = await sb.from('configuracion_empresa').select('razon_social,nit,direccion,telefono').limit(1); if (r.data && r.data[0]) empresa = r.data[0]; } catch (e) { /* queda en blanco para llenar a mano */ }
   }
 
+
+  // ===== Dotación =====
+  var dotData = [], dotSel = null, VERSION_DOT = 'dotacion-v1-formato-interno';
+  function nombreCorte(c) { return new Date(c + 'T12:00:00').toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' }); }
+  async function cargarDotacion() {
+    var r = await sb.rpc('gestion_colab_dotacion_estado');
+    if (r.error) { $('#dLista').innerHTML = '<div class="msg">No se pudo cargar.</div>'; return; }
+    dotData = r.data || [];
+    var cortes = []; dotData.forEach(function (x) { if (cortes.indexOf(x.corte) < 0) cortes.push(x.corte); });
+    var hoy = new Date().toISOString().slice(0, 10), prox = cortes.filter(function (c) { return c >= hoy; })[0] || cortes[cortes.length - 1];
+    var previo = $('#dCorte').value;
+    $('#dCorte').innerHTML = cortes.map(function (c) { return '<option value="' + c + '">' + nombreCorte(c) + '</option>'; }).join('');
+    $('#dCorte').value = previo || prox; pintarDotacion();
+  }
+  function pintarDotacion() {
+    var c = $('#dCorte').value, filas = dotData.filter(function (x) { return x.corte === c; });
+    $('#dLista').innerHTML = filas.map(function (x) {
+      var estado = x.entregada ? '<span class="chip a-cumplida">Entregada ' + soloDia(x.fecha_entrega) + '</span>' : x.aplica ? '<span class="chip a-preventiva">Por entregar</span>' : '<span class="chip a-informativa">' + esc(x.motivo) + '</span>';
+      return '<div class="cand"><strong>' + esc(x.nombre) + '</strong> ' + estado + (x.aplica || x.entregada ? '<div class="fila"><button class="suave" data-dot="' + x.empleado_id + '">' + (x.entregada ? 'Ver / corregir' : 'Registrar entrega') + '</button></div>' : '') + '</div>';
+    }).join('') || '<div class="msg">No hay trabajadoras activas.</div>';
+    $('#dForm').hidden = true;
+  }
+  function hojaActa(nombre, corte, prendas) {
+    var L = function (v, ancho) { return v ? '<u>' + esc(v) + '</u>' : '<span class="lineaf" style="min-width:' + (ancho || 200) + 'px">&nbsp;</span>'; };
+    return '<div class="borrador">FORMATO INTERNO — ' + VERSION_DOT + '</div><h1>ACTA DE ENTREGA DE DOTACIÓN<br>Calzado y vestido de labor</h1>' +
+      '<p><strong>Empleador:</strong> ' + (empresa.razon_social ? esc(empresa.razon_social) : 'Lana Rosa Crochet') + (empresa.nit ? ', NIT ' + esc(empresa.nit) : '') + '.</p>' +
+      '<p><strong>Trabajador/a:</strong> ' + L(nombre, 280) + ' &nbsp; <strong>C.C.:</strong> ' + L('', 130) + '</p>' +
+      '<p><strong>Entrega correspondiente al período del:</strong> ' + esc(nombreCorte(corte)) + ' &nbsp; <strong>Fecha de entrega:</strong> ' + L('', 120) + '</p>' +
+      '<div class="cajaf"><strong>Prendas entregadas:</strong><br>' + (prendas ? esc(prendas) : '<span class="lineaf" style="min-width:430px">&nbsp;</span><br><span class="lineaf" style="min-width:430px">&nbsp;</span>') + '</div>' +
+      '<p>Declaro que recibí a satisfacción el calzado y vestido de labor indicados, entregados gratuitamente por el empleador, y que los usaré únicamente en el desempeño de mis labores. Esta dotación no se paga en dinero.</p>' +
+      '<p style="margin-top:26px">Firma de quien recibe: ' + L('', 200) + ' &nbsp; Fecha: ' + L('', 100) + '</p><p>Entregado por (nombre y cargo): ' + L('', 340) + '</p>';
+  }
+
   async function iniciar() {
     var s = await sb.auth.getSession();
     if (!s.data || !s.data.session) { aviso('Para ver el muro, entra primero al ERP con tu cuenta.<br><br><a class="volver" href="./index.html">Ir al ERP</a>'); return; }
@@ -479,6 +523,24 @@
         if (r.error) { m.textContent = r.error.message; m.style.color = '#a12d2d'; } else { m.textContent = 'Registrado ✓'; m.style.color = '#2e6b3a'; cargarRegistroAut(); }
         m.hidden = false;
       };
+    }
+
+    if (esAdmin) {
+      $('#itemDot').hidden = false; if (!empresa.razon_social) cargarEmpresa();
+      $('#dCorte').onchange = pintarDotacion;
+      $('#dLista').onclick = function (e) {
+        var id = e.target.dataset.dot; if (!id) return;
+        var x = dotData.filter(function (y) { return y.empleado_id === id && y.corte === $('#dCorte').value; })[0]; dotSel = x;
+        $('#dTitulo').textContent = x.nombre + ' — ' + nombreCorte(x.corte); $('#dPrendas').value = ''; $('#dUbic').value = ''; $('#dFecha').value = x.fecha_entrega || new Date().toISOString().slice(0, 10); $('#dMsg').hidden = true; $('#dForm').hidden = false; $('#dForm').scrollIntoView({ behavior: 'smooth' });
+      };
+      $('#dImprimir').onclick = function () { if (!dotSel) return; var h = $('#hojaAut'); h.innerHTML = hojaActa(dotSel.nombre, dotSel.corte, $('#dPrendas').value.trim()); h.hidden = false; window.print(); h.hidden = true; };
+      $('#dRegistrar').onclick = async function () {
+        var m = $('#dMsg'); m.hidden = true; if (!dotSel) return;
+        var r = await sb.rpc('gestion_colab_dotacion_registrar', { p_empleado: dotSel.empleado_id, p_corte: dotSel.corte, p_fecha_entrega: $('#dFecha').value, p_prendas: $('#dPrendas').value, p_ubicacion: $('#dUbic').value.trim() || null, p_version: VERSION_DOT });
+        if (r.error) { m.textContent = r.error.message; m.style.color = '#a12d2d'; m.hidden = false; return; }
+        cargarDotacion();
+      };
+      cargarDotacion();
     }
     var verCump = esAdmin || rol.data === 'contador';
     $('#itemCump').hidden = !verCump;
