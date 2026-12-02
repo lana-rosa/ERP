@@ -275,7 +275,7 @@ Dos chats no deben cambiar `index.html` en la misma zona a la vez.
 - [x] Cálculo en `docs/fondo-emprender/nomina-avance-mes-1-calculo.md`: 3 personas a salario mínimo (2 empleados fijos + Sara) + contador $350.000 = $8.496.470 al mes; el plan firmado ($5.384.384 en meses 1 y 2) no alcanza: faltan $13.207.045 en 4 meses; los $2.500.000 de adecuaciones se proponen en meses 1 y 2 ($1.250.000 cada uno)
 - [ ] Confirmar con la interventora si se puede pagar con el Fondo el salario de la emprendedora; con el contador cómo se vincula Sara si la empresa es persona natural
 - [ ] Jennifer: decidir cómo cubrir lo que falta de nómina (recursos propios o más traslados de otros rubros)
-- [ ] Sara: decir el tipo de contrato de ella (fijo 1 año o indefinido) para corregir los empleados del ERP
+- [x] Empleados del ERP corregidos (3-dic-2026, con la respuesta de Sara: ella indefinido): 3 personas a salario mínimo con ingreso 1-dic-2026; los 2 empleados a término fijo hasta el 30-nov-2027; Sara indefinida. No había liquidaciones, períodos ni pagos de nómina registrados
 - [ ] Contador (Oscar): confirmar tarifas y si aplica la exoneración del art. 114-1 (salud, SENA, ICBF) en el SIMPLE; firmar la planilla de nómina
 - [ ] Sara: corregir en el ERP los empleados (hoy 3 como indefinido desde 1-ago; real: 2 a término fijo desde 1-dic) antes de liquidar diciembre
 - [ ] Contador: propuesta con comparación de 3 contadores, contrato, tarjeta profesional, antecedentes de la Junta Central de Contadores (máx. 90 días), afiliación independiente y ARL a nombre de la empresa
