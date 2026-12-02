@@ -128,6 +128,8 @@ Alerta: la reunión dice honorarios del contador $350.000 al mes; la propuesta d
 
 - **Remuneración de Sara (Chat 9, 2-dic, con el sí de Sara):** es pago por su trabajo de gerente (autoempleo), NO adelanto de utilidades; debe ir como costo operativo; cotiza como independiente sobre 1 SMMLV ($1.750.905). Hoy se contabiliza en 3805. **No cambiado:** solo se aplica con la confirmación ESCRITA de Oscar sobre la cuenta (5105 o grupo 7; el CTCP no lo aclara para persona natural). Pregunta para Oscar, junto a las de nómina.
 
+- **Oscar respondió la pregunta 1 (2-dic, pegado por Jennifer):** divisor **210** (confirma la regla); noche desde las 7 p. m.; dominical/festivo 90 % hasta el 30-jun-2027 y 100 % desde el 1-jul-2027; extra diurna 25 %, extra nocturna 75 %, recargo nocturno 35 %, extra diurna en festivo 115 %, extra nocturna en festivo 165 %. Faltan sus respuestas a las preguntas 2 a 14. El cambio del cálculo de horas en Talento Humano lo hace el Chat 9 (Personal).
+
 ## Texto de arranque para un chat NUEVO de Contabilidad
 ```
 TEMA: Contabilidad (archivo: docs/temas/contabilidad-decisiones.md)
