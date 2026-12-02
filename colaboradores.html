@@ -52,45 +52,53 @@
   .cont{margin-top:10px}.cont h3{font-size:14px;margin-bottom:2px}.cont p{white-space:pre-wrap;margin-bottom:10px}
   .orgA{font-weight:700;margin:12px 0 4px;color:var(--rosa)}.orgP{padding:6px 0;border-bottom:1px solid var(--borde)}.vac{color:var(--suave);font-style:italic}
   .rec{padding:8px 0;border-bottom:1px solid var(--borde)}
+  #menu{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+  .item{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;background:#fff;color:var(--texto);border:1px solid var(--borde);border-radius:14px;padding:15px 16px;font-size:16px;font-weight:600;box-shadow:0 1px 6px #d8017c14}
+  .item span{color:var(--rosa);font-size:20px}
+  .atras{margin-bottom:6px}
+  .inp{width:100%;border:1px solid var(--borde);border-radius:10px;padding:8px 10px;background:#fff;font:inherit}
+  .chk{display:block;margin:6px 0;font-size:14px}
+  .cand{background:var(--fondo-tarjeta);border-radius:14px;padding:11px 13px;margin-bottom:8px}
+  .cand .fila{margin-top:6px}
+  .item-c{border-bottom:1px solid var(--borde);padding:8px 0}
+  @media print{
+    body{background:#fff}.env>header,.env>.sub,#aviso,#app>*:not(#hojaAut){display:none!important}
+    #hojaAut{display:block!important;font-family:Georgia,serif;font-size:11.5pt;color:#000;line-height:1.35}
+    #hojaAut h1{font-size:14pt;color:#000;text-align:center}.borrador{border:1.5px solid #000;padding:4px;text-align:center;font-weight:700;margin:6px 0}
+    .cajaf{border:1px solid #000;padding:6px 8px;margin:8px 0}.lineaf{border-bottom:1px solid #000;display:inline-block;min-width:200px}
+  }
   [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <div class="env">
   <header><img src="./icon-192.png" alt=""><h1>Gestión Colaboradores</h1><a class="volver" href="./larova.html#equipo">‹ Volver</a></header>
-  <p class="sub">Muro del equipo: avisos de Lana Rosa para todas.</p>
+  <p class="sub">Elige una sección.</p>
   <div id="aviso" class="msg">Cargando…</div>
   <div id="app" hidden>
-    <section id="onb" hidden>
-      <h2 class="h2">🌸 Mis tareas de bienvenida</h2>
-      <div id="onbLista"></div>
-    </section>
-    <section id="onbAdmin" class="nuevo" hidden>
-      <h2 class="h2">Bienvenida de una persona nueva</h2>
-      <div class="fila"><select id="onbPersona"></select><button id="onbAsignar">Asignar tareas</button></div>
-      <p id="onbMsg" class="sub"></p>
-      <div id="onbResumen"></div>
-    </section>
-    <section id="cump" hidden>
-      <h2 class="h2">✅ Centro de cumplimiento</h2>
-      <div id="cumResumen" class="fila"></div>
-      <label class="de" style="font-size:13px;color:var(--suave)"><input type="checkbox" id="cumTodo"> Mostrar también lo que está al día</label>
-      <div id="cumLista"></div>
-    </section>
-    <details class="bloque" id="dFicha"><summary>👤 Mi ficha</summary>
+    <nav id="menu">
+      <button class="item" data-ir="ficha">👤 Mi ficha<span>›</span></button>
+      <button class="item" data-ir="induccion">🌸 Conoce Lana Rosa<span>›</span></button>
+      <button class="item" data-ir="muro">📣 Muro<span>›</span></button>
+      <button class="item" data-ir="bienvenida">🧺 Mis tareas de bienvenida<span>›</span></button>
+      <button class="item" data-ir="org">🧭 Organigrama<span>›</span></button>
+      <button class="item" data-ir="rec">⭐ Reconocimientos<span>›</span></button>
+      <button class="item" data-ir="candidatos" id="itemCand" hidden>🧑‍💼 Vacantes y candidatos<span>›</span></button>
+      <button class="item" data-ir="autorizacion" id="itemAut" hidden>📝 Autorización de datos<span>›</span></button>
+      <button class="item" data-ir="dotacion" id="itemDot" hidden>👟 Dotación<span>›</span></button>
+      <button class="item" data-ir="cumplimiento" id="itemCump" hidden>✅ Centro de cumplimiento<span>›</span></button>
+    </nav>
+    <section class="vista" id="v-ficha" hidden><button class="suave atras" data-atras="1">‹ Volver a la lista</button><h2 class="h2">👤 Mi ficha</h2>
+
       <div class="fila" id="fichaAdmin" hidden><label>Ver la ficha de:</label><select id="fichaPersona"></select></div>
       <div class="fila" id="fichaTabs" style="margin-top:10px"><button class="suave" data-tab="resumen">Resumen</button><button class="suave" data-tab="datos">Mis datos</button><button class="suave" data-tab="docs">Documentos</button><button class="suave" data-tab="vac">Vacaciones</button></div>
-      <div id="fichaCuerpo" class="cont"></div></details>
-    <details class="bloque" id="dInduccion"><summary>🌸 Conoce Lana Rosa</summary><div id="induccion"></div></details>
-    <details class="bloque" id="dOrg"><summary>🧭 Organigrama</summary><div id="org"></div>
-      <div class="fila" id="orgAdmin" hidden><input id="vacCargo" placeholder="Cargo vacante" style="flex:1;border:1px solid var(--borde);border-radius:10px;padding:8px 10px"><input id="vacArea" placeholder="Área" style="width:120px;border:1px solid var(--borde);border-radius:10px;padding:8px 10px"><button id="vacAgregar" class="suave">Agregar vacante</button></div></details>
-    <details class="bloque" id="dRec"><summary>⭐ Reconocimientos</summary>
-      <div class="nuevo" style="margin-top:10px"><div class="fila"><select id="recPara"></select><select id="recValor"></select></div>
-        <textarea id="recMsg" maxlength="500" placeholder="Cuéntale por qué (gracias por…)" style="min-height:60px;margin-top:8px"></textarea>
-        <div class="fila"><span style="flex:1"></span><button id="recEnviar">Reconocer</button></div><p id="recErr" class="sub" style="color:#a12d2d" hidden></p></div>
-      <div id="recLista"></div></details>
-    <h2 class="h2">📣 Muro</h2>
-    <div class="nuevo" id="nuevo" hidden>
+      <div id="fichaCuerpo" class="cont"></div>
+    </section>
+    <section class="vista" id="v-induccion" hidden><button class="suave atras" data-atras="1">‹ Volver a la lista</button><h2 class="h2">🌸 Conoce Lana Rosa</h2>
+<div id="induccion"></div>
+    </section>
+    <section class="vista" id="v-muro" hidden><button class="suave atras" data-atras="1">‹ Volver a la lista</button><h2 class="h2">📣 Muro</h2>
+<div class="nuevo" id="nuevo" hidden>
       <textarea id="texto" maxlength="2000" placeholder="Escribe un aviso para el equipo…"></textarea>
       <div class="fila">
         <label><input type="checkbox" id="fijar"> 📌 Fijar arriba</label>
@@ -99,6 +107,78 @@
       <p id="error" class="sub" style="color:#a12d2d" hidden></p>
     </div>
     <div id="lista"></div>
+
+    </section>
+    <section class="vista" id="v-bienvenida" hidden><button class="suave atras" data-atras="1">‹ Volver a la lista</button><h2 class="h2">🧺 Mis tareas de bienvenida</h2>
+<p id="onbVacio" class="sub" hidden>Todavía no tienes tareas de bienvenida.</p>
+      <section id="onb" hidden>
+      
+      <div id="onbLista"></div>
+    </section>
+<section id="onbAdmin" class="nuevo" hidden>
+      <h2 class="h2">Bienvenida de una persona nueva</h2>
+      <div class="fila"><select id="onbPersona"></select><button id="onbAsignar">Asignar tareas</button></div>
+      <p id="onbMsg" class="sub"></p>
+      <div id="onbResumen"></div>
+    </section>
+    </section>
+    <section class="vista" id="v-org" hidden><button class="suave atras" data-atras="1">‹ Volver a la lista</button><h2 class="h2">🧭 Organigrama</h2>
+<div id="org"></div>
+      <div class="fila" id="orgAdmin" hidden><input id="vacCargo" placeholder="Cargo vacante" style="flex:1;border:1px solid var(--borde);border-radius:10px;padding:8px 10px"><input id="vacArea" placeholder="Área" style="width:120px;border:1px solid var(--borde);border-radius:10px;padding:8px 10px"><button id="vacAgregar" class="suave">Agregar vacante</button></div>
+    </section>
+    <section class="vista" id="v-rec" hidden><button class="suave atras" data-atras="1">‹ Volver a la lista</button><h2 class="h2">⭐ Reconocimientos</h2>
+
+      <div class="nuevo" style="margin-top:10px"><div class="fila"><select id="recPara"></select><select id="recValor"></select></div>
+        <textarea id="recMsg" maxlength="500" placeholder="Cuéntale por qué (gracias por…)" style="min-height:60px;margin-top:8px"></textarea>
+        <div class="fila"><span style="flex:1"></span><button id="recEnviar">Reconocer</button></div><p id="recErr" class="sub" style="color:#a12d2d" hidden></p></div>
+      <div id="recLista"></div>
+    </section>
+    <section class="vista" id="v-candidatos" hidden><button class="suave atras" data-atras="1">‹ Volver a la lista</button><h2 class="h2">🧑‍💼 Vacantes y candidatos</h2>
+      <div class="nuevo" id="vacAdminBox" hidden><div class="fila" style="margin:0"><input id="nvCargo" placeholder="Nueva vacante (cargo)" class="inp" style="flex:1"><input id="nvArea" placeholder="Área" class="inp" style="width:110px"><button id="nvAgregar" class="suave">Agregar</button></div></div>
+      <div class="fila"><label>Vacante:</label><select id="filtroVacante"></select></div>
+      <div class="nuevo"><strong id="formCandTitulo">Nuevo candidato</strong>
+        <input id="cNombre" placeholder="Nombre completo" class="inp" maxlength="120">
+        <div class="fila" style="margin-top:6px"><input id="cWa" placeholder="WhatsApp" class="inp" style="flex:1"><input id="cCorreo" placeholder="Correo" class="inp" style="flex:1"></div>
+        <div class="fila" style="margin-top:6px"><input id="cOrigen" placeholder="¿De dónde llegó? (Instagram, referido…)" class="inp" style="flex:1"><select id="cVacante" style="flex:1"></select></div>
+        <input id="cHv" placeholder="Hoja de vida: enlace al Drive (https://…)" class="inp" style="margin-top:6px">
+        <div class="fila" style="margin-top:6px"><select id="cEtapa"></select><input type="date" id="cFecha" class="inp"></div>
+        <textarea id="cNota" placeholder="Nota de la entrevista" style="min-height:60px;margin-top:6px"></textarea>
+        <div class="fila"><button id="cGuardar">Guardar</button><button id="cNuevo" class="suave">Limpiar</button></div><p id="cMsg" class="sub" hidden></p></div>
+      <div id="candLista"></div>
+      <div id="contratBox" class="nuevo" hidden></div>
+    </section>
+    <section class="vista" id="v-autorizacion" hidden><button class="suave atras" data-atras="1">‹ Volver a la lista</button><h2 class="h2">📝 Autorización de datos</h2>
+      <p class="sub">Borrador pendiente de revisión de la abogada: no usar hasta que Jennifer lo apruebe. Imprime el formato, la persona lo firma en papel y aquí queda el registro.</p>
+      <div class="nuevo"><label class="sub" style="display:block;margin:0 0 3px">¿Qué documento?</label><select id="aTipo"><option value="candidato">Autorización de candidatos</option><option value="trabajador">Autorización de trabajadores</option><option value="imagen">Autorización de imagen (opcional)</option><option value="aviso">Aviso de privacidad (para quien envía hoja de vida)</option></select><select id="aPersona" style="margin-top:6px"></select>
+        <div class="fila" style="margin-top:6px"><input id="aNombre" placeholder="Nombre completo" class="inp" style="flex:1"><input id="aDoc" placeholder="Cédula" class="inp" style="width:130px"></div>
+        <div class="fila"><button id="aImprimir">🖨️ Imprimir formato</button></div></div>
+      <div class="nuevo"><strong>Registrar que firmó</strong>
+        <label class="chk"><input type="checkbox" id="aDatos"> Autoriza datos personales</label>
+        <label class="chk" id="lFuturas"><input type="checkbox" id="aFuturas"> Autoriza guardar su hoja de vida para futuras vacantes</label>
+        <label class="chk"><input type="checkbox" id="aSalud"> Autoriza dato de aptitud (salud)</label>
+        <label class="chk"><input type="checkbox" id="aImagen"> Autoriza imagen (opcional)</label>
+        <input id="aUbic" class="inp" placeholder="¿Dónde quedó archivado el papel firmado? (carpeta, enlace del escaneo)" style="margin-top:6px"><div class="fila"><label>Fecha de firma</label><input type="date" id="aFecha" class="inp"><button id="aRegistrar">Registrar firma</button></div><p id="aMsg" class="sub" hidden></p></div>
+      <div id="aLista"></div>
+    </section>
+    <section id="hojaAut" hidden></section>
+    <section class="vista" id="v-dotacion" hidden><button class="suave atras" data-atras="1">‹ Volver a la lista</button><h2 class="h2">👟 Dotación</h2>
+      <p class="sub">Calzado y vestido de labor gratis 3 veces al año (30-abr, 31-ago y 20-dic) a quien gane hasta 2 salarios mínimos y lleve más de 3 meses. No se paga en dinero. Imprime el acta, que la firmen y registra aquí la entrega.</p>
+      <div class="fila"><label>Entrega del:</label><select id="dCorte"></select></div>
+      <div id="dLista"></div>
+      <div class="nuevo" id="dForm" hidden><strong id="dTitulo"></strong>
+        <input id="dPrendas" class="inp" placeholder="Prendas entregadas (ej. botas y overol)" style="margin-top:6px">
+        <div class="fila"><label>Fecha de entrega</label><input type="date" id="dFecha" class="inp" style="width:auto"></div>
+        <input id="dUbic" class="inp" placeholder="¿Dónde quedó archivada el acta firmada? (carpeta, enlace)" style="margin-top:6px">
+        <div class="fila"><button id="dImprimir" class="suave">🖨️ Imprimir acta</button><button id="dRegistrar">Registrar entrega</button></div><p id="dMsg" class="sub" hidden></p></div>
+    </section>
+    <section class="vista" id="v-cumplimiento" hidden><button class="suave atras" data-atras="1">‹ Volver a la lista</button><h2 class="h2">✅ Centro de cumplimiento</h2>
+<section id="cump">
+      
+      <div id="cumResumen" class="fila"></div>
+      <label class="de" style="font-size:13px;color:var(--suave)"><input type="checkbox" id="cumTodo"> Mostrar también lo que está al día</label>
+      <div id="cumLista"></div>
+    </section>
+    </section>
   </div>
 </div>
 <script>
@@ -134,7 +214,7 @@
     var uid = (await sb.auth.getSession()).data.session.user.id;
     var r = await sb.from('gestion_colab_onboarding_tareas').select('*').order('vence_en');
     var todas = r.data || [], mias = todas.filter(function (t) { return t.user_id === uid; });
-    $('#onb').hidden = !mias.length;
+    $('#onb').hidden = !mias.length; $('#onbVacio').hidden = !!mias.length;
     $('#onbLista').innerHTML = mias.map(function (t) {
       var propia = t.responsable === 'colaboradora';
       return '<div class="tarea' + (t.estado === 'hecha' ? ' hecha' : '') + '"><input type="checkbox" data-tarea="' + t.id + '"' + (t.estado === 'hecha' ? ' checked' : '') + (propia ? '' : ' disabled') + '><div><div class="tt">' + esc(t.titulo) + '</div><div class="de">' + (propia ? 'Te toca a ti' : 'Lo hace la administración') + (t.vence_en ? ' · para el ' + fecha(t.vence_en + 'T12:00:00').split(',')[0] : '') + '</div></div></div>';
@@ -228,7 +308,152 @@
       var r = await sb.rpc('gestion_colab_atributo_set', { p_user: fichaUser, p_clave: k, p_valor: v });
       e.target.textContent = r.error ? 'Error' : 'Guardado ✓'; if (r.error) alert(r.error.message);
     };
-    $('#dFicha').addEventListener('toggle', function () { if (this.open) pintarFicha(); });
+  }
+
+  function ir(v) {
+    $('#menu').hidden = true; document.querySelectorAll('.vista').forEach(function (x) { x.hidden = x.id !== 'v-' + v; });
+    if (v === 'ficha') pintarFicha(); window.scrollTo(0, 0);
+  }
+  function volverLista() { document.querySelectorAll('.vista').forEach(function (x) { x.hidden = true; }); $('#menu').hidden = false; window.scrollTo(0, 0); }
+
+
+  // ===== Selección y contratación =====
+  var ETAPAS = { recibido: 'Recibido', entrevista: 'Entrevista', seleccionado: 'Seleccionado', contratado: 'Contratado', descartado: 'Descartado', reserva: 'Reserva' };
+  var ITEMS = { cedula: 'Cédula', hoja_vida: 'Hoja de vida', certificados: 'Certificados de estudio y experiencia', examen_ingreso: 'Examen médico de ingreso (solo apto / apto con recomendaciones)', afiliacion_eps: 'Afiliación a salud (EPS) — antes del primer día', afiliacion_pension: 'Afiliación a pensión — antes del primer día', afiliacion_arl: 'Afiliación a ARL — antes del primer día', afiliacion_caja: 'Afiliación a caja de compensación', cuenta_pago: 'Cuenta para el pago', contrato_firmado: 'Contrato firmado', autorizacion_datos: 'Autorización de datos firmada', dotacion: 'Dotación entregada' };
+  var ANTES_DIA1 = ['afiliacion_eps', 'afiliacion_pension', 'afiliacion_arl'];
+  var vacantes = [], candidatos = [], candEdit = null, empresa = {};
+  function soloDia(d) { return d ? new Date(d + 'T12:00:00').toLocaleDateString('es-CO', { day: 'numeric', month: 'short' }) : ''; }
+  async function cargarVacantes() {
+    var r = await sb.from('gestion_colab_vacantes').select('*').eq('activa', true).order('creada_en');
+    vacantes = r.data || [];
+    var opts = vacantes.map(function (v) { return '<option value="' + v.id + '">' + esc(v.cargo + (v.area ? ' · ' + v.area : '')) + '</option>'; }).join('');
+    $('#cVacante').innerHTML = '<option value="">Sin vacante</option>' + opts;
+    $('#filtroVacante').innerHTML = '<option value="">Todas</option>' + opts;
+  }
+  async function cargarCandidatos() {
+    var r = await sb.from('gestion_colab_candidatos').select('*').order('creado_en', { ascending: false }).limit(200);
+    candidatos = r.data || []; pintarCandidatos(); llenarPersonasAut();
+  }
+  function pintarCandidatos() {
+    var f = $('#filtroVacante').value, nom = {}; vacantes.forEach(function (v) { nom[v.id] = v.cargo; });
+    var lista = candidatos.filter(function (c) { return !f || c.vacante_id === f; });
+    $('#candLista').innerHTML = lista.map(function (c) {
+      var wa = c.whatsapp ? '<a href="https://wa.me/57' + esc(c.whatsapp.replace(/\D/g, '').replace(/^57/, '')) + '" target="_blank" rel="noopener">WhatsApp</a>' : '';
+      return '<article class="cand" data-c="' + c.id + '"><div><strong>' + esc(c.nombre) + '</strong> <span class="etiqueta">' + ETAPAS[c.etapa] + '</span></div>' +
+        '<div class="sub" style="margin:2px 0">' + esc(nom[c.vacante_id] || 'Sin vacante') + (c.origen ? ' · ' + esc(c.origen) : '') + (c.fecha_entrevista ? ' · entrevista ' + soloDia(c.fecha_entrevista) : '') + '</div>' +
+        '<div class="sub" style="margin:2px 0">' + [wa, c.correo ? esc(c.correo) : '', c.hoja_vida_url ? '<a href="' + esc(c.hoja_vida_url) + '" target="_blank" rel="noopener">Hoja de vida</a>' : ''].filter(Boolean).join(' · ') + '</div>' +
+        (c.etapa === 'descartado' ? (function () { var lim = new Date(c.actualizado_en); lim.setMonth(lim.getMonth() + 6); var vencido = lim < new Date(); return '<div class="sub" style="margin:2px 0;' + (vencido ? 'color:#a12d2d;font-weight:600' : '') + '">' + (vencido ? 'Plazo de conservación vencido: eliminar sus datos (6 meses desde el ' + soloDia(c.actualizado_en.slice(0, 10)) + ')' : 'Sus datos se conservan hasta el ' + lim.toLocaleDateString('es-CO', { day: 'numeric', month: 'short', year: 'numeric' }) + ' (6 meses)') + '</div>'; })() : '') +
+        (c.nota_entrevista ? '<div style="font-size:13px;white-space:pre-wrap">' + esc(c.nota_entrevista) + '</div>' : '') +
+        '<div class="fila">' + (c.etapa !== 'contratado' ? '<button class="suave" data-ced="' + c.id + '">Editar</button>' : '') +
+        (esAdmin && (c.etapa === 'seleccionado' || c.etapa === 'contratado') ? '<button class="suave" data-lista="' + c.id + '">📋 Lista de contratación</button>' : '') +
+        (esAdmin && c.etapa === 'seleccionado' ? '<button data-contratar="' + c.id + '">Contratar</button>' : '') + '</div></article>';
+    }).join('') || '<div class="msg">Todavía no hay candidatos.</div>';
+  }
+  function limpiarCand() { candEdit = null; ['cNombre', 'cWa', 'cCorreo', 'cOrigen', 'cHv', 'cFecha', 'cNota'].forEach(function (i) { $('#' + i).value = ''; }); $('#cVacante').value = ''; $('#cEtapa').value = 'recibido'; $('#formCandTitulo').textContent = 'Nuevo candidato'; }
+  async function guardarCand() {
+    var m = $('#cMsg'); m.hidden = true;
+    var r = await sb.rpc('gestion_colab_candidato_guardar', { p_id: candEdit, p_vacante: $('#cVacante').value || null, p_nombre: $('#cNombre').value, p_whatsapp: $('#cWa').value, p_correo: $('#cCorreo').value, p_origen: $('#cOrigen').value, p_hoja_vida_url: $('#cHv').value, p_etapa: $('#cEtapa').value, p_nota: $('#cNota').value || null, p_fecha_entrevista: $('#cFecha').value || null });
+    if (r.error) { m.textContent = r.error.message; m.style.color = '#a12d2d'; m.hidden = false; return; }
+    limpiarCand(); cargarCandidatos();
+  }
+  async function abrirLista(id) {
+    var c = candidatos.find(function (x) { return x.id === id; }), r = await sb.rpc('gestion_colab_contratacion_lista', { p_candidato: id });
+    if (r.error) { alert(r.error.message); return; }
+    var porItem = {}; (r.data || []).forEach(function (x) { porItem[x.item] = x; });
+    var box = $('#contratBox'); box.hidden = false; box.dataset.cand = id;
+    box.innerHTML = '<strong>Lista de contratación — ' + esc(c.nombre) + '</strong>' + Object.keys(ITEMS).map(function (k) {
+      var x = porItem[k] || { estado: 'pendiente' };
+      return '<div class="item-c" data-item="' + k + '"><div' + (ANTES_DIA1.indexOf(k) >= 0 && x.estado !== 'listo' ? ' style="color:#a12d2d;font-weight:600"' : '') + '>' + ITEMS[k] + '</div><div class="fila">' +
+        '<select data-e>' + ['pendiente', 'listo', 'no_aplica'].map(function (e) { return '<option value="' + e + '"' + (e === x.estado ? ' selected' : '') + '>' + { pendiente: 'Pendiente', listo: 'Listo', no_aplica: 'No aplica' }[e] + '</option>'; }).join('') + '</select>' +
+        '<input type="date" data-f class="inp" style="width:auto" value="' + (x.fecha || '') + '">' +
+        (k === 'examen_ingreso' ? '<select data-r><option value="">Resultado…</option><option value="apto"' + (x.resultado === 'apto' ? ' selected' : '') + '>Apto</option><option value="apto_con_recomendaciones"' + (x.resultado === 'apto_con_recomendaciones' ? ' selected' : '') + '>Apto con recomendaciones</option></select>' : '') +
+        '<button class="suave" data-g="' + k + '">Guardar</button></div></div>';
+    }).join('') + '<div class="fila"><button class="suave" data-cerrarlista="1">Cerrar</button></div>';
+    box.scrollIntoView({ behavior: 'smooth' });
+  }
+  async function contratar(id) {
+    var c = candidatos.find(function (x) { return x.id === id; });
+    var r0 = await sb.rpc('gestion_colab_contratacion_lista', { p_candidato: id }), faltan = (r0.data || []).filter(function (x) { return ANTES_DIA1.indexOf(x.item) >= 0 && x.estado === 'pendiente'; });
+    if (faltan.length && !confirm('Faltan afiliaciones que deben estar ANTES del primer día (' + faltan.map(function (x) { return ITEMS[x.item].split(' — ')[0]; }).join(', ') + '). ¿Contratar de todos modos?')) return;
+    var emp = await sb.from('empleados').select('id,nombre_completo').eq('activo', true).order('nombre_completo');
+    var lista = emp.data || [];
+    var txt = 'Escribe el número de la ficha de empleado de ' + c.nombre + ' (créala antes en Nómina → Empleados si no existe):\n' + lista.map(function (e, i) { return (i + 1) + '. ' + e.nombre_completo; }).join('\n');
+    var n = parseInt(prompt(txt), 10); if (!n || !lista[n - 1]) return;
+    var r = await sb.rpc('gestion_colab_contratar', { p_candidato: id, p_empleado: lista[n - 1].id });
+    if (r.error) { alert(r.error.message); return; }
+    alert(r.data === 'bienvenida_asignada' ? 'Contratada. Ya se le abrieron las tareas de bienvenida.' : 'Contratada. Aún no tiene cuenta de acceso: cuando se la crees, asígnale la bienvenida desde «Mis tareas de bienvenida».');
+    cargarCandidatos();
+  }
+
+  // ===== Autorización de datos (formato imprimible) =====
+  var VERSION_AUT = 'v1-borrador-2026-12-01';
+  async function llenarPersonasAut() {
+    var o = '<option value="">Escoge a la persona…</option>' + candidatos.map(function (c) { return '<option value="c:' + c.id + '" data-n="' + esc(c.nombre) + '">Candidato/a: ' + esc(c.nombre) + '</option>'; }).join('');
+    if (esAdmin) { var e = await sb.from('empleados').select('id,nombre_completo').eq('activo', true).order('nombre_completo'); o += (e.data || []).map(function (x) { return '<option value="e:' + x.id + '" data-n="' + esc(x.nombre_completo) + '">Trabajador/a: ' + esc(x.nombre_completo) + '</option>'; }).join(''); }
+    $('#aPersona').innerHTML = o;
+  }
+  async function cargarRegistroAut() {
+    var r = await sb.from('gestion_colab_autorizaciones_datos').select('*').order('registrada_en', { ascending: false }).limit(30);
+    $('#aLista').innerHTML = (r.data || []).map(function (a) { return '<div class="cand"><strong>' + esc(a.nombre_persona) + '</strong> · ' + soloDia(a.firmada_en) + ' · ' + esc(a.version) + ' · ' + esc({ candidato: 'Candidato', trabajador: 'Trabajador', imagen: 'Imagen', aviso: 'Aviso' }[a.tipo] || '') + '<div class="sub" style="margin:2px 0">' + (a.ubicacion_archivo ? 'Archivo: ' + esc(a.ubicacion_archivo) + ' · ' : '') + 'Datos: ' + (a.acepta_datos ? 'sí' : 'no') + ' · Salud (aptitud): ' + (a.acepta_salud ? 'sí' : 'no') + ' · Imagen: ' + (a.acepta_imagen ? 'sí' : 'no') + '</div></div>'; }).join('');
+  }
+  function hojaAutorizacion(tipo, nombre, doc) {
+    var L = function (v, ancho) { return v ? '<u>' + esc(v) + '</u>' : '<span class="lineaf" style="min-width:' + (ancho || 200) + 'px">&nbsp;</span>'; };
+    var op = '☐ Autorizo &nbsp;&nbsp; ☐ No autorizo';
+    var resp = '<p><strong>Responsable del tratamiento:</strong> ' + (empresa.razon_social ? esc(empresa.razon_social) : 'Lana Rosa Crochet') + (empresa.nit ? ', NIT ' + esc(empresa.nit) : '') + (empresa.direccion ? ', ' + esc(empresa.direccion) : '') + '. Contacto para datos personales: ' + (empresa.correo || '________________') + '.</p>';
+    var politica = '<p>Declaro que he sido informado/a de que puedo consultar la Política de Tratamiento de Datos Personales de Lana Rosa Crochet en [enlace de la política] o solicitar una copia física en el local.</p>';
+    var derechos = '<p><strong>Mis derechos:</strong> conocer, actualizar y rectificar mis datos; pedir prueba de esta autorización; ser informado/a del uso de mis datos; presentar quejas ante la Superintendencia de Industria y Comercio; revocar esta autorización y solicitar la supresión de mis datos, salvo cuando exista un deber legal o contractual de conservarlos. Puedo ejercerlos escribiendo al contacto indicado arriba.</p>';
+    var firma = '<p style="margin-top:22px">Firma: ' + L('', 200) + ' &nbsp; C.C. ' + L('', 120) + ' &nbsp; Fecha: ' + L('', 90) + '</p><p>Recibido por (nombre y cargo): ' + L('', 340) + '</p>';
+    var cab = function (t, sub) { return '<div class="borrador">BORRADOR PENDIENTE DE REVISIÓN DE LA ABOGADA — ' + VERSION_AUT + '</div><h1>' + t + (sub ? '<br>' + sub : '') + '</h1>' + resp; };
+    var yo = function (calidad) { return '<p>Yo, ' + L(nombre, 260) + ', identificado/a con C.C. ' + L(doc, 120) + ', ' + calidad + ', de manera libre, previa, expresa e informada y conforme a la Ley 1581 de 2012 y sus decretos reglamentarios, otorgo las siguientes autorizaciones. <strong>Cada una es independiente: puedo aceptar unas y no otras.</strong></p>'; };
+    if (tipo === 'aviso') return '<div class="borrador">BORRADOR PENDIENTE DE REVISIÓN DE LA ABOGADA — ' + VERSION_AUT + '</div><h1>AVISO DE PRIVACIDAD<br>Postulaciones y hojas de vida</h1>' + resp +
+      '<p>Los datos que usted nos envía al postularse (nombre, contacto, hoja de vida, formación, experiencia y referencias) serán usados para evaluar su perfil, contactarlo/a y gestionar el proceso de selección. No le pedimos datos de salud ni su imagen para postularse.</p>' +
+      '<p><strong>Si no es seleccionado/a</strong>, conservaremos sus datos máximo seis (6) meses después de cerrado el proceso y luego los eliminaremos, salvo que usted autorice expresamente que los guardemos para futuras vacantes.</p>' + derechos.replace('Mis derechos', 'Sus derechos').replace(/Puedo ejercerlos/, 'Puede ejercerlos').replace(/mis datos/g, 'sus datos').replace('esta autorización', 'la autorización que haya dado') +
+      '<p>La Política de Tratamiento de Datos Personales de Lana Rosa Crochet está en [enlace de la política] y hay una copia física en el local. Al continuar con su postulación, usted declara haber leído este aviso.</p>';
+    if (tipo === 'imagen') return cab('AUTORIZACIÓN DE USO DE IMAGEN', 'Opcional') + yo('en calidad de ☐ candidato/a ☐ trabajador/a') +
+      '<div class="cajaf"><strong>Imagen y voz.</strong> Uso de fotos o videos en los que aparezca, para comunicación interna y redes sociales de Lana Rosa, mientras dure mi vinculación o hasta que revoque esta autorización. Esta autorización es <u>completamente opcional</u> y no afecta mi selección ni mi vinculación.<br>' + op + '</div>' + derechos + politica + firma;
+    if (tipo === 'trabajador') return cab('AUTORIZACIÓN PARA EL TRATAMIENTO DE DATOS PERSONALES', 'Trabajadores') + yo('en calidad de trabajador/a') +
+      '<div class="cajaf"><strong>1. Datos personales laborales.</strong> Identificación, contacto, hoja de vida e historia laboral, cuenta bancaria, afiliaciones a seguridad social y datos de mi contrato. Finalidades: administrar mi vinculación, afiliarme y reportar novedades a EPS, fondo de pensiones y cesantías, ARL y caja de compensación, liquidar y pagar mi nómina, cumplir obligaciones laborales y tributarias, gestionar el Sistema de Seguridad y Salud en el Trabajo y los beneficios derivados del contrato.<br>' + op + '</div>' +
+      '<div class="cajaf"><strong>2. Dato sensible de salud: solo aptitud laboral.</strong> Los datos de salud son sensibles y <u>no estoy obligado/a a autorizar su tratamiento</u>. Autorizo únicamente recibir y conservar el concepto de aptitud del examen médico de ingreso o periódico («apto» o «apto con recomendaciones») y las recomendaciones o restricciones necesarias para mi cargo. La empresa no pedirá ni guardará diagnósticos ni historia clínica, que custodia el prestador de salud ocupacional. Acceso restringido.<br>' + op + '</div>' +
+      '<p><strong>Quiénes reciben mis datos y para qué:</strong> el contador (nómina y obligaciones contables y tributarias), EPS, fondos de pensiones y cesantías, ARL y caja de compensación (afiliaciones, aportes y novedades), entidades bancarias (pago de nómina) y proveedores tecnológicos que almacenan o procesan la información por cuenta de Lana Rosa. Los datos se conservarán durante la relación laboral y los plazos legales aplicables.</p>' + derechos + politica + firma;
+    return cab('AUTORIZACIÓN PARA EL TRATAMIENTO DE DATOS PERSONALES', 'Candidatos') + yo('en calidad de candidato/a') +
+      '<div class="cajaf"><strong>1. Datos personales para el proceso de selección.</strong> Identificación, contacto, hoja de vida, formación, experiencia y referencias. Finalidades: evaluar mi candidatura, contactarme, verificar las referencias que indique y gestionar el proceso. Si no soy seleccionado/a, conservarán mis datos máximo seis (6) meses después de cerrado el proceso y luego los eliminarán. No se comparten con terceros, salvo las referencias que yo indique.<br>' + op + '</div>' +
+      '<div class="cajaf"><strong>2. Guardar mi hoja de vida para futuras vacantes (opcional).</strong> Autorizo conservar mis datos hasta doce (12) meses después del cierre del proceso para ser considerado/a en otras vacantes. Si no autorizo, mi participación en este proceso no se afecta.<br>' + op + '</div>' + derechos + politica + firma;
+  }
+  async function cargarEmpresa() {
+    try { var r = await sb.from('configuracion_empresa').select('razon_social,nit,direccion,telefono').limit(1); if (r.data && r.data[0]) empresa = r.data[0]; } catch (e) { /* queda en blanco para llenar a mano */ }
+  }
+
+
+  // ===== Dotación =====
+  var dotData = [], dotSel = null, VERSION_DOT = 'dotacion-v1-formato-interno';
+  function nombreCorte(c) { return new Date(c + 'T12:00:00').toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' }); }
+  async function cargarDotacion() {
+    var r = await sb.rpc('gestion_colab_dotacion_estado');
+    if (r.error) { $('#dLista').innerHTML = '<div class="msg">No se pudo cargar.</div>'; return; }
+    dotData = r.data || [];
+    var cortes = []; dotData.forEach(function (x) { if (cortes.indexOf(x.corte) < 0) cortes.push(x.corte); });
+    var hoy = new Date().toISOString().slice(0, 10), prox = cortes.filter(function (c) { return c >= hoy; })[0] || cortes[cortes.length - 1];
+    var previo = $('#dCorte').value;
+    $('#dCorte').innerHTML = cortes.map(function (c) { return '<option value="' + c + '">' + nombreCorte(c) + '</option>'; }).join('');
+    $('#dCorte').value = previo || prox; pintarDotacion();
+  }
+  function pintarDotacion() {
+    var c = $('#dCorte').value, filas = dotData.filter(function (x) { return x.corte === c; });
+    $('#dLista').innerHTML = filas.map(function (x) {
+      var estado = x.entregada ? '<span class="chip a-cumplida">Entregada ' + soloDia(x.fecha_entrega) + '</span>' : x.aplica ? '<span class="chip a-preventiva">Por entregar</span>' : '<span class="chip a-informativa">' + esc(x.motivo) + '</span>';
+      return '<div class="cand"><strong>' + esc(x.nombre) + '</strong> ' + estado + (x.aplica || x.entregada ? '<div class="fila"><button class="suave" data-dot="' + x.empleado_id + '">' + (x.entregada ? 'Ver / corregir' : 'Registrar entrega') + '</button></div>' : '') + '</div>';
+    }).join('') || '<div class="msg">No hay trabajadoras activas.</div>';
+    $('#dForm').hidden = true;
+  }
+  function hojaActa(nombre, corte, prendas) {
+    var L = function (v, ancho) { return v ? '<u>' + esc(v) + '</u>' : '<span class="lineaf" style="min-width:' + (ancho || 200) + 'px">&nbsp;</span>'; };
+    return '<div class="borrador">FORMATO INTERNO — ' + VERSION_DOT + '</div><h1>ACTA DE ENTREGA DE DOTACIÓN<br>Calzado y vestido de labor</h1>' +
+      '<p><strong>Empleador:</strong> ' + (empresa.razon_social ? esc(empresa.razon_social) : 'Lana Rosa Crochet') + (empresa.nit ? ', NIT ' + esc(empresa.nit) : '') + '.</p>' +
+      '<p><strong>Trabajador/a:</strong> ' + L(nombre, 280) + ' &nbsp; <strong>C.C.:</strong> ' + L('', 130) + '</p>' +
+      '<p><strong>Entrega correspondiente al período del:</strong> ' + esc(nombreCorte(corte)) + ' &nbsp; <strong>Fecha de entrega:</strong> ' + L('', 120) + '</p>' +
+      '<div class="cajaf"><strong>Prendas entregadas:</strong><br>' + (prendas ? esc(prendas) : '<span class="lineaf" style="min-width:430px">&nbsp;</span><br><span class="lineaf" style="min-width:430px">&nbsp;</span>') + '</div>' +
+      '<p>Declaro que recibí a satisfacción el calzado y vestido de labor indicados, entregados gratuitamente por el empleador, y que los usaré únicamente en el desempeño de mis labores. Esta dotación no se paga en dinero.</p>' +
+      '<p style="margin-top:26px">Firma de quien recibe: ' + L('', 200) + ' &nbsp; Fecha: ' + L('', 100) + '</p><p>Entregado por (nombre y cargo): ' + L('', 340) + '</p>';
   }
 
   async function iniciar() {
@@ -265,8 +490,60 @@
       $('#onbMsg').textContent = r.error ? r.error.message : (r.data > 0 ? 'Listo: ' + r.data + ' tareas asignadas.' : 'Esa persona ya tenía sus tareas.');
       cargarOnboarding();
     };
+
+    var puedeSel = await sb.rpc('gestion_colab_puede_seleccion');
+    if (puedeSel.data === true) {
+      $('#itemCand').hidden = false; $('#itemAut').hidden = false; $('#vacAdminBox').hidden = !esAdmin;
+      $('#cEtapa').innerHTML = Object.keys(ETAPAS).filter(function (k) { return k !== 'contratado'; }).map(function (k) { return '<option value="' + k + '">' + ETAPAS[k] + '</option>'; }).join('');
+      $('#aFecha').value = new Date().toISOString().slice(0, 10);
+      cargarEmpresa(); await cargarVacantes(); await cargarCandidatos(); cargarRegistroAut();
+      $('#filtroVacante').onchange = pintarCandidatos; $('#cGuardar').onclick = guardarCand; $('#cNuevo').onclick = limpiarCand;
+      $('#nvAgregar').onclick = async function () { var c = $('#nvCargo').value.trim(); if (!c) return; var r = await sb.rpc('gestion_colab_vacante_set', { p_cargo: c, p_area: $('#nvArea').value.trim() || null }); if (r.error) alert(r.error.message); else { $('#nvCargo').value = ''; $('#nvArea').value = ''; cargarVacantes(); } };
+      $('#candLista').onclick = function (e) {
+        var d = e.target.dataset;
+        if (d.ced) { var c = candidatos.find(function (x) { return x.id === d.ced; }); candEdit = c.id; $('#cNombre').value = c.nombre; $('#cWa').value = c.whatsapp || ''; $('#cCorreo').value = c.correo || ''; $('#cOrigen').value = c.origen || ''; $('#cHv').value = c.hoja_vida_url || ''; $('#cVacante').value = c.vacante_id || ''; $('#cEtapa').value = c.etapa; $('#cFecha').value = c.fecha_entrevista || ''; $('#cNota').value = c.nota_entrevista || ''; $('#formCandTitulo').textContent = 'Editando a ' + c.nombre; window.scrollTo(0, 0); }
+        else if (d.lista) abrirLista(d.lista); else if (d.contratar) contratar(d.contratar);
+      };
+      $('#contratBox').onclick = async function (e) {
+        if (e.target.dataset.cerrarlista) { $('#contratBox').hidden = true; return; }
+        var k = e.target.dataset.g; if (!k) return;
+        var fila = e.target.closest('[data-item]'), r = await sb.rpc('gestion_colab_contratacion_item_set', { p_candidato: $('#contratBox').dataset.cand, p_item: k, p_estado: fila.querySelector('[data-e]').value, p_fecha: fila.querySelector('[data-f]').value || null, p_resultado: fila.querySelector('[data-r]') ? (fila.querySelector('[data-r]').value || null) : null });
+        if (r.error) alert(r.error.message); else { e.target.textContent = 'Guardado ✓'; }
+      };
+      $('#aTipo').onchange = function () {
+        var t = this.value; $('#aDatos').parentNode.hidden = (t === 'imagen' || t === 'aviso'); $('#lFuturas').hidden = (t !== 'candidato'); $('#aSalud').parentNode.hidden = (t !== 'trabajador'); $('#aImagen').parentNode.hidden = (t !== 'imagen');
+        $('#aRegistrar').hidden = (t === 'aviso');
+      }; $('#aTipo').onchange();
+      $('#aPersona').onchange = function () { var o = this.options[this.selectedIndex]; $('#aNombre').value = o && o.dataset.n ? o.dataset.n : ''; };
+      $('#aImprimir').onclick = function () { var h = $('#hojaAut'); h.innerHTML = hojaAutorizacion($('#aTipo').value, $('#aNombre').value.trim(), $('#aDoc').value.trim()); h.hidden = false; window.print(); h.hidden = true; };
+      $('#aRegistrar').onclick = async function () {
+        var m = $('#aMsg'), p = $('#aPersona').value; m.hidden = true;
+        if (!p || !$('#aNombre').value.trim()) { m.textContent = 'Escoge a la persona.'; m.style.color = '#a12d2d'; m.hidden = false; return; }
+        var r = await sb.rpc('gestion_colab_autorizacion_registrar_v1', { p_candidato: p.indexOf('c:') === 0 ? p.slice(2) : null, p_empleado: p.indexOf('e:') === 0 ? p.slice(2) : null, p_nombre: $('#aNombre').value.trim(), p_documento: $('#aDoc').value.trim(), p_version: VERSION_AUT, p_tipo: $('#aTipo').value, p_datos: $('#aDatos').checked, p_salud: $('#aSalud').checked, p_imagen: $('#aImagen').checked, p_futuras: $('#aFuturas').checked, p_firmada: $('#aFecha').value, p_ubicacion: $('#aUbic').value.trim() || null });
+        if (r.error) { m.textContent = r.error.message; m.style.color = '#a12d2d'; } else { m.textContent = 'Registrado ✓'; m.style.color = '#2e6b3a'; cargarRegistroAut(); }
+        m.hidden = false;
+      };
+    }
+
+    if (esAdmin) {
+      $('#itemDot').hidden = false; if (!empresa.razon_social) cargarEmpresa();
+      $('#dCorte').onchange = pintarDotacion;
+      $('#dLista').onclick = function (e) {
+        var id = e.target.dataset.dot; if (!id) return;
+        var x = dotData.filter(function (y) { return y.empleado_id === id && y.corte === $('#dCorte').value; })[0]; dotSel = x;
+        $('#dTitulo').textContent = x.nombre + ' — ' + nombreCorte(x.corte); $('#dPrendas').value = ''; $('#dUbic').value = ''; $('#dFecha').value = x.fecha_entrega || new Date().toISOString().slice(0, 10); $('#dMsg').hidden = true; $('#dForm').hidden = false; $('#dForm').scrollIntoView({ behavior: 'smooth' });
+      };
+      $('#dImprimir').onclick = function () { if (!dotSel) return; var h = $('#hojaAut'); h.innerHTML = hojaActa(dotSel.nombre, dotSel.corte, $('#dPrendas').value.trim()); h.hidden = false; window.print(); h.hidden = true; };
+      $('#dRegistrar').onclick = async function () {
+        var m = $('#dMsg'); m.hidden = true; if (!dotSel) return;
+        var r = await sb.rpc('gestion_colab_dotacion_registrar', { p_empleado: dotSel.empleado_id, p_corte: dotSel.corte, p_fecha_entrega: $('#dFecha').value, p_prendas: $('#dPrendas').value, p_ubicacion: $('#dUbic').value.trim() || null, p_version: VERSION_DOT });
+        if (r.error) { m.textContent = r.error.message; m.style.color = '#a12d2d'; m.hidden = false; return; }
+        cargarDotacion();
+      };
+      cargarDotacion();
+    }
     var verCump = esAdmin || rol.data === 'contador';
-    $('#cump').hidden = !verCump;
+    $('#itemCump').hidden = !verCump;
     if (verCump) {
       $('#cumTodo').onchange = pintarCumplimiento;
       $('#cumLista').onclick = async function (e) {
@@ -277,6 +554,7 @@
       };
       cargarCumplimiento();
     }
+    document.addEventListener('click', function (e) { var b = e.target.closest('[data-ir],[data-atras]'); if (!b) return; if (b.dataset.ir) ir(b.dataset.ir); else volverLista(); });
     $('#orgAdmin').hidden = !esAdmin;
     $('#induccion').onclick = async function (e) {
       var slug = e.target.dataset.edit; if (!slug) return;

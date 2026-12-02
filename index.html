@@ -2462,6 +2462,7 @@
       <div id="feCarpetaPanel" style="font-size:12.5px;line-height:1.55;margin-top:6px;"></div>
     </div>
     <div class="mensaje" id="mensajeFePend"></div>
+    <div id="feContingencia"></div>
     <div id="feListaPendientes"><div class="cargando">Cargando...</div></div>
   </div>
 
@@ -3028,6 +3029,8 @@
       <div id="listaComprasSinRequisitos" style="margin-top:8px;font-size:12.5px;"></div>
       <button class="btn-mini editar" style="flex:0 0 auto;padding:7px 12px;margin-top:10px;" onclick="verSoportesPagoFondo()">🧾 Ver soportes de pago de las compras con recursos del Fondo</button>
       <div id="listaSoportesPagoFondo" style="margin-top:8px;font-size:12.5px;"></div>
+      <button class="btn-mini editar" style="flex:0 0 auto;padding:7px 12px;margin-top:10px;" onclick="verDesembolsosFondo()">📑 Desembolsos y legalización del Fondo (formato del SENA)</button>
+      <div id="areaDesembolsosFondo" style="margin-top:8px;font-size:12.5px;"></div>
     </div>
     <div class="panel" style="max-width:none;max-height:none;">
       <div id="listaHistorialComprasTabla"><div class="cargando">Cargando...</div></div>
@@ -3645,6 +3648,16 @@
       <h2>⏳ Solicitudes por responder</h2>
       <div class="subtitulo">Las pide cada empleada desde Mi perfil. Los días son un cálculo (lunes a sábado, sin domingos ni festivos): puedes ajustarlos al aprobar. Al aprobar, recuerda registrar los días de vacaciones en la nómina del período (Nómina → Empleados → caso especial). Tú no puedes responder tu propia solicitud.</div>
       <div class="mensaje" id="mensajeAusenciasAdmin"></div>
+      <details style="margin:0 0 12px;"><summary style="cursor:pointer;font-weight:600;color:var(--rosa);" onclick="cargarEmpleadosParaAusencia()">➕ Registrar una ausencia a nombre de otra persona</summary>
+        <div style="padding:10px;background:var(--rosa-suave);border-radius:10px;margin-top:8px;">
+          <div class="subtitulo" style="margin:0 0 6px;">Para cuando te avisan por WhatsApp o ya ocurrió. Queda <strong>aprobada</strong> de una vez y puedes poner fechas pasadas.</div>
+          <label style="margin-top:0;">Persona</label><select id="ausAdmEmpleado"></select>
+          <label>Tipo</label><select id="ausAdmTipo"><option value="vacaciones">🌴 Vacaciones</option><option value="permiso">🕒 Permiso</option><option value="calamidad">🏠 Calamidad doméstica</option></select>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><div><label>Desde</label><input type="date" id="ausAdmDesde"></div><div><label>Hasta</label><input type="date" id="ausAdmHasta"></div></div>
+          <label>Motivo <span style="opacity:0.6;">(obligatorio en permiso y calamidad)</span></label><input type="text" id="ausAdmMotivo" maxlength="300">
+          <button class="btn-mini guardar" style="margin-top:10px;" onclick="registrarAusenciaAdmin()">Registrar ausencia</button>
+        </div>
+      </details>
       <div id="listaAusenciasPendientes"><div class="cargando">Cargando...</div></div>
     </div>
     <div class="panel" style="max-width:none;max-height:none;margin-top:16px;">
@@ -4500,6 +4513,10 @@
     </div>
   </div>
 
+  <div id="avisoFalloDashboard" class="oculto" style="background:#fff6e0;border:1px solid #f0d58a;border-radius:9px;padding:10px 14px;margin-bottom:16px;font-size:13px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+    <span style="flex:1;min-width:200px;">⚠️ No se pudo actualizar. Lo que ves puede estar desactualizado.<br><small id="motivoFalloDashboard" style="opacity:.75;"></small></span>
+    <button class="btn-secundario" onclick="mostrarPantallaDashboard()" style="padding:6px 18px;width:auto;">Reintentar</button>
+  </div>
   <div id="panelAlertasDashboard" style="margin-bottom:16px;"></div>
 
   <div id="kpisDashboard" class="grilla-4" style="margin-bottom:16px;"></div>
@@ -6399,9 +6416,11 @@
     actualizarIndicadorOffline();
   }
 
-  function encolarVentaOffline(cuerpoVenta, feQuiere, feriaId) {
+  // clientePendiente: datos del cliente que NO se pudieron guardar por falta de internet (solo existe si el
+  // cliente autorizó el tratamiento de sus datos). Se envían al reconectar y se borran de la cola.
+  function encolarVentaOffline(cuerpoVenta, feQuiere, feriaId, clientePendiente) {
     const cola = obtenerColaOffline();
-    cola.push({ id: 'offline-' + Date.now() + '-' + Math.random().toString(36).slice(2), cuerpo: cuerpoVenta, feQuiere: feQuiere ?? null, feriaId: feriaId || null, guardadaEn: new Date().toISOString() });
+    cola.push({ id: 'offline-' + Date.now() + '-' + Math.random().toString(36).slice(2), cuerpo: cuerpoVenta, feQuiere: feQuiere ?? null, feriaId: feriaId || null, clientePendiente: clientePendiente || null, guardadaEn: new Date().toISOString() });
     guardarColaOffline(cola);
   }
 
@@ -6418,43 +6437,127 @@
     }
   }
 
-  async function sincronizarVentasOfflinePendientes() {
-    const cola = obtenerColaOffline();
-    if (cola.length === 0 || !navigator.onLine) return;
+  // ---- Protección contra ventas duplicadas al reconectar ----------------------
+  // Cada venta lleva una marca única en la "referencia" de su primer pago (se pone al
+  // armar la venta, ver confirmarVenta). Si el servidor guardó la venta pero la respuesta
+  // se perdió, el ERP creía que había fallado y la reenviaba → venta doble. Ahora, ANTES de
+  // reenviar una venta en espera, se busca su marca en el servidor: si ya está, NO se reenvía.
+  function generarMarcaVenta() {
+    return '[LR#' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8).padEnd(6, '0') + ']';
+  }
 
-    const pendientes = [];
-    for (const venta of cola) {
+  function extraerMarcaVenta(cuerpo) {
+    const ref = (cuerpo && cuerpo.pagos && cuerpo.pagos[0] && cuerpo.pagos[0].referencia) || '';
+    const m = /\[LR#[a-z0-9]{10,}\]/.exec(ref);
+    return m ? m[0] : null;
+  }
+
+  // { guardada: true, consecutivo } si ya existe · { guardada: false } si no · { error } si no se pudo verificar
+  async function buscarVentaYaGuardada(marca) {
+    if (!marca) return { guardada: false }; // ventas en espera de versiones anteriores: sin marca, se envían como antes
+    try {
+      const { data, error } = await supabaseClient.from('ventas_pos_pagos').select('venta_id').ilike('referencia', '%' + marca + '%').limit(1);
+      if (error) return { error: error.message || 'no se pudo verificar' };
+      if (!data || data.length === 0) return { guardada: false };
+      let consecutivo = null;
       try {
-        const resp = await fetch(WORKER_URL + '/api/pos/ventas', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + sesionActual.token },
-          body: JSON.stringify(venta.cuerpo)
-        });
-        if (!resp.ok) {
-          // Error real del servidor (ej: sin stock) — no se reintenta sola,
-          // se deja visible para que la administradora la revise a mano.
-          venta.error = (await resp.json()).error || 'Error al sincronizar';
-          pendientes.push(venta);
-        } else {
-          let d = {};
-          try { d = await resp.json(); } catch { /* sin cuerpo */ }
-          if (venta.feriaId && d.consecutivo) { try { await supabaseClient.rpc('fn_marcar_venta_feria', { p_consecutivo: d.consecutivo, p_feria_id: venta.feriaId }); } catch { /* se puede asociar luego */ } }
-          if (venta.feQuiere !== null && venta.feQuiere !== undefined) {
-          try { if (d.consecutivo) await supabaseClient.rpc('fn_fe_marcar_preferencia', { p_consecutivo: d.consecutivo, p_quiere: true, p_a_nombre_de: (venta.feQuiere === 'cliente' ? 'cliente' : 'consumidor_final') }); } catch { /* se puede marcar luego en Por facturar */ }
-        }
-        }
-        // Si resp.ok, la venta ya quedó registrada — se descarta de la cola.
-      } catch {
-        pendientes.push(venta); // seguimos sin internet, se reintenta después
-      }
+        const { data: v } = await supabaseClient.from('ventas_pos').select('consecutivo').eq('id', data[0].venta_id).single();
+        consecutivo = v ? v.consecutivo : null;
+      } catch { /* el consecutivo solo sirve para marcar feria/factura; se puede hacer luego */ }
+      return { guardada: true, consecutivo };
+    } catch {
+      return { error: 'sin conexión' };
     }
-    guardarColaOffline(pendientes);
-    if (pendientes.length < cola.length) {
-      await cargarCatalogo().catch(() => {});
+  }
+
+  async function finalizarVentaSincronizada(venta, consecutivo) {
+    if (venta.feriaId && consecutivo) { try { await supabaseClient.rpc('fn_marcar_venta_feria', { p_consecutivo: consecutivo, p_feria_id: venta.feriaId }); } catch { /* se puede asociar luego */ } }
+    if (venta.feQuiere !== null && venta.feQuiere !== undefined) {
+      try { if (consecutivo) await supabaseClient.rpc('fn_fe_marcar_preferencia', { p_consecutivo: consecutivo, p_quiere: true, p_a_nombre_de: (venta.feQuiere === 'cliente' ? 'cliente' : 'consumidor_final') }); } catch { /* se puede marcar luego en Por facturar */ }
+    }
+    // Una venta que estuvo en espera por falta de internet queda en CONTINGENCIA: se guarda la hora real de la venta
+    // para controlar el plazo de 48 h de su factura (Por facturar → ⏱️ Contingencia). Si falla, se puede marcar a mano.
+    if (consecutivo && venta.guardadaEn) {
+      try { await supabaseClient.rpc('fn_fe_marcar_contingencia_consecutivo', { p_consecutivo: consecutivo, p_vendida_en: venta.guardadaEn, p_motivo: 'Venta registrada sin conexión a internet' }); } catch { /* se puede marcar luego en Por facturar */ }
+    }
+  }
+
+  let sincronizandoOffline = false; // evita dos sincronizaciones a la vez (otra fuente de duplicados)
+
+  async function sincronizarVentasOfflinePendientes() {
+    if (sincronizandoOffline) return;
+    const cola = obtenerColaOffline();
+    if (cola.length === 0 || !navigator.onLine || !sesionActual) return;
+
+    sincronizandoOffline = true;
+    try {
+      const pendientes = [];
+      let seDescartoAlguna = false;
+      for (const venta of cola) {
+        try {
+          // 1) ¿Ya está guardada en el servidor? Entonces NO se reenvía.
+          const previa = await buscarVentaYaGuardada(extraerMarcaVenta(venta.cuerpo));
+          if (previa.error) {
+            venta.error = 'Esperando verificar si ya se guardó (' + previa.error + ')';
+            pendientes.push(venta); // sin poder verificar, no se arriesga un duplicado: se reintenta luego
+            continue;
+          }
+          if (previa.guardada) {
+            await finalizarVentaSincronizada(venta, previa.consecutivo);
+            seDescartoAlguna = true;
+            continue;
+          }
+
+          // 1b) Si quedó un cliente por guardar (se vendió sin internet), se guarda primero y se enlaza a la venta.
+          if (venta.clientePendiente && !venta.cuerpo.tercero_id) {
+            const respCliente = await fetch(WORKER_URL + '/api/pos/clientes', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + sesionActual.token },
+              body: JSON.stringify(venta.clientePendiente)
+            }); // si no hay internet lanza error → la venta sigue en espera con su cliente
+            let datosCliente = {};
+            try { datosCliente = await respCliente.json(); } catch { /* sin cuerpo */ }
+            if (respCliente.ok && datosCliente.tercero_id) venta.cuerpo.tercero_id = datosCliente.tercero_id;
+            venta.clientePendiente = null; // si el servidor lo rechazó, la venta sigue sin cliente (igual que en línea)
+          }
+
+          // 2) No está: se envía.
+          const resp = await fetch(WORKER_URL + '/api/pos/ventas', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + sesionActual.token },
+            body: JSON.stringify(venta.cuerpo)
+          });
+          if (!resp.ok) {
+            // Error real del servidor (ej: sin stock) — no se reintenta sola,
+            // se deja visible para que la administradora la revise a mano.
+            venta.error = (await resp.json()).error || 'Error al sincronizar';
+            pendientes.push(venta);
+          } else {
+            let d = {};
+            try { d = await resp.json(); } catch { /* sin cuerpo */ }
+            await finalizarVentaSincronizada(venta, d.consecutivo);
+            seDescartoAlguna = true;
+          }
+          // Si resp.ok, la venta ya quedó registrada — se descarta de la cola.
+        } catch {
+          pendientes.push(venta); // seguimos sin internet; al reintentar se verifica antes de reenviar
+        }
+      }
+      // Ventas que se encolaron MIENTRAS se sincronizaba (no estaban en `cola`): no se pierden.
+      const idsRevisados = new Set(cola.map(v => v.id));
+      const nuevas = obtenerColaOffline().filter(v => !idsRevisados.has(v.id));
+      guardarColaOffline([...pendientes, ...nuevas]);
+      if (seDescartoAlguna) {
+        await cargarCatalogo().catch(() => {});
+      }
+    } finally {
+      sincronizandoOffline = false;
     }
   }
 
   window.addEventListener('online', () => { sincronizarVentasOfflinePendientes(); });
+  // Reintento automático cada minuto mientras haya ventas en espera (ahora es seguro: verifica antes de reenviar).
+  setInterval(() => { sincronizarVentasOfflinePendientes(); }, 60000);
 
   // Aplicar el tema guardado desde el primer momento (incluso antes de iniciar sesión)
   function aplicarTema(tema) {
@@ -6484,6 +6587,7 @@
   });
   let politicaTratamientoDatosCache = null;
   let rolActual = null;
+  let rolConsultaFallida = false; // true si no se pudo consultar el rol (p. ej. sin internet): no es lo mismo que "sin rol"
   let nombreRolPersonalizadoActual = null; // nombre del rol personalizado asignado (ej. "Taller SO"), si tiene
   let turnoActivoActual = null;
   let centroCostoTiendaId = null;
@@ -6881,7 +6985,7 @@
     // Una cuenta sin rol (y que no sea tejedora) no tiene acceso al ERP — p. ej.
     // la cuenta de la tienda web. Antes la dejaba pasar a "Abrir turno" y fallaba
     // con mensajes confusos del Worker.
-    if (!rolActual && !miTejedora.vinculada) {
+    if (!rolActual && !miTejedora.vinculada && !rolConsultaFallida) {
       const correoSinAcceso = sesionActual ? sesionActual.email : '';
       await cerrarSesion();
       mostrarMensaje('mensajeLogin', 'La cuenta ' + correoSinAcceso + ' no tiene acceso al ERP. Entra con la cuenta que usas para el ERP (si no la recuerdas, pregúntale a la administradora).', 'error');
@@ -7359,8 +7463,13 @@
       .eq('activo', true)
       .single();
 
+    rolConsultaFallida = false;
     if (error || !data) {
       rolActual = null;
+      // Solo es "cuenta sin rol" si la base RESPONDIÓ y no hay fila (código PGRST116).
+      // Cualquier otro error (sin internet, servidor caído, sesión vencida) NO prueba
+      // que no tenga rol: en ese caso no se le cierra la sesión.
+      rolConsultaFallida = !!error && error.code !== 'PGRST116';
       return;
     }
     rolActual = data.rol;
@@ -8551,22 +8660,30 @@
         mostrarMensaje('mensajeVenta', 'El cliente no autorizó el tratamiento de sus datos — la venta se registra sin guardar su nombre, teléfono o correo.', 'error');
       }
 
+      let clientePendiente = null; // datos del cliente por guardar cuando vuelva el internet
       if (clienteNombre && (clienteTelefono || clienteCorreo) && clienteAceptaDatos) {
-        const clienteResp = await fetch(WORKER_URL + '/api/pos/clientes', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + sesionActual.token },
-          body: JSON.stringify({
-            nombre: clienteNombre,
-            telefono: clienteTelefono || null,
-            correo: clienteCorreo || null,
-            identificacion: clienteIdentificacion || null,
-            direccion: clienteDireccion || null,
-            ciudad: clienteCiudad || null
-          })
-        });
-        const clienteDatos = await clienteResp.json();
-        if (clienteResp.ok) {
-          terceroId = clienteDatos.tercero_id;
+        const datosCliente = {
+          nombre: clienteNombre,
+          telefono: clienteTelefono || null,
+          correo: clienteCorreo || null,
+          identificacion: clienteIdentificacion || null,
+          direccion: clienteDireccion || null,
+          ciudad: clienteCiudad || null
+        };
+        try {
+          const clienteResp = await fetch(WORKER_URL + '/api/pos/clientes', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + sesionActual.token },
+            body: JSON.stringify(datosCliente)
+          });
+          const clienteDatos = await clienteResp.json();
+          if (clienteResp.ok) {
+            terceroId = clienteDatos.tercero_id;
+          }
+        } catch {
+          // Sin internet: antes esto cancelaba TODA la venta. Ahora la venta sigue (se encola con los
+          // datos del cliente, que se guardan al reconectar).
+          clientePendiente = datosCliente;
         }
       }
       // Centro de costo por defecto: Tienda Física (POS) — código '01'.
@@ -8611,9 +8728,17 @@
         }))
       };
 
+      // Marca única de esta venta en la "referencia" del primer pago: si la respuesta del
+      // servidor se pierde, al reconectar se puede saber si la venta SÍ quedó guardada (sin duplicarla).
+      if (cuerpoVenta.pagos.length > 0) {
+        cuerpoVenta.pagos[0].referencia = ((cuerpoVenta.pagos[0].referencia || '') + ' ' + generarMarcaVenta()).trim();
+      }
+
       const feANombre = document.querySelector('input[name="feQuiere"]:checked')?.value || 'consumidor_final';
       let resp, datos;
       try {
+        // Si el cliente no se pudo guardar por falta de internet, se va directo a la cola (no se vende sin su cliente).
+        if (clientePendiente) throw new TypeError('sin conexión al guardar el cliente');
         resp = await fetch(WORKER_URL + '/api/pos/ventas', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + sesionActual.token },
@@ -8623,8 +8748,8 @@
       } catch (errorRed) {
         // No hubo forma de contactar al servidor (sin internet en este momento):
         // se guarda la venta localmente en vez de perderla, y se avisa al cajero.
-        encolarVentaOffline(cuerpoVenta, feANombre, modoFeria ? feriaActivaId : null);
-        mostrarMensaje('mensajeVenta', '📴 Sin conexión — la venta quedó guardada en este dispositivo y se enviará sola apenas vuelva el internet. No cierres esta pantalla en el navegador sin haber sincronizado.', 'exito');
+        encolarVentaOffline(cuerpoVenta, feANombre, modoFeria ? feriaActivaId : null, clientePendiente);
+        mostrarMensaje('mensajeVenta', '📴 Sin conexión — la venta quedó guardada en este dispositivo' + (clientePendiente ? ' (con los datos del cliente)' : '') + ' y se enviará sola apenas vuelva el internet. No cierres esta pantalla en el navegador sin haber sincronizado.', 'exito');
         carrito = [];
         document.getElementById('checkPedidoMarketplace').checked = false;
         document.getElementById('bloqueEnvioMarketplace').classList.add('oculto');
@@ -15078,6 +15203,264 @@
       data.map(g => `<div>• ${new Date(g.fecha + 'T00:00:00').toLocaleDateString('es-CO')} · ${escaparHtml(g.proveedor || 'sin proveedor')} · ${escaparHtml(g.descripcion || '')} · ${formatearMoneda(g.monto)}</div>`).join('') : '✅ Todas las compras del rango tienen sus documentos.';
   }
 
+  // ---- Desembolsos del Fondo y formato «Legalización desembolso No.» (Anexo 2 del SENA, Fase 2) ----
+  let desembolsoFondoActual = null;
+  const ESTADOS_DESEMBOLSO_FONDO = { solicitado: 'Solicitado', aprobado: 'Aprobado', desembolsado: 'Desembolsado', pagado: 'Pagado', legalizado: 'Legalizado', con_observaciones: 'Con observaciones' };
+  const CLAUSULA_FONDO = 'El beneficiario se compromete a realizar transacciones reales, lícitas y debidamente ejecutadas, de acuerdo con el plan de negocio y los rubros aquí relacionados. Se recuerda que la gestión, retención, declaración y pago de la parte tributaria a nivel nacional, regional y municipal será responsabilidad exclusiva del beneficiario, por ser el contribuyente directo a la DIAN y/o a la Secretaria de Hacienda o quien haga sus veces donde se encuentre domiciliado el plan de negocio, eximiendo a la entidad pagadora de cualquier omisión en el cumplimiento de las obligaciones fiscales (tales como retención en la fuente, ICA, IVA o contribuciones locales) que se deriven de la contratación o compra de los rubros solicitados.';
+  const RUBROS_FONDO = ['Arrendamientos', 'Material Publicitario', 'Adecuaciones', 'Maquinaria Y Equipo', 'Equipos De Computo', 'Muebles Y Enceres', 'Vehiculo', 'Software Licencias', 'Materia Prima', 'Semovientes Y Agro', 'Empaques', 'Prestacion de servicios', 'Maquila', 'Importaciones', 'Nomina', 'Jornales', 'Honorarios', 'Licencias(invima)'];
+  const numFondo = (v) => Number(v) || 0;
+  // Valor pagado = base − retefuente − reteIVA − reteICA − otros descuentos (el Excel oficial de ejemplo no resta «otros»; aquí sí, porque son descuentos).
+  const valorPagadoLineaFondo = (l) => numFondo(l.base) - numFondo(l.retefuente) - numFondo(l.reteiva) - numFondo(l.reteica) - numFondo(l.otros_descuentos);
+
+  // Tablero del ciclo: solicitado → aprobado → desembolsado → pagado → legalizado, con alertas y siguiente paso (fn_fondo_tablero).
+  const ETAPAS_FONDO = ['solicitado', 'aprobado', 'desembolsado', 'pagado', 'legalizado'];
+  async function verDesembolsosFondo() {
+    const cont = document.getElementById('areaDesembolsosFondo');
+    cont.innerHTML = 'Cargando...';
+    const { data, error } = await supabaseClient.rpc('fn_fondo_tablero');
+    if (error) { cont.innerHTML = escaparHtml(error.message); return; }
+    const etapa = (d) => {
+      const idx = Math.max(ETAPAS_FONDO.indexOf(d.estado), 0);
+      return `<div style="display:flex;gap:4px;flex-wrap:wrap;margin:6px 0;">${ETAPAS_FONDO.map((e, k) => `<span style="padding:3px 9px;border-radius:999px;font-size:11px;background:${k < idx || (k === idx && d.estado === 'legalizado') ? '#d6f0dd' : k === idx ? '#e74e96' : '#eee'};color:${k === idx && d.estado !== 'legalizado' ? '#fff' : '#333'};">${k < idx ? '✓ ' : ''}${ESTADOS_DESEMBOLSO_FONDO[e]}</span>`).join('')}${d.estado === 'con_observaciones' ? '<span style="padding:3px 9px;border-radius:999px;font-size:11px;background:#c0392b;color:#fff;">Con observaciones</span>' : ''}</div>`;
+    };
+    cont.innerHTML = `<div style="margin:6px 0;"><button class="btn-mini editar" onclick="nuevoDesembolsoFondo()">➕ Registrar desembolso</button></div>` +
+      (data.length ? data.map(d => `<div style="border:1px solid #e3d3df;border-radius:10px;padding:8px 10px;margin-top:8px;">
+        <strong>Desembolso No. ${d.numero}</strong> · ${formatearMoneda(d.monto)}${d.descripcion ? ' · ' + escaparHtml(d.descripcion) : ''}
+        ${etapa(d)}
+        <div style="font-size:11.5px;opacity:.8;">Solicitud: ${d.fecha_solicitud ? new Date(d.fecha_solicitud + 'T00:00:00').toLocaleDateString('es-CO') : '—'} · Llegó: ${d.fecha_recibido ? new Date(d.fecha_recibido + 'T00:00:00').toLocaleDateString('es-CO') : '—'} · Límite para legalizar: ${d.fecha_limite_legalizacion ? new Date(d.fecha_limite_legalizacion + 'T00:00:00').toLocaleDateString('es-CO') : 'sin definir'}</div>
+        <div style="font-size:11.5px;opacity:.8;">${d.lineas} fila(s) · ${d.compras} con compra · ${d.listas} con todos los soportes · legalizado ${formatearMoneda(d.legalizado)} · saldo por legalizar ${formatearMoneda(d.saldo_por_legalizar)}</div>
+        ${(d.alertas || []).map(a => `<div style="color:var(--rojo-error);font-size:12px;margin-top:3px;">⚠️ ${escaparHtml(a)}</div>`).join('')}
+        <div style="font-size:12px;margin-top:4px;">👉 <strong>Siguiente paso:</strong> ${escaparHtml(d.siguiente_paso)}</div>
+        <div style="margin-top:5px;"><label style="font-size:11.5px;">Estado <select onchange="cambiarEstadoDesembolsoFondo('${d.id}', this.value)">${Object.entries(ESTADOS_DESEMBOLSO_FONDO).map(([k, v]) => `<option value="${k}" ${k === d.estado ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
+          <button class="btn-mini editar" style="margin-left:6px;" onclick="abrirDesembolsoFondo('${d.id}')">Abrir formatos</button></div></div>`).join('') : '<em>Todavía no hay desembolsos registrados.</em>');
+    desembolsosFondoTablero = data;
+  }
+  let desembolsosFondoTablero = [];
+
+  async function cambiarEstadoDesembolsoFondo(id, estado) {
+    const d = desembolsosFondoTablero.find(x => x.id === id); if (!d) return;
+    const { error } = await supabaseClient.rpc('fn_fondo_desembolso_actualizar', { p_id: id, p_fecha: d.fecha_recibido, p_monto: Number(d.monto) || 0, p_descripcion: d.descripcion || '', p_estado: estado, p_fecha_legalizacion: d.fecha_legalizacion });
+    if (error) { alert('No se pudo cambiar el estado: ' + error.message); }
+    verDesembolsosFondo();
+  }
+
+  async function guardarLimiteLegalizacionFondo(valor) {
+    const { error } = await supabaseClient.rpc('fn_fondo_desembolso_limite', { p_id: desembolsoFondoActual.desembolso.id, p_fecha: valor || null });
+    if (error) { alert('No se pudo guardar la fecha límite: ' + error.message); return; }
+    desembolsoFondoActual.desembolso.fecha_limite_legalizacion = valor || null;
+    alert(valor ? 'Listo. Se agregó al calendario y el ERP te avisará 2 días antes (LAROVA y correo).' : 'Se quitó la fecha límite y su alerta.');
+  }
+
+  async function nuevoDesembolsoFondo() {
+    const monto = prompt('¿Cuánto dinero te desembolsó el Fondo? (solo números)'); if (monto === null) return;
+    const fecha = prompt('¿En qué fecha llegó a la cuenta? (AAAA-MM-DD)', fechaLocalIso()); if (fecha === null) return;
+    const desc = prompt('Descripción (opcional), ej: "Desembolso mes 1 y 2"', '') || '';
+    const { data, error } = await supabaseClient.rpc('fn_fondo_desembolso_crear', { p_fecha: fecha || null, p_monto: Number(monto), p_descripcion: desc });
+    if (error) { alert('No se pudo registrar: ' + error.message); return; }
+    abrirDesembolsoFondo(data.id);
+  }
+
+  async function abrirDesembolsoFondo(id) {
+    const cont = document.getElementById('areaDesembolsosFondo');
+    const { data, error } = await supabaseClient.rpc('fn_fondo_desembolso_detalle', { p_id: id });
+    if (error) { cont.innerHTML = escaparHtml(error.message); return; }
+    desembolsoFondoActual = data;
+    const d = data.desembolso, L = data.lineas;
+    const tot = (k) => L.reduce((a, l) => a + numFondo(l[k]), 0);
+    const reintegro = (l) => numFondo(l.monto_desembolsado) - numFondo(l.monto_legalizado);
+    const campo = (l, k, etiqueta, esNum) => `<label style="display:inline-block;margin:2px 8px 2px 0;font-size:11px;">${etiqueta}<br><input ${esNum ? 'type="number" step="any" style="width:110px;"' : 'type="text" style="width:170px;"'} value="${escaparHtml(l[k] == null ? '' : l[k])}" onchange="guardarLineaDesembolsoFondo('${l.id}','${k}',this.value,${esNum})"></label>`;
+    cont.innerHTML = `<div style="border:1px solid #e3d3df;border-radius:10px;padding:10px;margin-top:6px;">
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;"><strong>Legalización del desembolso No. ${d.numero}</strong><button class="btn-mini editar" onclick="verDesembolsosFondo()">← Volver a la lista</button></div>
+      <div style="margin:6px 0;font-size:12px;">
+        <label>Monto recibido <input type="number" id="dfMonto" value="${numFondo(d.monto)}" style="width:130px;"></label>
+        <label style="margin-left:8px;">Fecha recibido <input type="date" id="dfFecha" value="${d.fecha_recibido || ''}"></label>
+        <label style="margin-left:8px;">Fecha de solicitud <input type="date" id="dfFechaSol" value="${d.fecha_solicitud || ''}" onchange="guardarFechaSolicitudFondo(this.value)"></label>
+        <label style="margin-left:8px;">Fecha límite para legalizar <input type="date" id="dfFechaLimite" value="${d.fecha_limite_legalizacion || ''}" onchange="guardarLimiteLegalizacionFondo(this.value)"></label>
+        <label style="margin-left:8px;">Fecha de legalización <input type="date" id="dfFechaLeg" value="${d.fecha_legalizacion || ''}"></label>
+        <label style="margin-left:8px;">Estado <select id="dfEstado">${Object.entries(ESTADOS_DESEMBOLSO_FONDO).map(([k, v]) => `<option value="${k}" ${k === d.estado ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
+        <label style="display:block;margin-top:4px;">Descripción <input type="text" id="dfDesc" value="${escaparHtml(d.descripcion || '')}" style="width:260px;"></label>
+        <button class="btn-mini editar" onclick="guardarDesembolsoFondo()">Guardar datos</button>
+      </div>
+      <div style="font-size:11px;opacity:.7;margin-bottom:6px;">Las retenciones (retefuente, reteIVA, reteICA) las define Contabilidad según la condición tributaria; aquí empiezan en 0. Valor pagado = base − retenciones − otros descuentos.</div>
+      ${L.length ? L.map((l, i) => `<div style="border-top:1px solid #eee;padding:6px 0;"><strong>${i + 1}. ${escaparHtml(l.proveedor || 'Sin proveedor')}</strong> · Factura ${escaparHtml(l.factura || '')}
+        <button class="btn-mini editar" style="padding:1px 8px;font-size:11px;float:right;" onclick="quitarLineaDesembolsoFondo('${l.id}')">Quitar</button><div>
+        <label style="display:inline-block;margin:2px 8px 2px 0;font-size:11px;">Rubro (Solicitud)<br><select style="width:170px;" onchange="guardarLineaDesembolsoFondo('${l.id}','rubro',this.value,false)"><option value=""></option>${RUBROS_FONDO.map(r => `<option ${r === l.rubro ? 'selected' : ''}>${r}</option>`).join('')}</select></label>
+        ${campo(l, 'valor_total_contrato', 'Valor total del contrato o negociación', true)}${campo(l, 'observaciones', 'Observaciones / condiciones comerciales de pago', false)}
+        ${campo(l, 'actividad', 'Actividad plan operativo', false)}${campo(l, 'id_solicitud_pago', 'ID solicitud de pago', false)}${campo(l, 'descripcion', 'Descripción solicitud', false)}${campo(l, 'proveedor', 'Proveedor', false)}${campo(l, 'factura', 'Factura/Doc soporte #', false)}
+        ${campo(l, 'monto_desembolsado', 'Monto solicitado / desembolsado', true)}${campo(l, 'saldo_pendiente', 'Saldo pendiente por solicitar', true)}${campo(l, 'monto_legalizado', 'Monto legalizado', true)}${campo(l, 'base', 'Base', true)}
+        ${campo(l, 'retefuente', 'ReteFuente', true)}${campo(l, 'reteiva', 'ReteIVA', true)}${campo(l, 'reteica', 'ReteICA', true)}${campo(l, 'otros_descuentos', 'Otros descuentos', true)}</div>
+        <div style="font-size:11.5px;">Reintegro: <strong>${formatearMoneda(reintegro(l))}</strong> · Valor pagado: <strong>${formatearMoneda(valorPagadoLineaFondo(l))}</strong></div></div>`).join('') : '<em>Agrega las compras que se pagaron con este desembolso.</em>'}
+      <div style="margin-top:8px;font-weight:600;">Totales: desembolsado ${formatearMoneda(tot('monto_desembolsado'))} · legalizado ${formatearMoneda(tot('monto_legalizado'))} · reintegro ${formatearMoneda(L.reduce((a, l) => a + reintegro(l), 0))} · valor pagado ${formatearMoneda(L.reduce((a, l) => a + valorPagadoLineaFondo(l), 0))}</div>
+      <div style="margin-top:8px;"><select id="dfCompra"><option value="">Agregar una compra del Fondo...</option>${data.compras_disponibles.map(c => `<option value="${c.id}">${c.fecha_factura} · ${escaparHtml(c.proveedor || 'sin proveedor')} · Fact. ${escaparHtml(c.numero_factura || '')} · ${formatearMoneda(c.monto)}</option>`).join('')}</select>
+        <button class="btn-mini editar" onclick="agregarCompraDesembolsoFondo()">Agregar</button>
+        <button class="btn-mini editar" onclick="agregarFilaDesembolsoFondo()">➕ Agregar fila sin compra (para la solicitud)</button></div>
+      <div style="margin-top:8px;"><strong style="font-size:12px;">Formato 1: Solicitud de desembolso</strong><br><button class="btn-principal" style="width:auto;" onclick="descargarExcelSolicitudFondo()">⬇️ Excel de la solicitud</button> <button class="btn-secundario" style="width:auto;margin-top:0;" onclick="imprimirSolicitudFondo()">🖨️ PDF de la solicitud</button>
+        <div style="font-size:11px;opacity:.7;margin-top:4px;">Máximo 10 filas. Si pagas por partes, escribe el valor total del contrato y las condiciones de pago en «Observaciones». Cualquier cambio de proveedor, concepto o valor se aprueba antes de pagar.</div></div>
+      <div style="margin-top:8px;"><strong style="font-size:12px;">Formato 2: Legalización desembolso</strong></div>
+      <div style="margin-top:8px;"><button class="btn-principal" style="width:auto;" onclick="descargarExcelLegalizacionFondo()">⬇️ Descargar Excel</button> <button class="btn-secundario" style="width:auto;margin-top:0;" onclick="imprimirLegalizacionFondo()">🖨️ Ver / guardar PDF</button>
+        <div style="font-size:11px;opacity:.7;margin-top:4px;">Recuerda anexar el extracto o comprobante bancario de cada pago y los soportes (factura, evidencia de entrega). Se suben a mano en la pestaña PAGOS de la plataforma del SENA.</div></div></div>`;
+  }
+
+  async function guardarDesembolsoFondo() {
+    const d = desembolsoFondoActual.desembolso;
+    const { error } = await supabaseClient.rpc('fn_fondo_desembolso_actualizar', { p_id: d.id, p_fecha: document.getElementById('dfFecha').value || null, p_monto: Number(document.getElementById('dfMonto').value) || 0,
+      p_descripcion: document.getElementById('dfDesc').value, p_estado: document.getElementById('dfEstado').value, p_fecha_legalizacion: document.getElementById('dfFechaLeg').value || null });
+    if (error) { alert('No se pudo guardar: ' + error.message); return; }
+    abrirDesembolsoFondo(d.id);
+  }
+
+  async function agregarCompraDesembolsoFondo() {
+    const c = document.getElementById('dfCompra').value; if (!c) return;
+    const { error } = await supabaseClient.rpc('fn_fondo_desembolso_agregar_compra', { p_id: desembolsoFondoActual.desembolso.id, p_compra: c });
+    if (error) { alert('No se pudo agregar: ' + error.message); return; }
+    abrirDesembolsoFondo(desembolsoFondoActual.desembolso.id);
+  }
+
+  async function guardarLineaDesembolsoFondo(id, campo, valor, esNum) {
+    const { error } = await supabaseClient.rpc('fn_fondo_desembolso_actualizar_linea', { p_linea: id, p_datos: { [campo]: esNum ? (Number(valor) || 0) : valor } });
+    if (error) { alert('No se pudo guardar: ' + error.message); return; }
+    abrirDesembolsoFondo(desembolsoFondoActual.desembolso.id);
+  }
+
+  async function quitarLineaDesembolsoFondo(id) {
+    if (!confirm('¿Quitar esta compra de la legalización? La compra no se borra.')) return;
+    const { error } = await supabaseClient.rpc('fn_fondo_desembolso_quitar_linea', { p_linea: id });
+    if (error) { alert('No se pudo quitar: ' + error.message); return; }
+    abrirDesembolsoFondo(desembolsoFondoActual.desembolso.id);
+  }
+
+  async function guardarFechaSolicitudFondo(valor) {
+    const { error } = await supabaseClient.rpc('fn_fondo_desembolso_fecha_solicitud', { p_id: desembolsoFondoActual.desembolso.id, p_fecha: valor || null });
+    if (error) { alert('No se pudo guardar la fecha: ' + error.message); return; }
+    desembolsoFondoActual.desembolso.fecha_solicitud = valor || null;
+  }
+
+  async function agregarFilaDesembolsoFondo() {
+    const { error } = await supabaseClient.rpc('fn_fondo_desembolso_agregar_fila', { p_id: desembolsoFondoActual.desembolso.id });
+    if (error) { alert('No se pudo agregar: ' + error.message); return; }
+    abrirDesembolsoFondo(desembolsoFondoActual.desembolso.id);
+  }
+
+  // Filas del Formato 1 con sus cálculos: si no se escribió el valor total del contrato, se toma el monto solicitado (saldo 0).
+  function filasSolicitudFondo() {
+    return desembolsoFondoActual.lineas.map((l, i) => {
+      const e = numFondo(l.monto_desembolsado), dTotal = numFondo(l.valor_total_contrato) || e;
+      return { item: i + 1, rubro: l.rubro || '', descripcion: l.descripcion || '', total: dTotal, solicitado: e, saldo: dTotal - e, obs: l.observaciones || '' };
+    });
+  }
+
+  // Revisa lo que el SENA exige en el Formato 1; devuelve un texto de error o null.
+  function validarSolicitudFondo(filas) {
+    if (!filas.length) return 'Agrega al menos una fila a la solicitud.';
+    if (filas.length > 10) return 'El formato del SENA admite máximo 10 filas; tienes ' + filas.length + '. Divide la solicitud en dos desembolsos.';
+    const sinRubro = filas.find(f => !f.rubro); if (sinRubro) return `La fila ${sinRubro.item} no tiene rubro (Actividades solicitadas).`;
+    const parcial = filas.find(f => f.saldo > 0 && !f.obs.trim()); if (parcial) return `La fila ${parcial.item} queda con saldo por solicitar: escribe en «Observaciones» el valor total comprometido y las condiciones de pago (lo exige el SENA en pagos parciales).`;
+    const neg = filas.find(f => f.saldo < 0); if (neg) return `La fila ${neg.item} solicita más que el valor total del contrato.`;
+    return null;
+  }
+
+  // Excel con la estructura del formato oficial (Anexo 2, hoja «Solicitud desembolso»): 10 filas fijas, total en la fila 18.
+  function descargarExcelSolicitudFondo() {
+    const filas = filasSolicitudFondo(), err = validarSolicitudFondo(filas);
+    if (err) { alert(err); return; }
+    const { desembolso: d, proyecto } = desembolsoFondoActual;
+    const aoa = [], put = (c, v) => { const a = XLSX.utils.decode_cell(c); (aoa[a.r] = aoa[a.r] || [])[a.c] = v; };
+    put('A1', `SOLICITUD DE DESEMBOLSO   No ${d.numero}`);
+    put('A3', 'ID/ Nombre proyecto:'); put('B3', proyecto || ''); put('D3', 'Fecha de Solicitud:'); put('E3', (d.fecha_solicitud ? new Date(d.fecha_solicitud + 'T00:00:00') : new Date()).toLocaleDateString('es-CO'));
+    put('A4', 'Monto autorizado:'); put('B4', filas.reduce((a, f) => a + f.solicitado, 0));
+    ['ITEM ', 'Actividades solicitadas', 'Descripción ', 'Valor total del contrato o negociacion ', 'Monto Solicitado plan de negocio', 'Saldo por solicitar ', 'Observaciones /condiciones comerciales de pago '].forEach((t, i) => put(String.fromCharCode(65 + i) + '7', t));
+    const formulas = { B4: 'E18' };
+    for (let i = 0; i < 10; i++) {
+      const r = 8 + i, f = filas[i]; put(`A${r}`, i + 1);
+      if (f) { put(`B${r}`, f.rubro); put(`C${r}`, f.descripcion); put(`D${r}`, f.total); put(`E${r}`, f.solicitado); put(`G${r}`, f.obs); }
+      put(`F${r}`, f ? f.saldo : 0); formulas[`F${r}`] = `D${r}-E${r}`;
+    }
+    put('A18', ' T O T A L '); put('E18', filas.reduce((a, f) => a + f.solicitado, 0)); put('F18', filas.reduce((a, f) => a + f.saldo, 0)); formulas.E18 = 'SUM(E8:E17)'; formulas.F18 = 'SUM(F8:F17)';
+    put('A20', 'Firma del  beneficiario:'); put('B20', ' _______________________'); put('A22', 'Firma del interventor:'); put('B22', '_______________________');
+    put('A28', 'CLÁUSULA DE RESPONSABILIDAD Y DECLARACIÓN TRIBUTARIA'); put('A30', CLAUSULA_FONDO);
+    const ws = XLSX.utils.aoa_to_sheet(aoa);
+    Object.entries(formulas).forEach(([c, f]) => { if (ws[c]) ws[c].f = f; });
+    ws['!merges'] = ['A28:E29', 'B3:C3', 'A1:E1', 'A30:E31', 'E3:F3'].map(r => XLSX.utils.decode_range(r));
+    ws['!cols'] = [20.9, 17.9, 35.4, 17.4, 19.3, 16.4, 27.4, 20.3].map(w => ({ wch: w }));
+    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Solicitud desembolso');
+    XLSX.writeFile(wb, `Solicitud_desembolso_No_${d.numero}.xlsx`);
+  }
+
+  function imprimirSolicitudFondo() {
+    const filas = filasSolicitudFondo(), err = validarSolicitudFondo(filas);
+    if (err) { alert(err); return; }
+    const { desembolso: d, proyecto } = desembolsoFondoActual, m = formatearMoneda;
+    const fecha = (d.fecha_solicitud ? new Date(d.fecha_solicitud + 'T00:00:00') : new Date()).toLocaleDateString('es-CO');
+    const v = window.open('', '_blank');
+    v.document.write(`<html><head><title>Solicitud_desembolso_No_${d.numero}</title><meta charset="utf-8"><style>
+      body{font-family:Arial,sans-serif;font-size:12px;padding:28px;color:#222} h1{font-size:16px;text-align:center} table{border-collapse:collapse;width:100%;margin-top:10px} th,td{border:1px solid #999;padding:5px 6px;text-align:left} th{background:#f2f2f2} .n{text-align:right}
+      @media print{@page{margin:14mm}}</style></head><body>
+      <h1>SOLICITUD DE DESEMBOLSO No ${d.numero}</h1>
+      <p><strong>ID/ Nombre proyecto:</strong> ${escaparHtml(proyecto || '')} &nbsp;&nbsp; <strong>Fecha de Solicitud:</strong> ${fecha}<br><strong>Monto autorizado:</strong> ${m(filas.reduce((a, f) => a + f.solicitado, 0))}</p>
+      <table><tr><th>ITEM</th><th>Actividades solicitadas</th><th>Descripción</th><th>Valor total del contrato o negociación</th><th>Monto solicitado plan de negocio</th><th>Saldo por solicitar</th><th>Observaciones / condiciones comerciales de pago</th></tr>
+      ${filas.map(f => `<tr><td>${f.item}</td><td>${escaparHtml(f.rubro)}</td><td>${escaparHtml(f.descripcion)}</td><td class="n">${m(f.total)}</td><td class="n">${m(f.solicitado)}</td><td class="n">${m(f.saldo)}</td><td>${escaparHtml(f.obs)}</td></tr>`).join('')}
+      <tr><th colspan="4">T O T A L</th><th class="n">${m(filas.reduce((a, f) => a + f.solicitado, 0))}</th><th class="n">${m(filas.reduce((a, f) => a + f.saldo, 0))}</th><th></th></tr></table>
+      <p><br>Firma del beneficiario: _______________________</p><p>Firma del interventor: _______________________</p>
+      <p><strong>CLÁUSULA DE RESPONSABILIDAD Y DECLARACIÓN TRIBUTARIA</strong><br>${escaparHtml(CLAUSULA_FONDO)}</p></body></html>`);
+    v.document.close();
+  }
+
+  // Excel con la misma estructura del formato oficial (Anexo 2, hoja «Legalización desembolso»); K y Q con fórmulas.
+  function descargarExcelLegalizacionFondo() {
+    const { desembolso: d, proyecto, lineas } = desembolsoFondoActual;
+    const aoa = [], put = (c, v) => { const a = XLSX.utils.decode_cell(c); (aoa[a.r] = aoa[a.r] || [])[a.c] = v; };
+    const n = Math.max(lineas.length, 1), first = 10, last = first + n - 1, tot = last + 1;
+    const fechaLeg = d.fecha_legalizacion ? new Date(d.fecha_legalizacion + 'T00:00:00') : new Date();
+    put('C3', `LEGALIZACIÓN DESEMBOLSO   No ${d.numero}`);
+    put('C5', 'ID/ Nombre proyecto:'); put('E5', proyecto || ''); put('K5', 'Fecha de Legalización:'); put('L5', fechaLeg.toLocaleDateString('es-CO'));
+    put('C6', 'Valor total legalización: '); put('E6', lineas.reduce((a, l) => a + numFondo(l.monto_legalizado), 0));
+    put('C8', ' Actividades Legalizadas'); put('F8', 'Documento legalización'); put('H8', 'Monto desembolsado'); put('J8', 'Monto legalizado'); put('K8', 'Reintegro de recursos '); put('L8', 'Base'); put('M8', 'Descuentos y retenciones'); put('Q8', 'ValorPagado');
+    put('C9', 'Actividades plan operativo'); put('D9', 'ID Solicitud de pago'); put('E9', 'Descripción solicitud'); put('F9', 'Proveedor'); put('G9', 'Factura/Doc soporte #');
+    put('I9', 'Saldo pendiente por solicitar según condiciones pactadas'); put('M9', 'ValorReteFuente'); put('N9', 'ValorReteIVA'); put('O9', 'ValorReteICA'); put('P9', 'Otros descuentos');
+    const formulas = {};
+    lineas.forEach((l, i) => {
+      const r = first + i;
+      put(`C${r}`, l.actividad || ''); put(`D${r}`, l.id_solicitud_pago || ''); put(`E${r}`, l.descripcion || ''); put(`F${r}`, l.proveedor || ''); put(`G${r}`, l.factura || '');
+      put(`H${r}`, numFondo(l.monto_desembolsado)); put(`I${r}`, numFondo(l.saldo_pendiente)); put(`J${r}`, numFondo(l.monto_legalizado)); put(`K${r}`, numFondo(l.monto_desembolsado) - numFondo(l.monto_legalizado));
+      put(`L${r}`, numFondo(l.base)); put(`M${r}`, numFondo(l.retefuente)); put(`N${r}`, numFondo(l.reteiva)); put(`O${r}`, numFondo(l.reteica)); put(`P${r}`, numFondo(l.otros_descuentos)); put(`Q${r}`, valorPagadoLineaFondo(l));
+      formulas[`K${r}`] = `H${r}-J${r}`; formulas[`Q${r}`] = `L${r}-M${r}-N${r}-O${r}-P${r}`;
+    });
+    put(`C${tot}`, 'TOTAL LEGALIZACIÓN');
+    const sumas = { H: 'monto_desembolsado', J: 'monto_legalizado', L: 'base', M: 'retefuente', N: 'reteiva', O: 'reteica', P: 'otros_descuentos' };
+    Object.entries(sumas).forEach(([c, k]) => { put(`${c}${tot}`, lineas.reduce((a, l) => a + numFondo(l[k]), 0)); formulas[`${c}${tot}`] = `SUM(${c}${first}:${c}${last})`; });
+    put(`K${tot}`, lineas.reduce((a, l) => a + numFondo(l.monto_desembolsado) - numFondo(l.monto_legalizado), 0)); formulas[`K${tot}`] = `SUM(K${first}:K${last})`;
+    put(`Q${tot}`, lineas.reduce((a, l) => a + valorPagadoLineaFondo(l), 0)); formulas[`Q${tot}`] = `SUM(Q${first}:Q${last})`;
+    formulas.E6 = `J${tot}`;
+    put(`C${tot + 3}`, 'NOTA se debe anexar extracto o comprobante Bancario del pago realizado');
+    put(`C${tot + 6}`, ' Elaborado por beneficiario: '); put(`C${tot + 7}`, 'Aprobado por: ');
+    put(`C${tot + 14}`, 'CLÁUSULA DE RESPONSABILIDAD Y DECLARACIÓN TRIBUTARIA'); put(`C${tot + 16}`, CLAUSULA_FONDO); put(`C${tot + 21}`, 'Notas: Anexar soportes de desembolso ');
+    const ws = XLSX.utils.aoa_to_sheet(aoa);
+    Object.entries(formulas).forEach(([c, f]) => { if (ws[c]) ws[c].f = f; });
+    const m = (s) => XLSX.utils.decode_range(s);
+    ws['!merges'] = ['C3:Q3', 'C5:D5', 'E5:H5', 'L5:M5', 'C6:D6', 'E6:H6', 'C8:E8', 'F8:G8', 'H8:H9', 'J8:J9', 'K8:K9', 'L8:L9', 'M8:P8', 'Q8:Q9', `C${tot}:G${tot}`, `C${tot + 14}:F${tot + 15}`, `C${tot + 16}:F${tot + 19}`].map(m);
+    ws['!cols'] = [{ wch: 2 }, { wch: 2.3 }, { wch: 25.6 }, { wch: 13.3 }, { wch: 26.3 }, { wch: 18 }, { wch: 13.6 }, { wch: 20.1 }, { wch: 22 }, { wch: 19.3 }, { wch: 14.1 }, { wch: 15.3 }, { wch: 15.3 }, { wch: 13.4 }, { wch: 12.7 }, { wch: 14.4 }, { wch: 15.3 }];
+    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Legalización desembolso');
+    XLSX.writeFile(wb, `Legalizacion_desembolso_No_${d.numero}.xlsx`);
+  }
+
+  function imprimirLegalizacionFondo() {
+    const { desembolso: d, proyecto, lineas } = desembolsoFondoActual;
+    const t = (k) => lineas.reduce((a, l) => a + numFondo(l[k]), 0), m = formatearMoneda;
+    const fechaLeg = (d.fecha_legalizacion ? new Date(d.fecha_legalizacion + 'T00:00:00') : new Date()).toLocaleDateString('es-CO');
+    const v = window.open('', '_blank');
+    v.document.write(`<html><head><title>Legalizacion_desembolso_No_${d.numero}</title><meta charset="utf-8"><style>
+      body{font-family:Arial,sans-serif;font-size:11px;padding:24px;color:#222} h1{font-size:16px;text-align:center} table{border-collapse:collapse;width:100%;margin-top:10px} th,td{border:1px solid #999;padding:4px 5px;text-align:left} th{background:#f2f2f2} .n{text-align:right}
+      @media print{@page{size:landscape;margin:12mm}}</style></head><body>
+      <h1>LEGALIZACIÓN DESEMBOLSO No ${d.numero}</h1>
+      <p><strong>ID/ Nombre proyecto:</strong> ${escaparHtml(proyecto || '')} &nbsp;&nbsp; <strong>Fecha de Legalización:</strong> ${fechaLeg}<br><strong>Valor total legalización:</strong> ${m(t('monto_legalizado'))}</p>
+      <table><tr><th>Actividades plan operativo</th><th>ID Solicitud de pago</th><th>Descripción solicitud</th><th>Proveedor</th><th>Factura/Doc soporte #</th><th>Monto desembolsado</th><th>Saldo pendiente por solicitar</th><th>Monto legalizado</th><th>Reintegro de recursos</th><th>Base</th><th>ReteFuente</th><th>ReteIVA</th><th>ReteICA</th><th>Otros descuentos</th><th>Valor pagado</th></tr>
+      ${lineas.map(l => `<tr><td>${escaparHtml(l.actividad || '')}</td><td>${escaparHtml(l.id_solicitud_pago || '')}</td><td>${escaparHtml(l.descripcion || '')}</td><td>${escaparHtml(l.proveedor || '')}</td><td>${escaparHtml(l.factura || '')}</td><td class="n">${m(l.monto_desembolsado)}</td><td class="n">${m(l.saldo_pendiente)}</td><td class="n">${m(l.monto_legalizado)}</td><td class="n">${m(numFondo(l.monto_desembolsado) - numFondo(l.monto_legalizado))}</td><td class="n">${m(l.base)}</td><td class="n">${m(l.retefuente)}</td><td class="n">${m(l.reteiva)}</td><td class="n">${m(l.reteica)}</td><td class="n">${m(l.otros_descuentos)}</td><td class="n">${m(valorPagadoLineaFondo(l))}</td></tr>`).join('')}
+      <tr><th colspan="5">TOTAL LEGALIZACIÓN</th><th class="n">${m(t('monto_desembolsado'))}</th><th></th><th class="n">${m(t('monto_legalizado'))}</th><th class="n">${m(lineas.reduce((a, l) => a + numFondo(l.monto_desembolsado) - numFondo(l.monto_legalizado), 0))}</th><th class="n">${m(t('base'))}</th><th class="n">${m(t('retefuente'))}</th><th class="n">${m(t('reteiva'))}</th><th class="n">${m(t('reteica'))}</th><th class="n">${m(t('otros_descuentos'))}</th><th class="n">${m(lineas.reduce((a, l) => a + valorPagadoLineaFondo(l), 0))}</th></tr></table>
+      <p>NOTA: se debe anexar extracto o comprobante bancario del pago realizado.</p><p><br>Elaborado por beneficiario: ______________________ &nbsp;&nbsp;&nbsp; Aprobado por: ______________________</p>
+      <p><strong>CLÁUSULA DE RESPONSABILIDAD Y DECLARACIÓN TRIBUTARIA</strong><br>${escaparHtml(CLAUSULA_FONDO)}</p><p>Notas: Anexar soportes de desembolso.</p></body></html>`);
+    v.document.close();
+  }
+
   // Compras pagadas con recursos del Fondo: ver los soportes guardados y subir el comprobante/extracto que falte (nuevo modelo 2026).
   async function verSoportesPagoFondo() {
     const cont = document.getElementById('listaSoportesPagoFondo');
@@ -15485,7 +15868,18 @@
   // ============================================================
   // USUARIOS Y PERMISOS
   // ============================================================
+  // Permisos que NO se dan por defecto: solo quedan marcados si se otorgan expresamente.
+  const PERMISOS_SIN_DEFECTO = ['mkt-marketing'];
+  // Procesos del Sistema Operativo (SO): permiso de LECTURA por proceso (clave so-proceso-<CÓDIGO>). Nadie los tiene por defecto.
+  const PROCESOS_SO = [
+    ['Estratégicos', [['PE-01', 'Direccionamiento estratégico'], ['PE-02', 'Gestión de financiación'], ['PE-03', 'Gestión de alianzas y ecosistema'], ['PE-04', 'Gestión de marca y posicionamiento']]],
+    ['Misionales', [['PM-01', 'Ventas y atención al cliente'], ['PM-02', 'Producción de piezas en crochet'], ['PM-03', 'Formación (Lana Rosa Academy)'], ['PM-04', 'Venta de insumos y mercería'], ['PM-05', 'Logística de entrega y envíos']]],
+    ['De apoyo', [['PA-01', 'Gestión financiera y contable'], ['PA-02', 'Gestión de talento humano'], ['PA-03', 'Gestión de compras y proveedores'], ['PA-04', 'Gestión de inventario'], ['PA-05', 'Gestión de tecnología'], ['PA-06', 'Gestión documental'], ['PA-07', 'Gestión SST'], ['PA-08', 'Gestión ambiental']]],
+    ['Evaluación y mejora', [['PEM-01', 'Gestión de indicadores'], ['PEM-02', 'Gestión de calidad'], ['PEM-03', 'Gestión de riesgos (transversal)'], ['PEM-04', 'Mejora continua']]]
+  ];
+  const sinPermisoPorDefecto = clave => PERMISOS_SIN_DEFECTO.includes(clave) || clave.startsWith('so-proceso-');
   const CATALOGO_MODULOS = [
+    { clave: 'mkt-marketing', etiqueta: '📣 Marketing y comunicación (LAROVA) — solo calendario y estadísticas' },
     { clave: 'deptoVentasGrupo', etiqueta: '🛍️ Punto de Venta (grupo completo)' },
     { clave: 'nav-clientes-dir', etiqueta: '　　Clientes' },
     { clave: 'nav-cotizaciones', etiqueta: '　　Cotizaciones' },
@@ -16247,6 +16641,23 @@
     refrescarChipAusencias();
   }
 
+  async function cargarEmpleadosParaAusencia() {
+    const sel = document.getElementById('ausAdmEmpleado');
+    if (!sel || sel.options.length) return;
+    const { data } = await supabaseClient.from('empleados').select('id,nombre_completo').eq('activo', true).order('nombre_completo');
+    sel.innerHTML = (data || []).map(e => `<option value="${e.id}">${escaparHtml(e.nombre_completo)}</option>`).join('');
+  }
+  async function registrarAusenciaAdmin() {
+    ocultarMensaje('mensajeAusenciasAdmin');
+    const empleado = document.getElementById('ausAdmEmpleado').value, desde = document.getElementById('ausAdmDesde').value, hasta = document.getElementById('ausAdmHasta').value;
+    if (!empleado || !desde || !hasta) { mostrarMensaje('mensajeAusenciasAdmin', 'Escoge la persona y las fechas.', 'error'); return; }
+    const { error } = await supabaseClient.rpc('fn_aus_solicitar', { p_tipo: document.getElementById('ausAdmTipo').value, p_inicio: desde, p_fin: hasta, p_motivo: document.getElementById('ausAdmMotivo').value.trim() || null, p_empleado: empleado });
+    if (error) { mostrarMensaje('mensajeAusenciasAdmin', error.message, 'error'); return; }
+    ['ausAdmDesde', 'ausAdmHasta', 'ausAdmMotivo'].forEach(id => { document.getElementById(id).value = ''; });
+    mostrarMensaje('mensajeAusenciasAdmin', '✅ Ausencia registrada y aprobada.', 'exito');
+    await cargarSolicitudesAusenciaAdmin();
+  }
+
   async function resolverAusencia(id, aprobar) {
     ocultarMensaje('mensajeAusenciasAdmin');
     const dias = Number(document.getElementById(`ausDias-${id}`).value);
@@ -16591,7 +17002,7 @@
     if (!form.classList.contains('oculto')) {
       document.getElementById('listaPermisosNuevoRol').innerHTML = CATALOGO_MODULOS.map(m => `
         <label style="display:flex;align-items:center;gap:8px;padding:4px 0;font-size:12.5px;font-weight:400;">
-          <input type="checkbox" class="chkPermisoNuevoRol" data-clave="${m.clave}" style="width:auto;" checked>
+          <input type="checkbox" class="chkPermisoNuevoRol" data-clave="${m.clave}" style="width:auto;" ${PERMISOS_SIN_DEFECTO.includes(m.clave) ? '' : 'checked'}>
           <span style="white-space:pre;">${m.etiqueta}</span>
         </label>
       `).join('');
@@ -17357,20 +17768,32 @@
 
     const resp = await fetch(WORKER_URL + '/api/pos/usuarios/permisos?user_id=' + userId, { headers: { Authorization: 'Bearer ' + sesionActual.token } });
     const permisosActuales = resp.ok ? Object.fromEntries((await resp.json()).permisos.map(p => [p.modulo_clave, p.otorgado])) : {};
+    const vencSo = {};
+    try { const { data: vv } = await supabaseClient.from('so_acceso_vencimiento').select('clave,vence_en').eq('user_id', userId); (vv || []).forEach(x => { vencSo[x.clave] = x.vence_en; }); } catch (e) { /* sin fechas */ }
 
     document.getElementById('listaPermisosModulos').innerHTML = CATALOGO_MODULOS.map(m => `
       <label style="display:flex;align-items:center;gap:8px;padding:6px 0;font-size:12.5px;font-weight:400;border-bottom:1px solid #f4eef2;">
-        <input type="checkbox" class="chkPermisoModulo" data-clave="${m.clave}" style="width:auto;" ${permisosActuales[m.clave] === false ? '' : 'checked'}>
+        <input type="checkbox" class="chkPermisoModulo" data-clave="${m.clave}" style="width:auto;" ${(PERMISOS_SIN_DEFECTO.includes(m.clave) ? permisosActuales[m.clave] === true : permisosActuales[m.clave] !== false) ? 'checked' : ''}>
         <span style="white-space:pre;">${m.etiqueta}</span>
       </label>
-    `).join('');
+    `).join('') + `
+      <div style="margin-top:14px;padding-top:8px;border-top:2px solid #f0dfe9;font-weight:600;font-size:13px;">🧭 Sistema Operativo (SO) — solo lectura por proceso</div>
+      <div style="font-size:11.5px;color:#7a5a6b;margin:4px 0 6px;">Nadie los tiene por defecto. Marca solo los procesos que esta persona puede consultar en el SO.</div>
+    ` + PROCESOS_SO.map(([grupo, procesos]) => `
+      <div style="font-size:12px;font-weight:600;color:#a0185f;margin:8px 0 2px;">${grupo}</div>` + procesos.map(([codigo, nombre]) => `
+      <label style="display:flex;align-items:center;gap:8px;padding:6px 0;font-size:12.5px;font-weight:400;border-bottom:1px solid #f4eef2;">
+        <input type="checkbox" class="chkPermisoModulo" data-clave="so-proceso-${codigo}" style="width:auto;" ${permisosActuales['so-proceso-' + codigo] === true ? 'checked' : ''}>
+        <span style="flex:1;">${codigo} · ${nombre}</span>
+        <span style="font-size:11px;color:#7a5a6b;">vence el <input type="date" class="fechaVenceSo" data-clave="so-proceso-${codigo}" value="${vencSo['so-proceso-' + codigo] || ''}" style="width:auto;padding:2px 4px;font-size:11px;"></span>
+      </label>`).join('')).join('');
 
     document.getElementById('panelPermisosUsuario').scrollIntoView({ behavior: 'smooth' });
   }
 
   async function guardarPermisosUsuarioActual() {
     if (!usuarioPermisosAbiertoId) return;
-    const permisos = Array.from(document.querySelectorAll('.chkPermisoModulo')).map(chk => ({
+    // De los procesos del SO solo se guardan los marcados (sin permiso es lo normal: no hace falta una fila en «no»).
+    const permisos = Array.from(document.querySelectorAll('.chkPermisoModulo')).filter(chk => chk.checked || !chk.dataset.clave.startsWith('so-proceso-')).map(chk => ({
       modulo_clave: chk.dataset.clave,
       otorgado: chk.checked
     }));
@@ -17381,6 +17804,14 @@
       body: JSON.stringify({ user_id: usuarioPermisosAbiertoId, permisos })
     });
     if (!resp.ok) { mostrarMensaje('mensajePermisosUsuario', 'No se pudieron guardar los permisos.', 'error'); return; }
+    // Fechas de vencimiento de los accesos al SO (tabla aparte: el guardado de arriba reescribe las filas de permisos).
+    let falloVence = false;
+    for (const inp of document.querySelectorAll('.fechaVenceSo')) {
+      const marcado = document.querySelector(`.chkPermisoModulo[data-clave="${inp.dataset.clave}"]`).checked;
+      const { error } = await supabaseClient.rpc('fn_so_acceso_fijar_vencimiento', { p_user: usuarioPermisosAbiertoId, p_clave: inp.dataset.clave, p_vence: marcado && inp.value ? inp.value : null });
+      if (error) falloVence = true;
+    }
+    if (falloVence) { mostrarMensaje('mensajePermisosUsuario', '⚠️ Los permisos se guardaron, pero no todas las fechas de vencimiento.', 'error'); return; }
     mostrarMensaje('mensajePermisosUsuario', '✅ Permisos guardados. Se aplicarán la próxima vez que esa persona inicie sesión (o si ya tiene una sesión abierta, al recargar la página).', 'exito');
   }
 
@@ -17393,7 +17824,8 @@
       body: JSON.stringify({ user_id: usuarioPermisosAbiertoId, permisos: [] })
     });
     if (!resp.ok) { mostrarMensaje('mensajePermisosUsuario', 'No se pudo restablecer.', 'error'); return; }
-    document.querySelectorAll('.chkPermisoModulo').forEach(chk => chk.checked = true);
+    document.querySelectorAll('.chkPermisoModulo').forEach(chk => chk.checked = !sinPermisoPorDefecto(chk.dataset.clave));
+    for (const inp of document.querySelectorAll('.fechaVenceSo')) { if (inp.value) await supabaseClient.rpc('fn_so_acceso_fijar_vencimiento', { p_user: usuarioPermisosAbiertoId, p_clave: inp.dataset.clave, p_vence: null }); inp.value = ''; }
     mostrarMensaje('mensajePermisosUsuario', '✅ Permisos personalizados eliminados. Ahora se rige solo por su rol.', 'exito');
   }
 
@@ -23350,15 +23782,33 @@
     const hace60 = new Date(Date.now() - 60 * 86400000);
     const fmt = (d) => d.toISOString().slice(0, 10);
 
-    await cargarAlertasDashboard();
-    await cargarBannerAlertasWhatsapp();
-    await cargarAvisoCopiaSeguridad();
+    // Cada parte se carga por separado: si una falla, las demás siguen y lo ya mostrado se conserva.
+    let fallo = false;
+    const motivos = new Set();
+    const seguro = async (fn, idPlaceholder) => {
+      try { await fn(); } catch (e) {
+        fallo = true;
+        const st = (String(e && e.message).match(/\b(\d{3})\b/) || [])[1];
+        motivos.add(st === '401' || st === '403' ? 'Sesión o permiso no válido (' + st + ')' : st ? 'El servidor respondió con error (' + st + ')' : 'Sin conexión con el servidor');
+        console.warn('Dashboard: no se pudo cargar', e);
+        const el = idPlaceholder && document.getElementById(idPlaceholder);
+        if (el && (!el.innerHTML.trim() || /Cargando|Revisando/.test(el.textContent))) el.innerHTML = '<div class="cargando">No se pudo actualizar.</div>';
+      }
+    };
+    document.getElementById('avisoFalloDashboard').classList.add('oculto');
     await Promise.all([
-      cargarKpisYComparativo(fmt(hace30), fmt(hoy), fmt(hace60), fmt(hace30)),
-      cargarEquilibrioDashboard(fmt(hace30), fmt(hoy)),
-      cargarProyeccionDashboard(),
-      cargarCarteraAntiguedad(),
+      seguro(cargarAlertasDashboard, 'panelAlertasDashboard'),
+      seguro(cargarBannerAlertasWhatsapp),
+      seguro(cargarAvisoCopiaSeguridad),
+      seguro(() => cargarKpisYComparativo(fmt(hace30), fmt(hoy), fmt(hace60), fmt(hace30)), 'comparativoDashboard'),
+      seguro(() => cargarEquilibrioDashboard(fmt(hace30), fmt(hoy)), 'equilibrioDashboard'),
+      seguro(cargarProyeccionDashboard, 'proyeccionDashboard'),
+      seguro(cargarCarteraAntiguedad, 'carteraAntiguedadDashboard'),
     ]);
+    if (fallo) {
+      document.getElementById('motivoFalloDashboard').textContent = 'Motivo: ' + [...motivos].join(' · ');
+      document.getElementById('avisoFalloDashboard').classList.remove('oculto');
+    }
     renderizarRosinaInsight();
   }
 
@@ -23402,7 +23852,7 @@
     const cont = document.getElementById('carteraAntiguedadDashboard');
     if (!cont) return;
     const resp = await fetch(`${WORKER_URL}/api/pos/finanzas/cuentas-pendientes?tipo=por_cobrar`, { headers: { Authorization: 'Bearer ' + sesionActual.token } });
-    if (!resp.ok) { cont.innerHTML = '<div class="cargando">No se pudo cargar.</div>'; return; }
+    if (!resp.ok) throw new Error('cartera ' + resp.status);
     const { cuentas } = await resp.json();
     const pendientes = (cuentas || []).filter(c => c.estado !== 'pagado');
 
@@ -23451,9 +23901,9 @@
 
   async function cargarAlertasDashboard() {
     const cont = document.getElementById('panelAlertasDashboard');
-    cont.innerHTML = '<div class="cargando">Revisando alertas...</div>';
+    if (!cont.innerHTML.trim()) cont.innerHTML = '<div class="cargando">Revisando alertas...</div>';
     const resp = await fetch(WORKER_URL + '/api/pos/finanzas/alertas', { headers: { Authorization: 'Bearer ' + sesionActual.token } });
-    if (!resp.ok) { cont.innerHTML = ''; return; }
+    if (!resp.ok) throw new Error('alertas ' + resp.status);
     const { alertas } = await resp.json();
 
     const colores = { urgente: '#fdecea', atencion: '#fff6e0', info: '#eaf6ef' };
@@ -23471,7 +23921,7 @@
     const resp = await fetch(`${WORKER_URL}/api/pos/finanzas/comparativo-resultados?fecha_desde_a=${desdeA}&fecha_hasta_a=${hastaA}&fecha_desde_b=${desdeB}&fecha_hasta_b=${hastaB}`, { headers: { Authorization: 'Bearer ' + sesionActual.token } });
     const kpisCont = document.getElementById('kpisDashboard');
     const compCont = document.getElementById('comparativoDashboard');
-    if (!resp.ok) { kpisCont.innerHTML = ''; compCont.innerHTML = '<div class="cargando">No se pudo cargar.</div>'; return; }
+    if (!resp.ok) throw new Error('comparativo ' + resp.status);
     const d = await resp.json();
     cacheComparativoParaInsight = d;
 
@@ -23567,7 +24017,7 @@
   async function cargarEquilibrioDashboard(desde, hasta) {
     const cont = document.getElementById('equilibrioDashboard');
     const resp = await fetch(`${WORKER_URL}/api/pos/finanzas/punto-equilibrio?fecha_desde=${desde}&fecha_hasta=${hasta}`, { headers: { Authorization: 'Bearer ' + sesionActual.token } });
-    if (!resp.ok) { cont.innerHTML = '<div class="cargando">No se pudo cargar.</div>'; return; }
+    if (!resp.ok) throw new Error('equilibrio ' + resp.status);
     const d = await resp.json();
     cacheEquilibrioParaInsight = d;
 
@@ -23610,7 +24060,7 @@
   async function cargarProyeccionDashboard() {
     const cont = document.getElementById('proyeccionDashboard');
     const resp = await fetch(WORKER_URL + '/api/pos/finanzas/flujo-caja-proyectado', { headers: { Authorization: 'Bearer ' + sesionActual.token } });
-    if (!resp.ok) { cont.innerHTML = '<div class="cargando">No se pudo cargar.</div>'; return; }
+    if (!resp.ok) throw new Error('proyeccion ' + resp.status);
     const d = await resp.json();
 
     let html = `<div class="resumen-fila total"><span>Saldo actual de efectivo/bancos</span><strong>${formatearMoneda(d.saldo_actual)}</strong></div>`;
@@ -25066,6 +25516,68 @@
     return lineas.join('\n');
   }
 
+  // ---- Contingencia: control del plazo de 48 h para emitir la factura -------------------------------
+  let cacheFeContingencia = [];
+
+  async function cargarFeContingencia() {
+    try {
+      cacheFeContingencia = await llamarReporteContable('fn_fe_contingencia_pendientes', {});
+    } catch {
+      cacheFeContingencia = []; // sin conexión o función aún no instalada: el panel simplemente no aparece
+    }
+    renderizarFeContingencia();
+  }
+
+  function renderizarFeContingencia() {
+    const cont = document.getElementById('feContingencia');
+    if (!cont) return;
+    const lista = cacheFeContingencia || [];
+    if (!lista.length) { cont.innerHTML = ''; return; }
+    const fmt = (iso) => new Date(iso).toLocaleString('es-CO', { timeZone: 'America/Bogota', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+    const etiqueta = (x) => {
+      const h = Math.abs(Number(x.horas_restantes));
+      if (x.estado === 'vencida') return `<span style="background:var(--rojo-error);color:#fff;border-radius:6px;padding:2px 8px;font-size:11.5px;font-weight:700;">🔴 VENCIDA hace ${h} h</span>`;
+      if (x.estado === 'urgente') return `<span style="background:#e67e22;color:#fff;border-radius:6px;padding:2px 8px;font-size:11.5px;font-weight:700;">🟠 Quedan ${h} h</span>`;
+      return `<span style="background:var(--verde-exito);color:#fff;border-radius:6px;padding:2px 8px;font-size:11.5px;font-weight:700;">🟢 Quedan ${h} h</span>`;
+    };
+    const vencidas = lista.filter(x => x.estado === 'vencida').length;
+    cont.innerHTML = `
+      <div class="panel" style="max-width:none;max-height:none;margin-bottom:14px;border-left:4px solid ${vencidas ? 'var(--rojo-error)' : '#e67e22'};">
+        <div style="font-weight:700;">⏱️ Contingencia: plazo para emitir la factura (${lista.length})</div>
+        <div style="font-size:12px;opacity:.75;margin:4px 0 8px;">Ventas que no se pudieron facturar en el momento. Plazo prudente: <strong>48 horas desde la venta</strong>. Al registrar la factura emitida, la venta sale sola de esta lista.</div>
+        ${lista.map((x, i) => `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 0;border-top:1px solid #f1e6ee;">
+            <div style="min-width:0;">
+              <div style="font-weight:600;font-size:13px;">${ORIGEN_VENTA_FE[x.origen] || escaparHtml(x.origen)} · ${escaparHtml(x.consecutivo || '')} · ${formatearMoneda(x.total)}</div>
+              <div style="font-size:11.5px;opacity:.75;">Vendida: ${fmt(x.vendida_en)} · Límite: <strong>${fmt(x.fecha_limite)}</strong>${x.motivo ? ' · ' + escaparHtml(x.motivo) : ''}</div>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+              ${etiqueta(x)}
+              ${esRolFe('administrador') ? `<button class="btn-mini desactivar" style="flex:0 0 auto;padding:4px 8px;" title="Quitar la marca (si se marcó por error)" onclick="quitarContingenciaFe(${i})">✖</button>` : ''}
+            </div>
+          </div>`).join('')}
+      </div>`;
+  }
+
+  async function marcarContingenciaFe(origen, origenId) {
+    const ok = await pedirConfirmacionModal('¿Marcar esta venta como CONTINGENCIA? Se empieza a contar el plazo de 48 horas para emitir su factura, desde la hora de la venta. Úsalo solo si de verdad no se pudo facturar por una falla (internet o portal de la DIAN).', 'Sí, marcar contingencia');
+    if (!ok) return;
+    const { error } = await supabaseClient.rpc('fn_fe_marcar_contingencia', { p_origen: origen, p_origen_id: origenId, p_vendida_en: null, p_motivo: 'Marcada a mano en Por facturar' });
+    if (error) { mostrarMensaje('mensajeFePend', 'No se pudo marcar: ' + error.message, 'error'); return; }
+    mostrarMensaje('mensajeFePend', '⏱️ Venta marcada como contingencia: ya aparece en el panel con su hora límite.', 'exito');
+    cargarFeContingencia();
+  }
+
+  async function quitarContingenciaFe(indice) {
+    const x = cacheFeContingencia[indice];
+    if (!x) return;
+    const ok = await pedirConfirmacionModal(`¿Quitar la marca de contingencia de ${x.consecutivo || 'esta venta'}? Úsalo solo si se marcó por error. La venta sigue en "Por facturar".`, 'Sí, quitar marca');
+    if (!ok) return;
+    const { error } = await supabaseClient.rpc('fn_fe_quitar_contingencia', { p_origen: x.origen, p_origen_id: x.origen_id });
+    if (error) { mostrarMensaje('mensajeFePend', 'No se pudo quitar: ' + error.message, 'error'); return; }
+    cargarFeContingencia();
+  }
+
   async function cargarFePendientes() {
     const cont = document.getElementById('feListaPendientes');
     cont.innerHTML = '<div class="cargando">Cargando...</div>';
@@ -25074,6 +25586,7 @@
       const lista = await llamarReporteContable('fn_fe_ventas', { p_desde: document.getElementById('feDesde').value, p_hasta: document.getElementById('feHasta').value, p_solo_pendientes: !soloRecibo });
       // Modo recibo: ventas que no llevan factura (anteriores a la obligación o que el cliente no pidió).
       cacheFePendientes = soloRecibo ? lista.filter(v => v.quiere_factura === false && !v.documento) : lista;
+      cargarFeContingencia(); // panel del plazo de 48 h (no bloquea la lista)
     } catch (e) {
       cont.innerHTML = `<div class="cargando">No se pudo cargar: ${escaparHtml(e.message)}</div>`;
       return;
@@ -25116,6 +25629,7 @@
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
             ${modoRecibo ? '' : `<button class="btn-mini editar" style="flex:0 0 auto;padding:7px 12px;" onclick="alternarAccionFe('${clave}:datos')">📋 Datos para la DIAN</button>`}
             ${modoRecibo ? '' : `<button class="btn-mini" style="flex:0 0 auto;padding:7px 12px;background:var(--verde-exito);color:#fff;" onclick="alternarAccionFe('${clave}:registrar')">✅ Registrar factura emitida</button>`}
+            ${modoRecibo ? '' : `<button class="btn-mini editar" style="flex:0 0 auto;padding:7px 12px;" title="No se pudo facturar por una falla de internet o de la DIAN: empieza a contar el plazo de 48 horas" onclick="marcarContingenciaFe('${v.origen}', '${v.origen_id}')">⏱️ Marcar contingencia</button>`}
             <button class="btn-mini editar" style="flex:0 0 auto;padding:7px 12px;" title="Comprobante de venta de Lana Rosa con la fecha de la venta (no es factura electrónica)" onclick="imprimirReciboVentaFe('${v.origen}', '${v.origen_id}')">🖨️ Recibo de venta</button>
             ${esRolFe('administrador') ? `<button class="btn-mini editar" style="flex:0 0 auto;padding:7px 12px;" title="Completar o corregir los datos del cliente antes de emitir la factura" onclick="abrirEditarClienteFe('${v.origen}', '${v.origen_id}')">✏️ Datos del cliente</button>` : ''}
           </div>
@@ -33286,8 +33800,8 @@
   let diaSeleccionadoCalendario = new Date().toISOString().slice(0, 10);
   let vistaCalendarioActual = 'mes';
 
-  const etiquetasTipoEvento = { reunion: '🗓️ Reunión', capacitacion: '🎓 Capacitación', junta: '🤝 Junta', salida: '🚗 Salida', otro: '📌 Otro', personal: '📝 Tarea personal', fondo_emprender: '🏦 Fondo Emprender', alerta_nomina: '💰 Alerta de nómina', clase_academia: '🧶 Clase de Academy', pedido_tejedora: '🧶 Entrega de pedido (CRM)' };
-  const coloresTipoEvento = { reunion: '#4a90d9', capacitacion: '#2e8b57', junta: '#e0922f', salida: '#8a5fc4', otro: '#999999', personal: '#d8017c', fondo_emprender: '#1a5f3f', alerta_nomina: '#c0392b', clase_academia: '#e0922f', pedido_tejedora: '#9b59b6' };
+  const etiquetasTipoEvento = { reunion: '🗓️ Reunión', capacitacion: '🎓 Capacitación', junta: '🤝 Junta', salida: '🚗 Salida', otro: '📌 Otro', personal: '📝 Tarea personal', fondo_emprender: '🏦 Fondo Emprender', alerta_nomina: '💰 Alerta de nómina', clase_academia: '🧶 Clase de Academy', pedido_tejedora: '🧶 Entrega de pedido (CRM)', ausencia: '🌴 Ausencia aprobada' };
+  const coloresTipoEvento = { reunion: '#4a90d9', capacitacion: '#2e8b57', junta: '#e0922f', salida: '#8a5fc4', otro: '#999999', personal: '#d8017c', fondo_emprender: '#1a5f3f', alerta_nomina: '#c0392b', clase_academia: '#e0922f', pedido_tejedora: '#9b59b6', ausencia: '#2a9d8f' };
 
   async function cargarEventosCalendario() {
     const [respEventos, respTareas] = await Promise.all([
@@ -33352,6 +33866,21 @@
         todosLosEventosCalendario = [...todosLosEventosCalendario, ...tejedorasNormalizados];
       }
     }
+
+    // Ausencias aprobadas (vacaciones, permisos, calamidad): solo nombre y tipo, nunca el motivo. La base decide quién las ve.
+    try {
+      const desdeAus = new Date(); desdeAus.setMonth(desdeAus.getMonth() - 1);
+      const { data: aus } = await supabaseClient.from('solicitudes_ausencia').select('tipo,fecha_inicio,fecha_fin,dias,empleado:empleado_id(nombre_completo)').eq('estado', 'aprobada').gte('fecha_fin', isoLocal(desdeAus)).limit(300);
+      const nombresTipoAus = { vacaciones: 'Vacaciones', permiso: 'Permiso', calamidad: 'Calamidad doméstica' };
+      (aus || []).forEach(a => {
+        const quien = a.empleado && a.empleado.nombre_completo ? a.empleado.nombre_completo : 'Yo';
+        for (let d = new Date(a.fecha_inicio + 'T12:00:00'); isoLocal(d) <= a.fecha_fin; d.setDate(d.getDate() + 1)) {
+          if (d.getDay() === 0) continue; // domingos no se trabaja
+          const dia = isoLocal(d);
+          todosLosEventosCalendario.push({ id: 'aus-' + a.fecha_inicio + '-' + quien + '-' + dia, titulo: `🌴 ${quien} · ${nombresTipoAus[a.tipo] || a.tipo}`, tipo: 'ausencia', fecha_inicio: dia + 'T08:00:00', fecha_fin: dia + 'T18:00:00', descripcion: `Ausencia aprobada del ${a.fecha_inicio} al ${a.fecha_fin}.`, recordatorio_minutos_antes: null, origen: 'ausencia' });
+        }
+      });
+    } catch (e) { /* las ausencias son un extra del calendario */ }
 
     renderizarGridCalendario();
     renderizarEventosDelDia();
@@ -33459,8 +33988,8 @@
       const esHoy = claveIso === hoyIso;
       const esSeleccionado = claveIso === diaSeleccionadoCalendario;
       const chipsVisibles = eventosDia.slice(0, 2).map(ev => {
-        const hora = new Date(ev.fecha_inicio).toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit' });
-        return `<div class="gcal-evento-chip" style="background:${coloresTipoEvento[ev.tipo] || '#999'};" title="${escaparHtml(ev.titulo)}">${hora} ${escaparHtml(ev.titulo)}</div>`;
+        const hora = ev.origen === 'ausencia' ? '' : new Date(ev.fecha_inicio).toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit' }) + ' ';
+        return `<div class="gcal-evento-chip" style="background:${coloresTipoEvento[ev.tipo] || '#999'};" title="${escaparHtml(ev.titulo)}">${hora}${escaparHtml(ev.titulo)}</div>`;
       }).join('');
       const masEventos = eventosDia.length > 2 ? `<div class="gcal-mas-eventos">+${eventosDia.length - 2} más</div>` : '';
       html += `
@@ -33509,10 +34038,10 @@
               <span class="fila-historial-consecutivo">${etiquetasTipoEvento[ev.tipo] || ev.tipo}</span>
             </div>
             <div style="font-weight:700;font-size:14px;margin-top:4px;">${escaparHtml(ev.titulo)}</div>
-            <div class="fila-historial-fecha">${inicio} — ${fin}${ev.ubicacion ? ' · ' + escaparHtml(ev.ubicacion) : ''}</div>
+            ${ev.origen === 'ausencia' ? '' : `<div class="fila-historial-fecha">${inicio} — ${fin}${ev.ubicacion ? ' · ' + escaparHtml(ev.ubicacion) : ''}</div>`}
             ${ev.descripcion ? `<div style="font-size:12.5px;opacity:0.75;margin-top:4px;">${escaparHtml(ev.descripcion)}</div>` : ''}
             ${ev.recordatorio_minutos_antes ? `<div style="font-size:11px;opacity:0.6;margin-top:4px;">🔔 Recordatorio ${ev.recordatorio_minutos_antes >= 1440 ? (ev.recordatorio_minutos_antes / 1440) + ' día(s)' : ev.recordatorio_minutos_antes + ' min'} antes</div>` : ''}
-            ${ev.origen === 'fe' ? '<div style="font-size:11px;opacity:0.5;margin-top:6px;">Se gestiona desde Fondo Emprender</div>' : ev.origen === 'crm_tejedora' ? '<div style="font-size:11px;opacity:0.5;margin-top:6px;">Se gestiona desde el CRM de pedidos</div>' : (ev.origen === 'personal' || rolActual === 'administrador' || esLiderDepartamentoActual) ? `
+            ${ev.origen === 'ausencia' ? '<div style="font-size:11px;opacity:0.5;margin-top:6px;">Se gestiona en Talento Humano → Vacaciones y permisos</div>' : ev.origen === 'fe' ? '<div style="font-size:11px;opacity:0.5;margin-top:6px;">Se gestiona desde Fondo Emprender</div>' : ev.origen === 'crm_tejedora' ? '<div style="font-size:11px;opacity:0.5;margin-top:6px;">Se gestiona desde el CRM de pedidos</div>' : (ev.origen === 'personal' || rolActual === 'administrador' || esLiderDepartamentoActual) ? `
               <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">
                 <button class="btn-mini editar" style="max-width:140px;" onclick="${ev.origen === 'personal' ? `reprogramarTareaPersonal('${ev.id}', '${ev.fecha_inicio}')` : `reprogramarEventoCalendario('${ev.id}', '${ev.fecha_inicio}')`}">🔄 Reprogramar</button>
                 <button class="btn-mini desactivar" style="max-width:140px;" onclick="pedirConfirmacionBoton(this, '¿Seguro?', () => ${ev.origen === 'personal' ? `eliminarTareaPersonal('${ev.id}')` : `eliminarEventoCalendario('${ev.id}')`})">${ev.origen === 'personal' ? 'Eliminar' : '❌ Cancelar evento'}</button>

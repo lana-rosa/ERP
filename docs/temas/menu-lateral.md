@@ -132,3 +132,15 @@
 - Probado: función SQL con rollback (colaborador sí, inexistente no, 4.º intento no, anon sin permiso). **Falta probar de punta a punta con correo real** (tarea 3; desde la nube no se alcanza Supabase por HTTP).
 - **Rosina:** cargadas `casas_lana_rosa` (horario nuevo, inauguración dom 13-dic 2:00–6:00 p. m.), `recuperar_contrasena_erp` y `marketing_erp` (solo administradora). Si Rosina sigue con el horario viejo, es el prompt del Worker (solo Sara).
 - Límite que sigue: alguien que llame directo a Supabase Auth aún puede pedir el enlace (solo le llega al dueño del correo).
+
+## 24-nov-2026 — Dashboard del ERP ya no queda en blanco (sí de Jennifer)
+- Causa probable: si el Worker no responde o rechaza la dirección, `fetch` fallaba y la primera carga (alertas) cancelaba todo; las demás partes borraban lo mostrado. Pantalla: cada parte carga por separado (`seguro`), se conserva lo mostrado y sale «No se pudo actualizar» + botón Reintentar. `sw.js` v95.
+- Causa de fondo (Sara, Worker): revisar logs al abrir el Dashboard, lista de orígenes permitidos (`https://larova.lanarosacrochet.com`) y sesión.
+
+## 25-nov-2026 — Marketing por persona (sí de Jennifer)
+- Base: `fn_puede_marketing()` (administradora activa, o permiso `mkt-marketing` otorgado=true en `permisos_modulos_usuario`); políticas `mkt_piezas_con_permiso` y `mkt_metricas_con_permiso` reemplazan a `*_solo_admin`. Probado con rollback (admin sí, sin permiso no, con permiso sí, revocado no, anon sin ejecución).
+- Pantalla: casilla «Marketing y comunicación» en Usuarios → Permisos, SIN marcar por defecto (`PERMISOS_SIN_DEFECTO`; también en roles personalizados y «Restablecer»). `marketing.html` usa `fn_puede_marketing`. Tarjeta de Marketing también en la vista Equipo de `larova.html` (cosmético; el control real es la base). `sw.js` v99.
+- Por probar: que el Worker acepte guardar la clave `mkt-marketing` (si no, guardar el permiso directo en la base). Gestión: sin cambios; falta decidir si se quita el acceso a Gerencia SO/Taller SO.
+
+## 25-nov-2026 — Roles «Gerencia SO» y «Taller SO» retirados
+El chat «SO · Fase 0» (con el sí de Jennifer) los borró (0 usuarios) y dejó Gestión/SO solo para administradoras. Ya no existen: lo que este archivo dice arriba sobre `ROLES_PERSONALIZADOS_SO` y esos dos roles quedó obsoleto. Quedan los roles personalizados Contador y Líder de Tienda.

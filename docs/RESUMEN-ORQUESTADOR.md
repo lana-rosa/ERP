@@ -1,12 +1,16 @@
 # Resumen del Orquestador ERP (16-nov-2026)
 Detalle por tema en `docs/temas/`; pendientes en `docs/PENDIENTES.md`. Equipo: Sara y Jennifer (administradoras), Manuela (Líder de Tienda), Hernando (contador, prestación de servicios).
 
+## ⚠️ Aviso para TODOS los chats del ERP (Orquestador general, 30-nov-2026)
+Jennifer corrió la **inauguración de la tienda física al SÁBADO 26-dic-2026, 2:00–6:00 p. m.**; horario normal desde el **lunes 28-dic**. Cambios: 1) los días sin tocar la base pasan del 12–13-dic al **viernes 25 y sábado 26-dic** (los sábados de 9 a. m. a 7 p. m. siguen igual); 2) el ensayo de caja con Manuela puede hacerse **hasta el 23-dic**; 3) la provisión y todo lo que «espera la inauguración» apunta ahora al **26-dic**; 4) MFA y demás «desde el 14-dic» pasan al **28-dic**. Donde este archivo o `PENDIENTES.md` diga 13-dic o 14-dic, léase 26-dic o 28-dic: cada chat corrige su sección.
+
 ## Chats del ERP y estado
-- **1 Ventas:** arregló token vencido y bloqueo de cuentas sin rol (#143). **Falta venta de prueba real** (cuenta ERP de Sara = `saralmunoz1301@gmai.com`, mal escrita; corregir correo después).
-- **2 Pedidos:** anticipos, recibos, OP por línea, editar cliente/domicilio, cambiar fecha de entrega con historial (#107–#142). Pendiente: probar cobro de anticipo con el Worker real; tablero de cumplimiento (después de la apertura).
+- **1 Ventas (1-dic):** venta de prueba real hecha y verificada (24-nov); arreglados token (#143/#249), anular→caja (#214), Nequi/Bre-B→cuenta Nequi (#212), sin internet (sesión #249, librerías #252, anti-duplicado #253, datos de cliente #254). En rama, sin publicar: control de 48 h de contingencia (#255). **Ensayo de caja de Manuela preparado** (`docs/temas/ensayo-caja-apertura.md`): cuenta de Manuela OK (cajero + Líder de Tienda), pero **falta crear el código de autorización** para anular, cerrar el turno de Sara del 13-nov y decidir a qué cuenta va tarjeta/Wompi (hoy cae en Bancolombia).
+- **2 Pedidos (listo para archivar, 28-nov):** anticipos, recibos, OP por línea, editar cliente/domicilio, cambiar fecha de entrega y pago manual de pedidos web (#107–#167).
+  Abiertos (detalle en PENDIENTES, Chat 2): Nequi/Bre-B bloqueados hasta que el chat 7 asigne cuenta (decide la dueña); probar cobro con el Worker real; texto de la abogada para anticipos; tablero de cumplimiento (si la dueña lo quiere).
 - **3 Compras SENA:** nuevo modelo de desembolsos, soportes de legalización (#103–#116). Pendiente: marcar proveedores aprobados; respuesta de la interventora sobre el Formato de Solicitud de Desembolso.
 - **4 DIAN:** resolución registrada; 7 facturas listas ($601.000); editar cliente solo sin factura DIAN (#124/#126).
-- **5 Impuestos / 7 Contabilidad:** 22 preguntas y resumen para el contador publicados. Chat 7 (24-nov): puntos 1, 2, 3, 7 y 10 de la reunión hechos; Asistente financiero activo (falta revisión de abogada/contador); Davivienda creada en el ERP; pendientes en `docs/PENDIENTES.md` (Chat 7).
+- **5 Impuestos / 7 Contabilidad:** 22 preguntas para el contador publicadas (28-nov: sin enviar aún; esperan al contador Oscar: UVT 2026, tarifas SIMPLE, ICA, renta 2027, exógena). Provisión en espera de la inauguración. Chat 5 listo para archivar; arranque en `docs/temas/impuestos-prevision.md`. Chat 7 (24-nov): puntos 1, 2, 3, 7 y 10 de la reunión hechos; Asistente financiero activo (falta revisión de abogada/contador); Davivienda creada en el ERP; pendientes en `docs/PENDIENTES.md` (Chat 7).
 - **6 Producción:** tejedora en la orden, imágenes, insumos automáticos, enlace de patrones Telegram (#111). Espera Excel de patrones (exportación de Telegram en curso, ordenar con Cowork).
 - **8 Menú (24-nov):** inicio por módulos, menú plegable y celular compacto, app instalable LAROVA, `larova.lanarosacrochet.com` activo (/erp, /gestion, /CRM), Marketing en LAROVA (colores, filtro, Resultados), recuperación de contraseña (solo colaboradores, 3 por hora), correo de Sara corregido, respaldo mejorado. Pendiente: función de borde de recuperación (sí de Sara), textos de Rosina, privatizar el repo, MFA desde el 14-dic.
 - **9 Personal:** ficha, turnos/asistencia, permisos de Manuela, privacidad de horas, vacaciones (#133–#139). En revisión: cruce asistencia ↔ turno de caja.
@@ -17,6 +21,8 @@ Publicar sin preguntar salvo ventas/caja, dinero, DIAN/impuestos o borrar datos.
 ## Pendientes de la dueña
 Venta de prueba; revisar 2 detalles de las 7 facturas; sí a vincular 16 pedidos (CRM PR #29); borrar token temporal de Cloudflare (vence 20-nov); reintentar Cloudflare Pages; textos de la abogada en Políticas legales; Excel de patrones; reunión con Hernando (pago de la dueña, salarios, nómina DIAN, tejedoras de honorarios a nómina).
 
-## Riesgos para la apertura (13-dic)
+## Riesgos para la apertura (inauguración 26-dic; antes 13-dic)
 1. Ventas sin confirmar con una venta real. 2. Facturas de oct–nov sin emitir. 3. Permisos de cuentas nuevas (crear cuentas de Manuela y Hernando con su rol, nunca compartir usuario). 4. 24 funciones de la base ejecutables sin sesión por revisar. 5. Rotación de la llave service_role (planear después de la apertura). 6. Informe bimestral a la interventora: 2-dic.
 - 30-nov Contabilidad: mapeo Wompi/tarjetas → Nequi 111010 aplicado; Nequi predeterminada; Bancolombia = Fondo Emprender.
+
+- **Chat 9 Personal (30-nov):** base de selección y contratación aplicada (candidatos, lista de 12 puntos, registro de autorización de datos); pantallas y formato imprimible listos en la rama, esperando el «¿Lo pongo?» de Jennifer y la revisión de la abogada del texto. Corrección de seguridad en 13 funciones (cuenta sin rol). Detalle en `docs/temas/personal.md`.

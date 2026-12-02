@@ -10,7 +10,7 @@ Negocio: amigurumis tejidos (Taller), Mercería, Academia, tienda web. Manizales
 4. Al terminar un tema: actualiza su archivo en `docs/temas/` (decisión, por qué, objetos de Supabase, qué falta). Si Sara dice "guarda en docs", hazlo.
 
 ## Datos fijos
-- Repo `lana-rosa/ERP`, un solo archivo de app `index.html` + `sw.js` (service worker). **Cada cambio en index.html requiere subir `CACHE_NAME` en `sw.js`** (hoy `lana-rosa-os-v94`).
+- Repo `lana-rosa/ERP`, un solo archivo de app `index.html` + `sw.js` (service worker). **Cada cambio en index.html requiere subir `CACHE_NAME` en `sw.js`** (hoy `lana-rosa-os-v99`).
 - Flujo: rama → PR → squash merge a `main`. Rama de trabajo de esta sesión: `claude/inspiring-heisenberg-l2905a` (si su PR ya se fusionó, reiniciarla desde `origin/main`).
 - **Publicar (PR + fusionar a `main`) sin preguntar** si el cambio está probado y funciona; al terminar, avisar a Sara en una frase qué cambió. **Preguntar antes de fusionar** solo si toca temas delicados: ventas/caja, dinero (pagos, anticipos, contabilidad), DIAN/impuestos o borrar datos.
 - Supabase proyecto `ngjoognzvehwjtpqwrqe`. Lógica en funciones RPC plpgsql `security definer`, con RLS.
@@ -34,6 +34,7 @@ Playwright ya instalado: `NODE_PATH=/opt/node22/lib/node_modules`, chromium `/op
 | Vender, factura "a nombre de quién", feria, turno | `ventas-pos.md` |
 | Pedidos por redes/WhatsApp, anticipo, anticipo <50 % | `pedidos-anticipo.md` |
 | Compras: requisitos SENA/Fondo Emprender, Validar documentos | `compras-sena.md` |
+| SENA: solicitud de desembolso, pago y legalización (formatos, plan por fases) | `sena-desembolsos-legalizacion.md` |
 | Facturación electrónica, documento soporte, respaldo mensual (DIAN Res. 165/2023) | `dian-facturacion.md` |
 | Previsión de impuestos, ICA, SIMPLE, topes, provisión | `impuestos-prevision.md` |
 | Plan de tejido, códigos de barras GS1, ficha técnica de productos e insumos | `produccion-inventario.md` |

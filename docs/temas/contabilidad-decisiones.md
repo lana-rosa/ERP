@@ -161,6 +161,8 @@ Alerta: la reunión dice honorarios del contador $350.000 al mes; la propuesta d
 - **Falta o está a medias:** (1) **Notas a los estados financieros** (no encontré nada); (2) **Libro de ingresos y egresos** como informe propio (se puede armar del Libro Diario); (3) **Relación de compras** como informe mensual (hoy hay «Gastos y compras por categoría» y las compras de Compras SENA); (4) **Ejecución de recursos del Fondo** por desembolso (recibido, legalizado, saldo): propuesto en `compras-sena.md`, no hecho; (5) **Extracto y conciliación solo de Bancolombia** dentro del informe del Fondo; (6) **Políticas contables y lista de libros** documentadas; (7) informes de **ventas y producción** mensuales: existen pantallas, pero no verifiqué que salgan como un informe mensual único.
 - Nada se cambió. Siguiente paso posible, con el sí de Jennifer: empezar por (5) y (4), que son los del Fondo.
 
+- **Hecho (2-dic, sw v109, en la rama, sin fusionar a `main`):** el «Informe mensual del Fondo» ahora trae también la sección de la cuenta del Fondo (Bancolombia): saldo inicial, saldo según extracto y libros, diferencia, extracto sin conciliar, libros sin conciliar y conciliados del mes; y una 3.ª hoja «Cuenta del Fondo» en el Excel. Solo lectura (usa `fn_bancos_listar`, `fn_conc_resumen`, `fn_conc_datos`; sin cambios en la base). Si no hay cuenta del Fondo o saldo inicial, avisa qué falta. Probado con Playwright (datos simulados). **Falta:** fusionar (pide sí de Jennifer por ser contabilidad), cargar extractos reales de Bancolombia y guardar el PDF del banco.
+
 ## Texto de arranque para un chat NUEVO de Contabilidad
 ```
 TEMA: Contabilidad (archivo: docs/temas/contabilidad-decisiones.md)
