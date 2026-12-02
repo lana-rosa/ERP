@@ -32,3 +32,11 @@ Datos: contrato **FE-0392-2026** suscrito el 21-ago-2026; ID plan de negocios **
 |---|---|
 | Instructivo de Pagos Fondo Emprender (8-may-2024, 58 págs.): documento oficial de referencia para requisitos, soportes y procedimientos | `2024-instructivo-pagos.pdf` (resumen: `resumen-instructivo-pagos-2024.md`) |
 | Lista de chequeo del avance del mes 1 (dic-2026), para marcar antes de subir | `lista-chequeo-avance-mes-1.md` |
+
+## Plan operativo y cambios al plan (2-dic-2026)
+| Documento | Archivo |
+|---|---|
+| PROC-E-001 Procedimiento cambios a Planes Operativos (Universidad de Antioquia, v01 05-2020; enviado por la interventora el 1-dic-2026) | `2020-proc-e-001-cambios-plan-operativo.pdf` |
+| Plan operativo «recursos por desembolso» firmado, ID 113463, $78.182.642 | `2026-plan-operativo-recursos-por-desembolso-113463.pdf` |
+| Resumen de ambos y diferencias con el ERP | `resumen-proc-e-001-y-plan-operativo.md` |
+(El correo original `.eml` no se guarda en el repositorio porque trae los correos personales de otros beneficiarios.)
