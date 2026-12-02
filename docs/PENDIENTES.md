@@ -263,7 +263,8 @@ Dos chats no deben cambiar `index.html` en la misma zona a la vez.
 - [ ] Revisar con Jennifer qué parte de adecuaciones y de comunicación ya se pagó con recursos propios (no se reembolsa); vitrinas fuera del avance del mes 1
 - [x] Lista de chequeo del 7-dic actualizada (meses 1 y 2) y borrador de la solicitud de cambio del plan operativo (`docs/fondo-emprender/`)
 - [x] PROC-E-001 y plan operativo oficial guardados y verificados; lista del 7-dic y borrador corregidos con los números oficiales
-- [ ] Corregir `fe_plan_operativo_conceptos` (materia prima y estrategia comercial) con lo oficial (necesita el sí de Sara)
+- [x] `fe_plan_operativo_conceptos` corregida con el plan oficial (materia prima y estrategia comercial) el 2-dic (Orquestador general + Jennifer; verificado)
+- [x] Bancolombia marcada como cuenta exclusiva «Fondo Emprender»; pendiente de Contabilidad: aclarar $0,94 en libros antes del corte del 11-dic
 - [ ] Sara/Jennifer: elegir rubros de destino y montos ya pagados con recursos propios; confirmar un solo proveedor por rubro; listar los cargos de nómina; confirmar con la interventora si el plan se refirma (fecha firma 24/09/2026); luego Claude completa los textos listos para pegar
 - [ ] Construir (con sí de Sara): acta de recibo a satisfacción, alerta «desembolso recibido → pagar hoy», carpeta de evidencias por compra/contrapartida, informe de reasignación de rubros
 - [ ] Contabilidad: fechas de vencimiento de las declaraciones tributarias (se suben 5 días hábiles después) y cortes de pagos del Fondo posteriores a diciembre
