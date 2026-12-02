@@ -7,7 +7,7 @@
 4. ✅ RESPONDIDA (Oscar, 2-dic): **no asumir riesgo I.** El 0,522 % es solo la tarifa del riesgo I y no es definitivo hasta que la ARL confirme por escrito. Pedir a la ARL la clasificación (Decreto 768/2022) con: CIIU principal 1391, fabricación artesanal de amigurumis y tejidos a crochet, enseñanza de crochet, comercialización de insumos de mercería, dirección y descripción de las áreas; si hay centros de trabajo distintos, se clasifican por separado. Pregunta original: ¿Qué clase de riesgo ARL corresponde a Lana Rosa (taller de tejido y tienda)?
 
 **Remuneración de Sara**
-5. Su pago es por su trabajo de gerente (autoempleo), no adelanto de utilidades, y cotiza como independiente sobre 1 salario mínimo. Hoy va a la cuenta 3805. ¿A qué cuenta debe ir: 5105 (gastos de personal) o grupo 7 (costos de producción)? ¿Desde qué fecha?
+5. 🟡 RESPUESTA PARCIAL (Oscar, 2-dic): Sara cotiza como **independiente por cuenta propia**, no como empleada de su establecimiento (UGPP). Salud 12,5 % y pensión 16 % sobre el IBC (40 % del ingreso neto, mínimo 1 SMMLV; art. 89 Ley 2277/2022), ARL según obligación y clasificación; todo por PILA como independiente. **FALTA** su respuesta sobre la cuenta contable (5105 o grupo 7) y desde qué fecha. Pregunta original: Su pago es por su trabajo de gerente (autoempleo), no adelanto de utilidades, y cotiza como independiente sobre 1 salario mínimo. Hoy va a la cuenta 3805. ¿A qué cuenta debe ir: 5105 (gastos de personal) o grupo 7 (costos de producción)? ¿Desde qué fecha?
 6. En la reunión se habló de honorarios del contador de $350.000 al mes; la propuesta del 30-sep decía $600.000. ¿Cuál quedó?
 
 **Bancos**

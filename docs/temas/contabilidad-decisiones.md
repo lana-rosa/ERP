@@ -138,6 +138,8 @@ Alerta: la reunión dice honorarios del contador $350.000 al mes; la propuesta d
 
 - **Oscar respondió la pregunta 4 (2-dic):** la clase de riesgo ARL NO se asume en I; el 0,522 % queda **provisional** hasta tener la clasificación escrita de la ARL (Decreto 768/2022; CIIU 1391 + enseñanza + mercería; centros de trabajo por separado si aplica). Tarea: pedirla a la ARL (lo gestiona Jennifer/Chat 9). Faltan respuestas 5 a 14.
 
+- **Oscar respondió en parte la pregunta 5 (2-dic):** Sara cotiza como independiente por cuenta propia: salud 12,5 % y pensión 16 % sobre el IBC (40 % del ingreso neto, mínimo 1 SMMLV), ARL según clasificación, por PILA. **Sigue sin respuesta: la cuenta contable (3805 → 5105 o grupo 7) y la fecha.** Faltan respuestas 6 a 14.
+
 ## Texto de arranque para un chat NUEVO de Contabilidad
 ```
 TEMA: Contabilidad (archivo: docs/temas/contabilidad-decisiones.md)
