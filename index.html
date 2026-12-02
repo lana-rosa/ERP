@@ -30496,13 +30496,53 @@
       cont.innerHTML = '<div class="cargando">No se pudo generar alguno de los estados. Revisa tu conexión e inténtalo de nuevo.</div>';
       return;
     }
-    cacheInformeFondo = { mes, desde, hasta, bg: cacheBalanceGeneral, er: cacheEstadoResultados };
+    // Cuenta exclusiva del Fondo (Bancolombia): extracto y conciliación del mes, solo de esa cuenta.
+    let fondo = null, avisoFondo = '';
+    try {
+      const bancos = await llamarReporteContable('fn_bancos_listar', {});
+      const cuenta = (bancos.cuentas || []).find(c => c.uso === 'fondo_emprender' && c.activa);
+      if (!cuenta) avisoFondo = 'No hay una cuenta marcada como «Fondo Emprender» en Conciliación bancaria.';
+      else if (!cuenta.fecha_saldo_inicial) avisoFondo = `La cuenta ${cuenta.nombre} todavía no tiene saldo inicial: regístralo en Conciliación bancaria para que salga aquí.`;
+      else {
+        const [resumen, datos] = await Promise.all([
+          llamarReporteContable('fn_conc_resumen', { p_cuenta_id: cuenta.id, p_corte: hasta }),
+          llamarReporteContable('fn_conc_datos', { p_cuenta_id: cuenta.id, p_desde: desde, p_hasta: hasta }),
+        ]);
+        fondo = { cuenta, resumen, datos };
+      }
+    } catch (e) { avisoFondo = 'No se pudo cargar la conciliación de la cuenta del Fondo: ' + e.message; }
+    cacheInformeFondo = { mes, desde, hasta, bg: cacheBalanceGeneral, er: cacheEstadoResultados, fondo };
+    let htmlFondo;
+    if (fondo) {
+      const r = fondo.resumen, d = fondo.datos;
+      const fechaCo = (f) => new Date(f + 'T00:00:00').toLocaleDateString('es-CO');
+      const signo = (x) => (x.tipo === 'entrada' ? '+' : '−') + formatearMoneda(x.valor);
+      const noExp = Number(r.no_explicada);
+      const lista = (arr, f) => arr.length ? arr.map(f).join('') : '<div class="cargando">Ninguno.</div>';
+      htmlFondo = `
+        <h2 style="margin-top:26px;">Cuenta del Fondo — ${escaparHtml(fondo.cuenta.nombre)}: extracto y conciliación al ${escaparHtml(hasta)}</h2>
+        <div class="resumen-cierre">
+          <div class="resumen-fila"><span>Saldo inicial (${fechaCo(r.fecha_saldo_inicial)})</span><strong>${formatearMoneda(r.saldo_inicial)}</strong></div>
+          <div class="resumen-fila"><span>Saldo según extracto</span><strong>${formatearMoneda(r.saldo_banco)}</strong></div>
+          <div class="resumen-fila"><span>Saldo según libros</span><strong>${formatearMoneda(r.saldo_libros)}</strong></div>
+          <div class="resumen-fila"><span>Diferencia</span><strong>${formatearMoneda(r.diferencia)}</strong></div>
+          <div class="resumen-fila total"><span>Diferencia sin explicar</span><strong>${formatearMoneda(noExp)}</strong></div>
+        </div>
+        ${Math.abs(noExp) >= 1 ? '<div style="font-size:12px;margin-top:6px;">Hay una diferencia sin explicar: revisa que el extracto de la cuenta del Fondo esté completo hasta el último día del mes.</div>' : ''}
+        <h2 style="font-size:14px;margin-top:14px;">Extracto sin conciliar (${d.extracto_sin_conciliar.length})</h2>
+        ${lista(d.extracto_sin_conciliar, m => `<div class="resumen-fila"><span>${fechaCo(m.fecha)} — ${escaparHtml(m.descripcion)}</span><strong>${signo(m)}</strong></div>`)}
+        <h2 style="font-size:14px;margin-top:14px;">Libros sin conciliar (${d.libros_sin_conciliar.length})</h2>
+        ${lista(d.libros_sin_conciliar, a => `<div class="resumen-fila"><span>${fechaCo(a.fecha)} — ${escaparHtml(a.descripcion || '')} (asiento #${a.numero_asiento})</span><strong>${signo(a)}</strong></div>`)}
+        <h2 style="font-size:14px;margin-top:14px;">Conciliados en el mes (${d.conciliados.length})</h2>
+        ${lista(d.conciliados, m => `<div class="resumen-fila"><span>${fechaCo(m.fecha)} — ${escaparHtml(m.descripcion)} (asiento #${m.numero_asiento})</span><strong>${signo(m)}</strong></div>`)}
+        <div class="no-exportar" style="margin-top:12px;font-size:12.5px;">Guarda también el extracto en PDF del banco como soporte oficial.</div>`;
+    } else {
+      htmlFondo = `<div class="no-exportar" style="margin-top:22px;padding:12px 14px;border-radius:10px;border:1px dashed var(--borde, #d9c9d2);font-size:12.5px;"><strong>Falta la conciliación de la cuenta del Fondo:</strong> ${escaparHtml(avisoFondo)}</div>`;
+    }
     cont.innerHTML = `
       <h2 style="margin-top:6px;">Estado de situación financiera al ${escaparHtml(hasta)}</h2>${bg}
       <h2 style="margin-top:26px;">Estado de resultados del ${escaparHtml(desde)} al ${escaparHtml(hasta)}</h2>${er}
-      <div class="no-exportar" style="margin-top:22px;padding:12px 14px;border-radius:10px;border:1px dashed var(--borde, #d9c9d2);font-size:12.5px;">
-        <strong>Falta adjuntar a mano:</strong> el extracto bancario del mes y la conciliación de la cuenta del Fondo (solo movimientos de Bancolombia/Fondo). Se hacen en Contabilidad → Conciliación bancaria; este informe todavía no los incluye.
-      </div>`;
+      ${htmlFondo}`;
   }
 
   function imprimirInformeFondo() {
@@ -30528,6 +30568,21 @@
     const libro = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(libro, XLSX.utils.aoa_to_sheet(sit), 'Estado de situacion');
     XLSX.utils.book_append_sheet(libro, XLSX.utils.aoa_to_sheet(res), 'Estado de resultados');
+    if (f.fondo) {
+      const r = f.fondo.resumen, d = f.fondo.datos, c = f.fondo.cuenta;
+      const firmado = (m) => (m.tipo === 'entrada' ? 1 : -1) * Number(m.valor);
+      const con = [[`Lana Rosa Crochet — Cuenta del Fondo Emprender: ${c.nombre} (${c.entidad})`], [`Cuenta contable: ${c.codigo_puc} ${c.nombre_puc}`],
+        [`Movimientos del ${f.desde} al ${f.hasta} · Fecha de corte: ${f.hasta}`], [],
+        ['Saldo inicial', Number(r.saldo_inicial)], ['Saldo según extracto', Number(r.saldo_banco)], ['Saldo según libros', Number(r.saldo_libros)],
+        ['Diferencia', Number(r.diferencia)], ['Diferencia sin explicar', Number(r.no_explicada)], [],
+        ['EXTRACTO SIN CONCILIAR'], ['Fecha', 'Descripción', 'Referencia', 'Valor'],
+        ...d.extracto_sin_conciliar.map(m => [m.fecha, m.descripcion, m.referencia || '', firmado(m)]), [],
+        ['LIBROS SIN CONCILIAR'], ['Fecha', 'Descripción', 'Asiento', 'Valor'],
+        ...d.libros_sin_conciliar.map(a => [a.fecha, a.descripcion || '', a.numero_asiento, firmado(a)]), [],
+        ['CONCILIADOS'], ['Fecha extracto', 'Descripción extracto', 'Fecha libros', 'Asiento', 'Valor'],
+        ...d.conciliados.map(m => [m.fecha, m.descripcion, m.fecha_libros, m.numero_asiento, firmado(m)])];
+      XLSX.utils.book_append_sheet(libro, XLSX.utils.aoa_to_sheet(con), 'Cuenta del Fondo');
+    }
     XLSX.writeFile(libro, `LanaRosa_Informe_mensual_Fondo_${f.mes}.xlsx`);
   }
 
