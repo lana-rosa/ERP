@@ -154,6 +154,8 @@ Alerta: la reunión dice honorarios del contador $350.000 al mes; la propuesta d
 
 - **Oscar, punto 5 / pregunta 11 (2-dic):** de acuerdo con dejar el PDF para después de la apertura; conciliar por cada cuenta; usar Excel/CSV si Bancolombia y Nequi los dan (**Jennifer: consultar a cada banco**); guardar siempre el PDF como soporte oficial. Faltan respuestas 12 a 14.
 
+- **Oscar, punto 6 / pregunta 12 (2-dic):** contabilidad regular (art. 19 C. de Co.), grupo 3 microempresas; estados completos (situación, resultados, notas), mensuales para control. Libro fiscal ≠ libros de contabilidad; todo sale de **una sola contabilidad**. Informes mensuales pedidos: balance de comprobación, resultados, situación, libro de ingresos y egresos, relación de compras, producción, ventas, inventario, conciliaciones, ejecución presupuestal del Fondo. Por hacer (con sí de Jennifer): revisar qué de esa lista ya existe en el ERP y documentar catálogo de cuentas, políticas y libros. Faltan respuestas 13 y 14 (13 es la misma de la 5).
+
 ## Texto de arranque para un chat NUEVO de Contabilidad
 ```
 TEMA: Contabilidad (archivo: docs/temas/contabilidad-decisiones.md)
