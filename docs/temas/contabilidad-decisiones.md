@@ -148,6 +148,8 @@ Alerta: la reunión dice honorarios del contador $350.000 al mes; la propuesta d
 
 - **Oscar respondió la pregunta 8 (2-dic):** reglas de Nequi solo para la operación (sin gastos ni transferencias personales, sin prestarla, todo movimiento con cliente/concepto, extracto mensual conciliado). 4x1000: Bancolombia es la cuenta exenta, Nequi **sin exención** → presupuestar el GMF de Nequi como gasto financiero (¿ya existe esa cuenta/rubro en el ERP? por revisar). Verificar límites transaccionales de Nequi. Faltan respuestas 9 a 14.
 
+- **Oscar respondió la pregunta 9 (2-dic):** conciliación mensual independiente de Bancolombia con los soportes por pago (aprobación del Fondo, factura, comprobante, extracto, asiento, rubro, evidencia de recepción) y relación desembolso ↔ gastos ejecutados. Recomienda un **módulo de ejecución de recursos del Fondo** y que un soporte no justifique dos gastos. Esto se cruza con Compras SENA (Chat 3, ya tiene fuente/rubro/legalización) y con el informe mensual del Fondo (punto 7, falta extracto y conciliación solo del Fondo). Por diseñar con el sí de Jennifer; antes revisar qué ya cubre Compras SENA. Faltan respuestas 10 a 14.
+
 ## Texto de arranque para un chat NUEVO de Contabilidad
 ```
 TEMA: Contabilidad (archivo: docs/temas/contabilidad-decisiones.md)
