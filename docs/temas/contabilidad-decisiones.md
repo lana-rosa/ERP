@@ -163,6 +163,8 @@ Alerta: la reunión dice honorarios del contador $350.000 al mes; la propuesta d
 
 - **Hecho (2-dic, sw v109, en la rama, sin fusionar a `main`):** el «Informe mensual del Fondo» ahora trae también la sección de la cuenta del Fondo (Bancolombia): saldo inicial, saldo según extracto y libros, diferencia, extracto sin conciliar, libros sin conciliar y conciliados del mes; y una 3.ª hoja «Cuenta del Fondo» en el Excel. Solo lectura (usa `fn_bancos_listar`, `fn_conc_resumen`, `fn_conc_datos`; sin cambios en la base). Si no hay cuenta del Fondo o saldo inicial, avisa qué falta. Probado con Playwright (datos simulados). **Falta:** fusionar (pide sí de Jennifer por ser contabilidad), cargar extractos reales de Bancolombia y guardar el PDF del banco.
 
+- **Módulo de ejecución de recursos del Fondo (2-dic, sw v110, en la rama):** el Chat 3 ya tenía desembolsos, líneas y tablero; **no se duplicó**. Se agregó, dentro del «Informe mensual del Fondo» (y como hoja 4 del Excel), una sección **solo de lectura**: recibido / legalizado / pendiente, por desembolso y por rubro del plan operativo, pagado con recursos del Fondo, saldo esperado vs saldo de Bancolombia según libros, y **alertas** (misma factura en 2 compras o 2 líneas, compras del Fondo sin legalización o sin rubro, líneas sin rubro, compras «mixtas» sin separar). Sin cambios en la base. Hoy no hay desembolsos ni compras cargadas, así que sale en ceros. Probado con Playwright (datos simulados). Límite: las compras «mixtas» no separan la parte del Fondo (ajuste 2 de Compras SENA, pendiente).
+
 ## Texto de arranque para un chat NUEVO de Contabilidad
 ```
 TEMA: Contabilidad (archivo: docs/temas/contabilidad-decisiones.md)
