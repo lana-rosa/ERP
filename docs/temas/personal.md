@@ -270,3 +270,5 @@ El contador de Lana Rosa ahora es **Oscar** (antes Hernando Franco, cuya cuenta 
 - **Intereses de cesantías (2-dic):** la tarifa 2026 pasó de 0,01 a 0,12 (12 % anual sobre las cesantías; la provisión mensual queda en 1 % del total devengado). `fn_valor_hora_mano_obra` se ajustó para que el costo por hora no cambie ($15.086). Las funciones de retiro del propietario y de socia leen la misma tarifa; revisar el 3-dic junto con el pago de Sara.
 
 - **Revisión de seguridad de todo lo nuevo (2-dic, asesor de Supabase + consulta directa):** 35 funciones y 22 tablas de Gestión Colaboradores, nómina con vigencia, licencias y vencimiento de accesos. **0 funciones abiertas a cuentas sin sesión, 0 tablas sin seguridad por fila, 0 funciones sin ruta de búsqueda fija.** El asesor solo marca a las funciones nuevas como «ejecutables por usuarios con sesión», esperado: cada una revisa el rol por dentro (corrección de cuenta sin rol del 30-nov ya aplicada).
+
+- **Lista de verificación para contratar (2-dic):** `docs/temas/Lista-verificacion-contratacion.pdf` (una página: candidatos, lista de contratación, ficha y cuenta, antes del primer día, primera semana y nómina).
