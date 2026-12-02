@@ -140,6 +140,8 @@ Alerta: la reunión dice honorarios del contador $350.000 al mes; la propuesta d
 
 - **Oscar respondió en parte la pregunta 5 (2-dic):** Sara cotiza como independiente por cuenta propia: salud 12,5 % y pensión 16 % sobre el IBC (40 % del ingreso neto, mínimo 1 SMMLV), ARL según clasificación, por PILA. **Sigue sin respuesta: la cuenta contable (3805 → 5105 o grupo 7) y la fecha.** Faltan respuestas 6 a 14.
 
+- **Oscar, pregunta 5, segunda parte (2-dic):** Sara inició labores el **1-dic-2026**. La cuenta contable de su pago quedó «**pendiente por confirmar**, de acuerdo con su verdadera naturaleza jurídica»: se sigue sin cambiar (hoy 3805). Faltan respuestas 6 a 14.
+
 ## Texto de arranque para un chat NUEVO de Contabilidad
 ```
 TEMA: Contabilidad (archivo: docs/temas/contabilidad-decisiones.md)
