@@ -126,6 +126,8 @@ Alerta: la reunión dice honorarios del contador $350.000 al mes; la propuesta d
 - Fuente: `docs/temas/reglas-laborales-2026.md` (secciones B y E; Chat 9 las guarda). Para Contabilidad: pago quincenal; tarifas salud 4/8,5 %, pensión 4/12 %, caja 4 %, ARL riesgo I 0,522 %, SENA 2 %, ICBF 3 %; provisiones prima 8,33 %, cesantías 8,33 %, intereses 12 % anual, vacaciones 4,17 %; sin exoneración art. 114-1; nómina electrónica de Jennifer y Manuela dentro de los 10 primeros días del mes siguiente; Sara fuera de nómina (autoempleo).
 - **No toqué base ni asientos:** falta que Oscar confirme por escrito el divisor de la hora (÷210 vs ÷180), la exoneración 114-1 y las tarifas, y la clase de riesgo con la ARL. Aplicar solo con el sí de Jennifer aquí. Cambiar la ficha de Sara toca dinero: avisar al Orquestador.
 
+- **Remuneración de Sara (Chat 9, 2-dic, con el sí de Sara):** es pago por su trabajo de gerente (autoempleo), NO adelanto de utilidades; debe ir como costo operativo; cotiza como independiente sobre 1 SMMLV ($1.750.905). Hoy se contabiliza en 3805. **No cambiado:** solo se aplica con la confirmación ESCRITA de Oscar sobre la cuenta (5105 o grupo 7; el CTCP no lo aclara para persona natural). Pregunta para Oscar, junto a las de nómina.
+
 ## Texto de arranque para un chat NUEVO de Contabilidad
 ```
 TEMA: Contabilidad (archivo: docs/temas/contabilidad-decisiones.md)
