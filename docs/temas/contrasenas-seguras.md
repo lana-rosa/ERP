@@ -16,3 +16,6 @@ Supabase → proyecto `ngjoognzvehwjtpqwrqe` → Authentication → Sign In / Pr
 - Caja: no se borra nada. Si hay ventas sin enviar (`lanaRosa_ventasPendientesOffline`), intenta enviarlas; si siguen pendientes, el aviso lo dice y espera hasta 5 min más antes de cerrar; las que queden se envían al volver a entrar. El turno de caja sigue abierto.
 - Servidor: el «inactivity timeout» de Supabase (Auth → Sessions) es de plan Pro: opcional para Jennifer. SO y CRM (otros repos): dejar la nota en su resumen para que usen el mismo `inactividad.js`.
 - 3-dic: Jennifer activó «Password requirements» (12+, minúscula, mayúscula, número, símbolo) en el proyecto ERP/SO; falta el proyecto del CRM.
+
+## 3-dic-2026 — Prueba real de recuperación de contraseña (Jennifer)
+Probada con correo real: llegó el correo, el enlace abrió `larova.lanarosacrochet.com/erp/` con «Crea tu nueva contraseña», guardó y entró con la nueva. Hallazgo: con una contraseña sin símbolo el mensaje era poco visible → arreglado (PR 315: marca en rojo lo que falta). La función de borde `recuperar-clave` y el cierre del EXECUTE público de `fn_correo_es_colaborador` quedan comprobados de punta a punta.
