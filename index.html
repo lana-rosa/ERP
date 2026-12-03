@@ -33600,8 +33600,9 @@
     const mes = Number(document.getElementById('chkMes').value) || 1;
     document.getElementById('chkBloqueRubro').classList.toggle('oculto', a.rubro !== 'nomina');
     const plan = a.meses && a.meses[mes - 1] != null ? Number(a.meses[mes - 1]) : 0;
-    document.getElementById('chkMonto').value = plan || '';
-    document.getElementById('chkMontoPlan').textContent = `Plan operativo, mes ${mes}: ${formatearMoneda(plan)}. Puedes escribir otro monto si pides menos.`;
+    const sug = a.sugerido && a.sugerido[String(mes)] ? a.sugerido[String(mes)] : null;
+    document.getElementById('chkMonto').value = (sug ? Number(sug.monto) : plan) || '';
+    document.getElementById('chkMontoPlan').textContent = sug ? `Monto sugerido: ${formatearMoneda(sug.monto)}. ${sug.nota} (El plan operativo dice ${formatearMoneda(plan)}.)` : `Plan operativo, mes ${mes}: ${formatearMoneda(plan)}. Puedes escribir otro monto si pides menos.`;
   }
 
   async function chkVerLista(mantener) {
