@@ -10,3 +10,9 @@ Supabase → proyecto `ngjoognzvehwjtpqwrqe` → Authentication → Sign In / Pr
 - Mensajes en español si el servidor rechaza (`mensajeRechazoClave`: débil, filtrada, igual a la anterior).
 - Chrome: la entrada es un `<form>` real (`autocomplete="username"` / `current-password`), más `PasswordCredential.store` tras entrar; los campos de crear/cambiar usan `autocomplete="new-password"` (Chrome ofrece «Usar contraseña segura»). `colaboradores.html` y `marketing.html` no tienen formularios de contraseña.
 - Falta: probar en Chrome real (computador y Android); pedir cambio de contraseña en el próximo ingreso (pendiente de implementar).
+
+## Cierre por inactividad — 3-dic-2026 (sí de Jennifer)
+- `inactividad.js` (compartido por ERP, `marketing.html` y `colaboradores.html`; se copia en `scripts/build-larova.sh` y en el caché de `sw.js` v121): 15 min sin ratón/teclado/toque/scroll → aviso de 60 s «¿Sigues ahí?» con «Seguir conectada» → cierra sesión y vuelve a la entrada. La actividad cuenta entre pestañas (`localStorage`) y se mide con la hora real al volver a una pestaña dormida.
+- Caja: no se borra nada. Si hay ventas sin enviar (`lanaRosa_ventasPendientesOffline`), intenta enviarlas; si siguen pendientes, el aviso lo dice y espera hasta 5 min más antes de cerrar; las que queden se envían al volver a entrar. El turno de caja sigue abierto.
+- Servidor: el «inactivity timeout» de Supabase (Auth → Sessions) es de plan Pro: opcional para Jennifer. SO y CRM (otros repos): dejar la nota en su resumen para que usen el mismo `inactividad.js`.
+- 3-dic: Jennifer activó «Password requirements» (12+, minúscula, mayúscula, número, símbolo) en el proyecto ERP/SO; falta el proyecto del CRM.

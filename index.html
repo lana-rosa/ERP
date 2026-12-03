@@ -23,6 +23,7 @@
 <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<script src="./inactividad.js"></script>
 <style>
   :root {
     --rosa-principal: #d8017c;
@@ -7143,6 +7144,17 @@
     document.getElementById('inputClave').value = '';
     alternarVerClave(true);
     mostrarPantalla('pantallaLogin');
+  }
+
+  // Cierre por inactividad (15 min). Compartido con Marketing y Gestión Colaboradores (inactividad.js).
+  if (window.LarovaInactividad) {
+    window.LarovaInactividad.iniciar({
+      haySesion: () => !!sesionActual,
+      cerrar: () => cerrarSesion(),
+      pendientes: () => obtenerColaOffline().length,
+      enviarPendientes: () => sincronizarVentasOfflinePendientes(),
+      alCerrarOtraPestana: () => { if (sesionActual) cerrarSesion(); },
+    });
   }
 
   // ============================================================================

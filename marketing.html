@@ -14,6 +14,7 @@
   que la base deja ver únicamente a las administradoras.
 -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="./inactividad.js"></script>
 <style>
   :root{--rosa:#d8017c;--rosa-suave:#f9ddf4;--tinte:#fdf0f9;--hueso:#efebeb;--texto:#3a2c35;--suave:#6f5c66;--borde:#ead7e3;
     --crochet:#E74E96;--crochet-fondo:#FBE4EF;--academy:#1F6FDB;--academy-fondo:#E8F1FF;
@@ -199,6 +200,15 @@
   var ESTADOS = { idea: 'Idea', aprobado: 'Aprobado', grabado: 'Grabado', editado: 'Editado', publicado: 'Publicado' };
 
   var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  if (window.LarovaInactividad) {
+    var salirALaPortada = function () { var v = document.querySelector('a.volver'); location.href = v ? v.getAttribute('href') : './'; };
+    window.LarovaInactividad.iniciar({
+      haySesion: function () { try { return Object.keys(localStorage).some(function (k) { return /^sb-.*-auth-token$/.test(k); }); } catch (e) { return false; } },
+      cerrar: async function () { await sb.auth.signOut(); salirALaPortada(); },
+      pendientes: function () { return 0; },
+      alCerrarOtraPestana: salirALaPortada,
+    });
+  }
   var piezas = [];
   var vista = 'lista';
   var mes = new Date(); mes.setDate(1);
