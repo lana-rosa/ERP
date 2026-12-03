@@ -238,3 +238,8 @@ where not exists (select 1 from public.fe_requisitos_avance where rubro = 'arren
 update public.fe_requisitos_avance set activo = false where rubro = 'arrendamiento' and orden = 80;
 update public.fe_requisitos_avance set condicion = null, texto = 'Documento soporte electrónico de la DIAN del canon (con el que se solicita el avance del arriendo)', ayuda = 'El avance del pago del arrendamiento se solicita con documento soporte de la DIAN, más los demás documentos del avance (dicho por Sara, 3-dic-2026).' where rubro = 'arrendamiento' and orden = 85;
 
+-- Aclaración del asesor del Fondo (3-dic-2026): el canon de noviembre se pide prorrateado (6 al 30 de nov = 25 de 30 días = $1.500.000).
+insert into public.fe_requisitos_avance (rubro, orden, texto, ayuda, obligatorio, condicion, fuente)
+select 'arrendamiento', 86, 'Canon de noviembre PRORRATEADO: solo se cubre desde el acta de inicio (6-nov) hasta el 30-nov = 25 días de 30 = $1.500.000 (canon de $1.800.000 × 25/30); el monto a pedir y el del documento soporte deben coincidir', 'Dicho por el asesor del Fondo Emprender (3-dic-2026). Los $300.000 restantes del mes 1 no se piden: se pueden redistribuir después con una solicitud de cambio del plan.', true, 'mes_1', 'Asesor Fondo Emprender; acta de inicio 6-nov-2026'
+where not exists (select 1 from public.fe_requisitos_avance where rubro = 'arrendamiento' and orden = 86);
+

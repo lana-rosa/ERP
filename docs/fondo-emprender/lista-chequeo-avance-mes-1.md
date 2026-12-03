@@ -24,12 +24,12 @@ Para marcar ANTES de subir. Fuentes: Instructivo de Pagos 2024 (`2024-instructiv
 ## Rubros que NO cambian y pueden ir el 7-dic (plan oficial, meses 1 + 2)
 | ✔ | Rubro | Mes 1 | Mes 2 | Total a pedir | Además de lo de arriba |
 |---|---|---|---|---|---|
-| [ ] | Arrendamientos (lugar de operaciones) | $1.800.000 | $1.800.000 | $3.600.000 | contrato; certificado de libertad y tradición (máx. 60 días); documento de la autoridad que permita la actividad en el predio; declaración sobre el estado del inmueble; cédula y RUT del arrendador; prueba de capacidad si arrienda alguien distinto del dueño; **el avance del canon se solicita con el documento soporte electrónico de la DIAN (desde el primer mes), más los demás documentos del avance** |
+| [ ] | Arrendamientos (lugar de operaciones) | **$1.500.000** (prorrateo: 6 al 30 de noviembre = 25 de 30 días; el plan dice $1.800.000) | $1.800.000 | **$3.300.000** | contrato; certificado de libertad y tradición (máx. 60 días); documento de la autoridad que permita la actividad en el predio; declaración sobre el estado del inmueble; cédula y RUT del arrendador; prueba de capacidad si arrienda alguien distinto del dueño; **el avance del canon se solicita con el documento soporte electrónico de la DIAN (desde el primer mes), más los demás documentos del avance** |
 | [ ] | Muebles y enseres (sin vitrinas) | $3.700.000 | $2.202.082 (seguridad $1.302.082 + stand $900.000) | $5.902.082 | especificaciones técnicas; orden de compra; garantía |
 | [ ] | Maquinaria y equipo (equipos de cómputo) | $6.900.000 | $5.300.000 | $12.200.000 | ficha técnica del fabricante; orden de compra o contrato; garantía |
 | [ ] | Permisos, licencias y registro (SST) | — | $301.725 | $301.725 | cotización y soportes del servicio |
 | [ ] | Materia prima | $8.000.000 | $8.000.000 | $16.000.000 | **un solo proveedor** (si son varios: actividades separadas antes); contrato si hay 2 o más entregas (forma de pago, garantía, fecha y condiciones de entrega) |
-Total máximo si todo está listo y es de un solo proveedor por rubro: **$38.003.807**. Pide solo lo que tenga todos sus documentos completos.
+Total máximo si todo está listo y es de un solo proveedor por rubro: **$37.703.807**. Pide solo lo que tenga todos sus documentos completos. Los $300.000 que no se piden del arriendo de noviembre quedan sin ejecutar en el mes 1 (se pueden redistribuir después con una solicitud de cambio del plan).
 
 ## Rubros que van en la SOLICITUD DE CAMBIO del plan (no en este avance)
 | Rubro | Monto | Por qué |
