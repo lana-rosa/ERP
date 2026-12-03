@@ -24,7 +24,7 @@ Para marcar ANTES de subir. Fuentes: Instructivo de Pagos 2024 (`2024-instructiv
 ## Rubros que NO cambian y pueden ir el 7-dic (plan oficial, meses 1 + 2)
 | ✔ | Rubro | Mes 1 | Mes 2 | Total a pedir | Además de lo de arriba |
 |---|---|---|---|---|---|
-| [ ] | Arrendamientos (lugar de operaciones) | $1.800.000 | $1.800.000 | $3.600.000 | contrato; certificado de libertad y tradición (máx. 60 días); documento de la autoridad que permita la actividad en el predio; declaración sobre el estado del inmueble; cédula y RUT del arrendador; prueba de capacidad si arrienda alguien distinto del dueño |
+| [ ] | Arrendamientos (lugar de operaciones) | $1.800.000 | $1.800.000 | $3.600.000 | contrato; certificado de libertad y tradición (máx. 60 días); documento de la autoridad que permita la actividad en el predio; declaración sobre el estado del inmueble; cédula y RUT del arrendador; prueba de capacidad si arrienda alguien distinto del dueño; **primer avance: cuenta de cobro o factura del canon; del segundo mes en adelante: documento soporte electrónico de la DIAN del canon** |
 | [ ] | Muebles y enseres (sin vitrinas) | $3.700.000 | $2.202.082 (seguridad $1.302.082 + stand $900.000) | $5.902.082 | especificaciones técnicas; orden de compra; garantía |
 | [ ] | Maquinaria y equipo (equipos de cómputo) | $6.900.000 | $5.300.000 | $12.200.000 | ficha técnica del fabricante; orden de compra o contrato; garantía |
 | [ ] | Permisos, licencias y registro (SST) | — | $301.725 | $301.725 | cotización y soportes del servicio |

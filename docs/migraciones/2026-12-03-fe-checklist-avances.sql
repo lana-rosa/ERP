@@ -227,3 +227,10 @@ select * from (values
   ($q$contador$q$, 80, $q$Contabilidad e informes contables al día (los honorarios se pagan cuando la interventoría valide la contabilidad del mes)$q$, $q$Nota 25 del Instructivo.$q$, true, null, null, $q$Instructivo 1.3.8, nota 25$q$)
 ) v(rubro, orden, texto, ayuda, obligatorio, condicion, excluye, fuente)
 where not exists (select 1 from public.fe_requisitos_avance);
+
+-- Ajuste del 3-dic-2026 (Sara): el canon de arrendamiento desde el segundo mes se pide con documento soporte de la DIAN.
+update public.fe_requisitos_avance set texto = 'Cuenta de cobro o factura del canon (primer avance)', condicion = 'mes_1', fuente = 'Instructivo 2' where rubro = 'arrendamiento' and orden = 80;
+insert into public.fe_requisitos_avance (rubro, orden, texto, ayuda, obligatorio, condicion, fuente)
+select 'arrendamiento', 85, 'Documento soporte electrónico de la DIAN del canon del mes', 'Del segundo mes en adelante el canon se pide con documento soporte de la DIAN (dicho por Sara, 3-dic-2026).', true, 'mes_2_o_mas', 'Sara; Instructivo 2'
+where not exists (select 1 from public.fe_requisitos_avance where rubro = 'arrendamiento' and orden = 85);
+
