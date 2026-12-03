@@ -153,3 +153,6 @@ El chat «SO · Fase 0» (con el sí de Jennifer) los borró (0 usuarios) y dej�
 
 ## 3-dic-2026 — Marketing por persona: también la tabla de frecuencias
 Faltaba `mkt_frecuencia_metricas` (solo administradora): se cambió su política a `fn_puede_marketing()` (migración `marketing_frecuencia_con_permiso`). Probado con rollback: con el permiso se ven las mismas filas que la administradora (69 piezas, 8 métricas, 25 frecuencias); sin permiso, 0. Quien tiene el permiso ve TODO el calendario (todas las piezas de todas las marcas y plataformas), sin filtro por persona.
+
+## 3-dic-2026 — Se quitó «Ceder permisos de administrador» (pedido de Jennifer)
+Se eliminó de `index.html` la pantalla `pantallaCederPermisos`, su botón en Usuarios y permisos y sus funciones (`mostrarPantallaCederPermisos`, `cambiarTipoCesionPermisos`, `confirmarCederPermisos`); `sw.js` v129. Motivo: cada usuario ya tiene permisos personalizados. El Worker conserva el endpoint `/api/pos/usuarios/ceder-permisos-admin` (sin uso; se puede apagar luego). Quien necesite administrar sigue pudiendo recibir el rol «Administrador» como rol adicional (Usuarios y permisos). No había ninguna cesión activa (`roles_adicionales_usuario` vacía). Para volver a tenerla: recuperar esas funciones del historial de git (PR de esta fecha).
