@@ -5,7 +5,7 @@ Para reunir ANTES de pedir la nómina. Fuentes: Instructivo de Pagos 2024 (numer
 Completos en las 3 personas: documento, fecha de nacimiento, dirección, teléfono, correo, EPS, fondo de pensión, fondo de cesantías, ARL, clase de riesgo, área, jornada y horas.
 **Faltaban en las 3 (la caja ya se anotó):**
 - [x] **Caja de compensación:** Confa (anotada en el ERP el 3-dic-2026).
-- [ ] **Vínculo con terceros** (ficha del tercero de cada persona; lo usa la nómina electrónica y los comprobantes).
+- [~] **Vínculo con terceros** (3-dic-2026): Sara y Jennifer ya vinculadas a su ficha; falta Manuela: la ficha nueva exige registrar su autorización de tratamiento de datos (fecha y medio).
 Si las afiliaciones ya existen, solo hay que anotar la caja. Si alguna afiliación no se hizo, ver el punto 5.
 
 ## 2. Documentos de CADA persona (Instructivo 1.3.1: mes 1, empleados) — una carpeta por persona
