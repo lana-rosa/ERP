@@ -299,6 +299,10 @@ Dos chats no deben cambiar `index.html` en la misma zona a la vez.
 - [ ] Contabilidad (chat 7) y la contadora Ana Marcela Rodríguez: lista y fechas de las declaraciones de Sara (régimen ordinario, NO SIMPLE: renta anual, anticipo de renta, ICA, retención si es agente retenedora, exógena si supera topes) y certificado de no obligatoriedad de lo que no aplique; luego Claude siembra las alertas «Subir declaración … (5 días hábiles después)». No sembrar antes
 - [ ] Sara: desactivar al usuario de Oscar como contador y dar de alta a Ana Marcela en el ERP (hoy el correo diario de entregas le llega a Oscar)
 
+## Reunión con la interventora (4-dic-2026)
+- [x] Lista de 16 preguntas lista para llevar: `docs/fondo-emprender/preguntas-reunion-interventora.pdf` (y `.md` para anotar respuestas)
+- [ ] Sara: llevar la lista a la reunión; después pasar las respuestas para ajustar calendario, lista de chequeo y alertas (declaraciones tributarias: solo después de lo que diga la interventora y la lista de la contadora)
+
 ## Opcionales (Claude, si se pide)
 - [ ] Enlazar soporte de compras a crédito
 - [ ] Soporte para facturas manuales antiguas
