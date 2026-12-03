@@ -3,8 +3,8 @@ Para reunir ANTES de pedir la nómina. Fuentes: Instructivo de Pagos 2024 (numer
 
 ## 1. Qué le falta al ERP (revisado el 3-dic-2026)
 Completos en las 3 personas: documento, fecha de nacimiento, dirección, teléfono, correo, EPS, fondo de pensión, fondo de cesantías, ARL, clase de riesgo, área, jornada y horas.
-**Faltan en las 3:**
-- [ ] **Caja de compensación** (nombre de la caja).
+**Faltaban en las 3 (la caja ya se anotó):**
+- [x] **Caja de compensación:** Confa (anotada en el ERP el 3-dic-2026).
 - [ ] **Vínculo con terceros** (ficha del tercero de cada persona; lo usa la nómina electrónica y los comprobantes).
 Si las afiliaciones ya existen, solo hay que anotar la caja. Si alguna afiliación no se hizo, ver el punto 5.
 
