@@ -294,6 +294,10 @@ Dos chats no deben cambiar `index.html` en la misma zona a la vez.
 - [ ] Jennifer/Sara: decidir qué hacer con los $300.000 sobrantes del arriendo del mes 1 (redistribuirlos en la solicitud de cambio del plan)
 - [ ] Cuando se apruebe el cambio del plan: quitar `aviso_avance` de las actividades 2, 10 y 18 y actualizar sus rubros/actividades nuevas
 
+## Correcciones del 3-dic-2026
+- [x] Informe contable de octubre-2027 al 12-nov (nota: confirmar con la interventora); texto del formulario de compras actualizado
+- [ ] Contabilidad (chat 7): pasar las fechas de vencimiento de las declaraciones tributarias de Sara (SIMPLE: anticipos bimestrales, retención, ICA, exógena, anual) para sembrar las alertas «Subir declaración … (5 días hábiles después)»
+
 ## Opcionales (Claude, si se pide)
 - [ ] Enlazar soporte de compras a crédito
 - [ ] Soporte para facturas manuales antiguas
