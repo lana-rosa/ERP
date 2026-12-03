@@ -3942,8 +3942,8 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
     <div class="subtitulo">Crea usuarios, asigna rol(es) y ajusta manualmente qué módulos ve cada quien.</div>
   </div>
 
-  <div class="grilla-2">
-    <div class="panel">
+  <div class="grilla-2" style="grid-template-columns:1fr;"><!-- uno debajo del otro: más ancho para leer la lista -->
+    <div class="panel" style="max-width:760px;max-height:none;overflow:visible;">
       <h2>+ Crear usuario nuevo</h2>
       <label for="nuevoUsuarioNombre">Nombre completo</label>
       <input type="text" id="nuevoUsuarioNombre" placeholder="Nombre completo">
@@ -3992,7 +3992,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
       <div class="mensaje" id="mensajeCrearUsuario"></div>
     </div>
 
-    <div class="panel">
+    <div class="panel" style="max-width:none;max-height:none;overflow:visible;">
       <h2>Usuarios del sistema</h2>
       <div class="mensaje" id="mensajeUsuarios"></div>
       <div id="listaUsuarios"><div class="cargando">Cargando...</div></div>
