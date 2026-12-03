@@ -20273,8 +20273,88 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
       <div style="font-size:12px;opacity:0.7;margin-bottom:6px;">${tiposGasto} registro(s)${sinSoporte ? ` · <strong style="color:var(--ambar);">${sinSoporte} sin foto del comprobante</strong>` : ''}. Solo lectura.</div>${tablaGastos}
       <h2 style="margin:22px 0 6px;font-size:16px;">📎 Soportes de pagos y seguridad social del mes</h2>
       <div style="font-size:12px;opacity:0.7;margin-bottom:6px;">Pega el enlace (https) del soporte guardado en el Drive de Lana Rosa. Se guarda con el mes que estás viendo.</div>${seccionSoportes}
+      <h2 style="margin:22px 0 6px;font-size:16px;">📥 Carga histórica de compras y gastos (2025 – 30-nov-2026)</h2>
+      <div style="font-size:12px;opacity:0.7;margin-bottom:6px;">Para registrar compras y gastos de meses anteriores desde un Excel. Cada fila crea un asiento «histórico» (débito a la cuenta de gasto o compra, crédito a la contrapartida; por defecto Caja 1105 = efectivo). No mueve inventario ni la caja de hoy y no emite facturas. Primero se revisa (vista previa); solo se registra si todas las filas están bien. Nada se borra: los errores se corrigen con reversión.</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <button class="btn-secundario" style="width:auto;margin:0;" onclick="descargarPlantillaHistorica()">⬇️ Plantilla Excel</button>
+        <input type="file" id="histArchivo" accept=".xlsx,.xls,.csv" onchange="leerArchivoHistorico()" style="max-width:260px;">
+      </div>
+      <div id="histVista" style="margin-top:10px;"></div>
       <h2 style="margin:22px 0 6px;font-size:16px;">🗺️ Propuesta de servicios: dónde está cada cosa</h2>
       <table class="tk"><thead><tr><th>Punto de la propuesta</th><th>Dónde verlo en el sistema</th><th></th></tr></thead><tbody>${propuesta}</tbody></table>`;
+  }
+
+  // ---------- Carga histórica de compras y gastos (2025 – 30-nov-2026) ----------
+  let histFilas = [];
+  const COLS_HISTORICA = ['fecha', 'proveedor', 'nit', 'numero_factura', 'concepto', 'cuenta_gasto', 'valor', 'iva', 'contrapartida', 'enlace'];
+
+  function descargarPlantillaHistorica() {
+    const filas = [
+      COLS_HISTORICA,
+      ['2025-03-10', 'Lanas del Café SAS', '900123456', 'FE-1234', 'Compra de lana para amigurumis', '1405', 119000, 19000, '1105', 'https://drive.google.com/...'],
+    ];
+    const ayuda = [['Columna', 'Qué poner'],
+      ['fecha', 'AAAA-MM-DD, entre 2025-01-01 y 2026-11-30'], ['proveedor', 'Nombre de quien vendió'], ['nit', 'NIT o cédula, sin dígito de verificación'],
+      ['numero_factura', 'Número de factura o documento soporte; si no hay, déjalo vacío'], ['concepto', 'Qué se compró o pagó (obligatorio)'],
+      ['cuenta_gasto', 'Código PUC: 1405 materias primas, 1435 mercancía, 1524 muebles y equipos, 5120 arriendos, 5135 servicios, 5195 gastos diversos, 5105 personal. La contadora confirma.'],
+      ['valor', 'Total pagado en pesos (con IVA incluido; Sara no es responsable de IVA)'], ['iva', 'Solo informativo'],
+      ['contrapartida', 'Código de la cuenta que paga. Vacío = 1105 Caja (efectivo, regla hasta el 30-nov-2026). La contadora puede indicar otra (por ejemplo, aporte de la propietaria).'],
+      ['enlace', 'Enlace https del soporte guardado en el Drive (repositorio contable)']];
+    const libro = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(libro, XLSX.utils.aoa_to_sheet(filas), 'Compras y gastos');
+    XLSX.utils.book_append_sheet(libro, XLSX.utils.aoa_to_sheet(ayuda), 'Instrucciones');
+    XLSX.writeFile(libro, 'LanaRosa_plantilla_carga_historica.xlsx');
+  }
+
+  async function leerArchivoHistorico() {
+    const input = document.getElementById('histArchivo');
+    const vista = document.getElementById('histVista');
+    const archivo = input.files && input.files[0];
+    if (!archivo) return;
+    vista.innerHTML = '<div class="cargando">Leyendo y revisando el archivo...</div>';
+    histFilas = [];
+    try {
+      const libro = XLSX.read(await archivo.arrayBuffer(), { type: 'array', cellDates: true });
+      const hoja = libro.Sheets[libro.SheetNames[0]];
+      const crudo = XLSX.utils.sheet_to_json(hoja, { defval: '', raw: true });
+      const iso = (v) => v instanceof Date ? v.getFullYear() + '-' + String(v.getMonth() + 1).padStart(2, '0') + '-' + String(v.getDate()).padStart(2, '0') : String(v || '').trim().slice(0, 10);
+      const num = (v) => typeof v === 'number' ? v : Number(String(v || '').replace(/[^\d,.-]/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.'));
+      histFilas = crudo.map(r => {
+        const k = {}; Object.keys(r).forEach(c => { k[c.trim().toLowerCase()] = r[c]; });
+        return { fecha: iso(k.fecha), proveedor: String(k.proveedor || '').trim(), nit: String(k.nit || '').trim(), numero_factura: String(k.numero_factura || '').trim(),
+          concepto: String(k.concepto || '').trim(), cuenta_gasto: String(k.cuenta_gasto || '').trim(), valor: num(k.valor), iva: k.iva === '' ? null : num(k.iva),
+          contrapartida: String(k.contrapartida || '').trim(), enlace: String(k.enlace || '').trim() };
+      }).filter(f => f.fecha || f.concepto || f.valor);
+      if (!histFilas.length) { vista.innerHTML = '<div class="cargando">El archivo no tiene filas. Usa la plantilla.</div>'; return; }
+      if (histFilas.length > 500) { vista.innerHTML = '<div class="cargando">Máximo 500 filas por archivo: divídelo.</div>'; return; }
+      const r = await llamarReporteContable('fn_historico_importar', { p_lote: 'vista previa', p_filas: histFilas, p_solo_verificar: true });
+      const errPorFila = {}; (r.errores || []).forEach(e => { errPorFila[e.fila] = e.error; });
+      const total = histFilas.reduce((a, f) => a + (Number(f.valor) || 0), 0);
+      vista.innerHTML = `
+        <div style="font-size:13px;margin-bottom:6px;"><strong>${histFilas.length}</strong> fila(s) · ${formatearMoneda(total)} · ${(r.errores || []).length ? `<strong style="color:var(--rojo-error);">${r.errores.length} con error: corrígelas en el Excel y vuelve a subirlo</strong>` : '<strong style="color:var(--verde-exito);">todas están bien</strong>'}</div>
+        <div style="max-height:320px;overflow:auto;"><table class="tk"><thead><tr><th>#</th><th>Fecha</th><th>Proveedor</th><th>Factura</th><th>Concepto</th><th>Cuenta</th><th class="n">Valor</th><th>Revisión</th></tr></thead><tbody>
+        ${histFilas.map((f, i) => `<tr><td>${i + 1}</td><td>${escaparHtml(f.fecha)}</td><td>${escaparHtml(f.proveedor)}</td><td>${escaparHtml(f.numero_factura)}</td><td>${escaparHtml(f.concepto)}</td><td>${escaparHtml(f.cuenta_gasto)} → ${escaparHtml(f.contrapartida || '1105')}</td><td class="n">${formatearMoneda(f.valor)}</td><td>${errPorFila[i + 1] ? `<span style="color:var(--rojo-error);">${escaparHtml(errPorFila[i + 1])}</span>` : '✅'}</td></tr>`).join('')}
+        </tbody></table></div>
+        ${(r.errores || []).length ? '' : `<div style="margin-top:10px;"><label for="histLote" style="font-size:12px;">Nombre del lote (ej: Compras 2025 T1)</label><input type="text" id="histLote" value="${escaparHtml(archivo.name.replace(/\.[^.]+$/, '').slice(0, 60))}" style="max-width:360px;">
+        <button class="btn-principal" style="width:auto;margin-top:8px;" onclick="pedirConfirmacionBoton(this, '¿Registrar ${histFilas.length} asiento(s) históricos? Pulsa otra vez', registrarLoteHistorico)">Registrar lote</button></div>`}`;
+    } catch (e) {
+      vista.innerHTML = `<div class="cargando">No se pudo leer o revisar el archivo: ${escaparHtml(e.message || String(e))}</div>`;
+    }
+  }
+
+  async function registrarLoteHistorico() {
+    const vista = document.getElementById('histVista');
+    const lote = (document.getElementById('histLote') || {}).value || '';
+    if (!lote.trim()) { mostrarMensaje('mensajePanelContador', 'Escribe el nombre del lote.', 'error'); return; }
+    try {
+      const r = await llamarReporteContable('fn_historico_importar', { p_lote: lote.trim(), p_filas: histFilas, p_solo_verificar: false });
+      if (!r.registrado) { mostrarMensaje('mensajePanelContador', 'No se registró nada: hay filas con error. Vuelve a subir el archivo.', 'error'); return; }
+      histFilas = [];
+      document.getElementById('histArchivo').value = '';
+      vista.innerHTML = `<div style="font-size:13px;"><strong style="color:var(--verde-exito);">✅ Registrados ${r.filas} asiento(s) históricos del lote «${escaparHtml(lote.trim())}».</strong> Los verás en el Libro Diario con origen «histórico».</div>`;
+    } catch (e) {
+      mostrarMensaje('mensajePanelContador', 'No se pudo registrar: ' + (e.message || e), 'error');
+    }
   }
 
   function fechaCortaPanel(f) { return new Date(f + 'T00:00:00').toLocaleDateString('es-CO', { day: 'numeric', month: 'short', year: 'numeric' }); }
