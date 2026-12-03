@@ -287,6 +287,8 @@ Dos chats no deben cambiar `index.html` en la misma zona a la vez.
 ## Lista de chequeo de avances (3-dic-2026)
 - [x] Pantalla «Lista de chequeo de avances» construida y probada (base aplicada; falta fusionar el PR con el sí de Jennifer)
 - [ ] Jennifer/Sara: probarla con un avance real antes del lunes 7-dic y pedir ajustes de textos
+- [x] Arriendo de noviembre prorrateado ($1.500.000, 6 al 30 de nov) y siempre con documento soporte DIAN; agregado a la lista de chequeo
+- [ ] Jennifer/Sara: decidir qué hacer con los $300.000 sobrantes del arriendo del mes 1 (redistribuirlos en la solicitud de cambio del plan)
 - [ ] Cuando se apruebe el cambio del plan: quitar `aviso_avance` de las actividades 2, 10 y 18 y actualizar sus rubros/actividades nuevas
 
 ## Opcionales (Claude, si se pide)
