@@ -905,6 +905,7 @@
   .guias-seccion-n { margin-left:auto; font-size:12px; font-weight:600; opacity:.7; background:var(--rosa-suave); border-radius:999px; padding:2px 10px; }
   .oculto { display: none !important; }
 
+  body.sin-sesion footer { display: none; }
   footer { font-size: 10.5px; color: var(--texto-oscuro); opacity: 0.45; text-align: center; padding: 12px 0 20px; }
 
   /* ===== SOLICITUDES ===== */
@@ -7082,12 +7083,24 @@
     ];
   }
   function claveCumple(pw) { return requisitosClave(pw).every(r => r.ok); }
+  // Mensaje que dice exactamente qué le falta a la contraseña, y marca en rojo ese requisito en la lista.
+  function mensajeFaltanteClave(pw, idLista) {
+    const faltan = requisitosClave(pw).filter(r => !r.ok).map(r => r.texto);
+    const lista = idLista && document.getElementById(idLista);
+    if (lista) {
+      lista.dataset.faltas = '1';
+      lista.querySelectorAll('li').forEach((li, i) => { if (!requisitosClave(pw)[i].ok) { li.style.color = 'var(--rojo-error, #c0392b)'; li.style.fontWeight = '700'; li.style.opacity = 1; } });
+      try { lista.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { /* navegador sin desplazamiento suave */ }
+    }
+    return 'La contraseña todavía no cumple. Te falta: ' + faltan.join('; ') + '.';
+  }
   const TEXTO_REQUISITOS_CLAVE = 'La contraseña debe tener ' + CLAVE_MIN_LARGO + ' o más caracteres, con minúscula, mayúscula, número y símbolo.';
   // Muestra la lista de requisitos con ✓ en vivo debajo del campo.
   function enlazarRequisitosClave(idInput, idLista) {
     const input = document.getElementById(idInput), lista = document.getElementById(idLista);
     if (!input || !lista) return;
     const pintar = () => {
+      lista.dataset.faltas = '';
       lista.innerHTML = requisitosClave(input.value).map(r => `<li style="color:${r.ok ? 'var(--verde-exito)' : 'inherit'};opacity:${r.ok ? 1 : 0.75};"><span aria-hidden="true">${r.ok ? '✓' : '○'}</span> ${r.texto}<span class="sr-only"> ${r.ok ? '(cumple)' : '(falta)'}</span></li>`).join('');
     };
     input.removeEventListener('input', input._pintarReq || (() => {}));
@@ -7174,8 +7187,8 @@
     const nueva = document.getElementById('inputNuevaClave').value;
     const repite = document.getElementById('inputNuevaClave2').value;
     ocultarMensaje('mensajeNuevaClave');
-    if (!claveCumple(nueva)) { mostrarMensaje('mensajeNuevaClave', TEXTO_REQUISITOS_CLAVE, 'error'); return; }
-    if (nueva !== repite) { mostrarMensaje('mensajeNuevaClave', 'Las dos contraseñas no son iguales.', 'error'); return; }
+    if (!claveCumple(nueva)) { mostrarMensaje('mensajeNuevaClave', mensajeFaltanteClave(nueva, 'reqNuevaClave'), 'error'); return; }
+    if (nueva !== repite) { mostrarMensaje('mensajeNuevaClave', 'Las dos contraseñas no son iguales.', 'error'); try { document.getElementById('mensajeNuevaClave').scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { } return; }
     const { data } = await supabaseClient.auth.getSession();
     if (!data || !data.session) { mostrarMensaje('mensajeNuevaClave', 'El enlace ya venció o ya se usó. Vuelve a entrar y pide uno nuevo con "¿Se te olvidó la contraseña?".', 'error'); return; }
     const btn = document.getElementById('btnGuardarNuevaClave');
@@ -18107,7 +18120,7 @@
     ocultarMensaje('mensajeCrearUsuario');
 
     if (!nombre || !correo || !password) { mostrarMensaje('mensajeCrearUsuario', 'Completa nombre, correo y contraseña temporal.', 'error'); return; }
-    if (!claveCumple(password)) { mostrarMensaje('mensajeCrearUsuario', TEXTO_REQUISITOS_CLAVE, 'error'); return; }
+    if (!claveCumple(password)) { mostrarMensaje('mensajeCrearUsuario', mensajeFaltanteClave(password, 'reqNuevoUsuarioClave'), 'error'); return; }
 
     const btn = document.getElementById('btnCrearUsuario');
     btn.disabled = true;
@@ -18585,7 +18598,7 @@
     ocultarMensaje('mensajeMiPassword');
 
     if (!actual || !nueva) { mostrarMensaje('mensajeMiPassword', 'Escribe tu contraseña actual y la nueva.', 'error'); return; }
-    if (!claveCumple(nueva)) { mostrarMensaje('mensajeMiPassword', TEXTO_REQUISITOS_CLAVE, 'error'); return; }
+    if (!claveCumple(nueva)) { mostrarMensaje('mensajeMiPassword', mensajeFaltanteClave(nueva, 'reqMiPerfilClave'), 'error'); return; }
 
     // Verificar la contraseña actual reautenticando antes de cambiarla
     const { error: errorReauth } = await supabaseClient.auth.signInWithPassword({ email: sesionActual.email, password: actual });
