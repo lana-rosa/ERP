@@ -279,7 +279,7 @@ Dos chats no deben cambiar `index.html` en la misma zona a la vez.
 - [x] Listado de datos y documentos de la nómina del mes 1 (3 personas + contador): `docs/fondo-emprender/listado-datos-y-documentos-nomina-mes-1.md`
 - [x] Caja de compensación de las 3 personas: **Confa** (anotada en el ERP el 3-dic)
 - [x] Afiliaciones de las 3 personas registradas en el ERP (3-dic): EPS y ARL Sura, caja Confa, cesantías Protección, pensión Colpensiones (Sara y Manuela) y Protección (Jennifer)
-- [ ] Sara: confirmar que todas quedaron afiliadas desde el 1-dic y reunir los certificados y documentos del listado; falta vincular a cada persona con su ficha de tercero (la usa la nómina electrónica)
+- [ ] Sara: confirmar que todas quedaron afiliadas desde el 1-dic y reunir los certificados y documentos del listado; fichas de tercero (las usa la nómina electrónica): vinculadas Sara (ficha de proveedor con NIT, el nombre difiere del registro de empleado: revisar) y Jennifer (ficha de cliente); **falta Manuela**: crear su ficha exige registrar que autorizó el tratamiento de sus datos (fecha y medio), dato que debe dar Sara
 - [x] Empleados del ERP corregidos (3-dic-2026, con la respuesta de Sara: ella indefinido): 3 personas a salario mínimo con ingreso 1-dic-2026; los 2 empleados a término fijo hasta el 30-nov-2027; Sara indefinida. No había liquidaciones, períodos ni pagos de nómina registrados
 - [ ] Contador (Oscar): confirmar tarifas y si aplica la exoneración del art. 114-1 (salud, SENA, ICBF) en el SIMPLE; firmar la planilla de nómina
 - [ ] Sara: corregir en el ERP los empleados (hoy 3 como indefinido desde 1-ago; real: 2 a término fijo desde 1-dic) antes de liquidar diciembre
