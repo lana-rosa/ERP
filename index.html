@@ -3936,7 +3936,6 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
 <div id="pantallaUsuarios" class="oculto contenido">
   <div class="filtro-tipo" style="margin-bottom:16px;">
     <button class="chip-filtro activo" onclick="mostrarPantallaUsuarios()">👥 Usuarios y permisos</button>
-    <button class="chip-filtro" onclick="mostrarPantallaCederPermisos()">🔑 Ceder permisos de administrador</button>
   </div>
   <div class="page-header">
     <h1>👥 Usuarios y permisos</h1>
@@ -4556,43 +4555,6 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
 </div>
 
 <!-- ===== PANTALLA: CEDER PERMISOS DE ADMINISTRADOR ===== -->
-<div id="pantallaCederPermisos" class="oculto contenido">
-  <div class="filtro-tipo" style="margin-bottom:16px;">
-    <button class="chip-filtro" onclick="mostrarPantallaUsuarios()">👥 Usuarios y permisos</button>
-    <button class="chip-filtro activo" onclick="mostrarPantallaCederPermisos()">🔑 Ceder permisos de administrador</button>
-  </div>
-  <div class="page-header">
-    <h1>🔑 Ceder permisos de administrador</h1>
-    <div class="subtitulo">Para incapacidad, licencia, vacaciones (temporal) o renuncia (permanente). Por seguridad, esto exige tu contraseña.</div>
-  </div>
-  <div class="panel" style="max-width:480px;">
-    <label for="cederUsuarioDestino">¿A quién le cedes los permisos?</label>
-    <select id="cederUsuarioDestino"><option value="">Cargando usuarios...</option></select>
-
-    <label for="cederTipo" style="margin-top:14px;">Tipo de cesión</label>
-    <select id="cederTipo" onchange="cambiarTipoCesionPermisos()">
-      <option value="temporal">Temporal (incapacidad, licencia, vacaciones)</option>
-      <option value="permanente">Permanente (renuncia)</option>
-    </select>
-
-    <div id="bloqueCederFecha">
-      <label for="cederFechaFin">¿Hasta qué fecha?</label>
-      <input type="date" id="cederFechaFin">
-    </div>
-
-    <label id="labelCederDesactivar" class="oculto" style="display:flex;align-items:center;gap:8px;margin-top:14px;font-weight:400;">
-      <input type="checkbox" id="cederDesactivarMiCuenta" style="width:auto;">
-      <span>Además, desactivar mi propia cuenta (marca esto solo si ya no vas a seguir trabajando aquí)</span>
-    </label>
-
-    <label for="cederPasswordConfirmacion" style="margin-top:14px;">Tu contraseña <span style="font-size:10px;opacity:0.6;">(obligatoria para confirmar)</span></label>
-    <input type="password" id="cederPasswordConfirmacion" placeholder="Escribe tu contraseña actual">
-
-    <button class="btn-principal" style="background:var(--rojo-error);" onclick="confirmarCederPermisos()">Ceder permisos de administrador</button>
-    <div class="mensaje" id="mensajeCederPermisos"></div>
-  </div>
-</div>
-
 <!-- ===== PANTALLA: TRAZABILIDAD DEL SISTEMA ===== -->
 <!-- ===== PANTALLA: REINICIO ANTES DE PRODUCCIÓN ===== -->
 <!-- ===== PANTALLA: COPIA DE SEGURIDAD ===== -->
@@ -6833,7 +6795,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
     // SEGURIDAD: sin sesión solo se puede ver el inicio de sesión (o la pantalla de "cargando").
     if (!sesionActual && idPantalla !== 'pantallaCargando') idPantalla = 'pantallaLogin';
     document.body.classList.toggle('sin-sesion', !sesionActual);
-    const pantallas = ['pantallaActividadEquipo', 'pantallaLogin', 'pantallaInicio', 'pantallaModulo', 'pantallaContabilidadImpuestos', 'pantallaCargando', 'pantallaAbrirTurno', 'pantallaTurnoActivo', 'pantallaVentas', 'pantallaInventario', 'pantallaConsumoTaller', 'pantallaOrdenesProduccion', 'pantallaKardexEtapas', 'pantallaInventarioGlobal', 'pantallaGuiasUsuario', 'pantallaFacturacionElectronica', 'pantallaServiciosDian', 'pantallaCorreoEmpresa', 'pantallaSolicitudes', 'pantallaAjusteStock', 'pantallaHistorial', 'pantallaReportes', 'pantallaPagosPendientes', 'pantallaReportesFinancieros', 'pantallaCosteoReal', 'pantallaIndicadores', 'pantallaPresupuestoEmpresa', 'pantallaPedidosCanal', 'pantallaPedidosCrm', 'pantallaNomina', 'pantallaTalentoHumano', 'pantallaCalendario', 'pantallaFeEstado', 'pantallaFeConfig', 'pantallaFeCalendario', 'pantallaFeDocumentos', 'pantallaFeChecklist', 'pantallaFePresupuesto', 'pantallaFeIndicadores', 'pantallaUsuarios', 'pantallaApariencia', 'pantallaMiPerfil', 'pantallaCederPermisos', 'pantallaTrazabilidad', 'pantallaClientes', 'pantallaOportunidades', 'pantallaProveedores', 'pantallaCodigosDescuento', 'pantallaTarifasEnvio', 'pantallaEtiquetas', 'pantallaReinicioProduccion', 'pantallaFidelizacion', 'pantallaTransferirStock', 'pantallaCopiaSeguridad', 'pantallaDashboardContable', 'pantallaPanelContador', 'pantallaAsistenteFinanciero', 'pantallaHonorariosTejedoras', 'pantallaEstadosFinancieros', 'pantallaDashboard', 'pantallaCuentasPendientes', 'pantallaActivosFijos', 'pantallaConciliacion', 'pantallaTransferenciasInternas', 'pantallaCotizaciones', 'pantallaNotasCD', 'pantallaOrdenesCompra', 'pantallaAutorizacionesCompra', 'pantallaListasPrecios', 'pantallaConfigAlertas', 'pantallaDocumentosEmpresa', 'pantallaCerrarTurno', 'pantallaDatosEmpresa', 'pantallaPoliticasLegales', 'pantallaLogoEmpresa', 'pantallaRosinaImagenes', 'pantallaResenasWeb', 'pantallaTextosWeb', 'pantallaPaypalConfig', 'pantallaMiProduccion', 'pantallaInformeCostos', 'pantallaReglasPrecios'];
+    const pantallas = ['pantallaActividadEquipo', 'pantallaLogin', 'pantallaInicio', 'pantallaModulo', 'pantallaContabilidadImpuestos', 'pantallaCargando', 'pantallaAbrirTurno', 'pantallaTurnoActivo', 'pantallaVentas', 'pantallaInventario', 'pantallaConsumoTaller', 'pantallaOrdenesProduccion', 'pantallaKardexEtapas', 'pantallaInventarioGlobal', 'pantallaGuiasUsuario', 'pantallaFacturacionElectronica', 'pantallaServiciosDian', 'pantallaCorreoEmpresa', 'pantallaSolicitudes', 'pantallaAjusteStock', 'pantallaHistorial', 'pantallaReportes', 'pantallaPagosPendientes', 'pantallaReportesFinancieros', 'pantallaCosteoReal', 'pantallaIndicadores', 'pantallaPresupuestoEmpresa', 'pantallaPedidosCanal', 'pantallaPedidosCrm', 'pantallaNomina', 'pantallaTalentoHumano', 'pantallaCalendario', 'pantallaFeEstado', 'pantallaFeConfig', 'pantallaFeCalendario', 'pantallaFeDocumentos', 'pantallaFeChecklist', 'pantallaFePresupuesto', 'pantallaFeIndicadores', 'pantallaUsuarios', 'pantallaApariencia', 'pantallaMiPerfil', 'pantallaTrazabilidad', 'pantallaClientes', 'pantallaOportunidades', 'pantallaProveedores', 'pantallaCodigosDescuento', 'pantallaTarifasEnvio', 'pantallaEtiquetas', 'pantallaReinicioProduccion', 'pantallaFidelizacion', 'pantallaTransferirStock', 'pantallaCopiaSeguridad', 'pantallaDashboardContable', 'pantallaPanelContador', 'pantallaAsistenteFinanciero', 'pantallaHonorariosTejedoras', 'pantallaEstadosFinancieros', 'pantallaDashboard', 'pantallaCuentasPendientes', 'pantallaActivosFijos', 'pantallaConciliacion', 'pantallaTransferenciasInternas', 'pantallaCotizaciones', 'pantallaNotasCD', 'pantallaOrdenesCompra', 'pantallaAutorizacionesCompra', 'pantallaListasPrecios', 'pantallaConfigAlertas', 'pantallaDocumentosEmpresa', 'pantallaCerrarTurno', 'pantallaDatosEmpresa', 'pantallaPoliticasLegales', 'pantallaLogoEmpresa', 'pantallaRosinaImagenes', 'pantallaResenasWeb', 'pantallaTextosWeb', 'pantallaPaypalConfig', 'pantallaMiProduccion', 'pantallaInformeCostos', 'pantallaReglasPrecios'];
     pantallas.forEach(id => document.getElementById(id).classList.add('oculto'));
     document.getElementById(idPantalla).classList.remove('oculto');
     // Sidebar y margen según pantalla
@@ -18639,71 +18601,6 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
   // ============================================================
   // CEDER PERMISOS DE ADMINISTRADOR
   // ============================================================
-  async function mostrarPantallaCederPermisos() {
-    mostrarPantalla('pantallaCederPermisos');
-    ocultarMensaje('mensajeCederPermisos');
-    document.getElementById('cederPasswordConfirmacion').value = '';
-    document.getElementById('cederTipo').value = 'temporal';
-    cambiarTipoCesionPermisos();
-
-    const select = document.getElementById('cederUsuarioDestino');
-    select.innerHTML = '<option value="">Cargando...</option>';
-    const resp = await fetch(WORKER_URL + '/api/pos/usuarios', { headers: { Authorization: 'Bearer ' + sesionActual.token } });
-    if (!resp.ok) { select.innerHTML = '<option value="">No se pudo cargar</option>'; return; }
-    const { usuarios } = await resp.json();
-    const otros = (usuarios || []).filter(u => u.user_id !== sesionActual.userId && u.activo);
-    select.innerHTML = otros.length
-      ? otros.map(u => `<option value="${u.user_id}">${escaparHtml(u.nombre_completo || 'Sin nombre')} (${escaparHtml(u.correo || '')})</option>`).join('')
-      : '<option value="">No hay otros usuarios activos</option>';
-  }
-
-  function cambiarTipoCesionPermisos() {
-    const tipo = document.getElementById('cederTipo').value;
-    document.getElementById('bloqueCederFecha').classList.toggle('oculto', tipo !== 'temporal');
-    document.getElementById('labelCederDesactivar').classList.toggle('oculto', tipo !== 'permanente');
-  }
-
-  async function confirmarCederPermisos() {
-    const userIdDestino = document.getElementById('cederUsuarioDestino').value;
-    const tipo = document.getElementById('cederTipo').value;
-    const fechaFin = document.getElementById('cederFechaFin').value;
-    const desactivarPropia = document.getElementById('cederDesactivarMiCuenta').checked;
-    const password = document.getElementById('cederPasswordConfirmacion').value;
-    ocultarMensaje('mensajeCederPermisos');
-
-    if (!userIdDestino) { mostrarMensaje('mensajeCederPermisos', 'Elige a quién le cedes los permisos.', 'error'); return; }
-    if (tipo === 'temporal' && !fechaFin) { mostrarMensaje('mensajeCederPermisos', 'Escribe hasta qué fecha dura la cesión.', 'error'); return; }
-    if (!password) { mostrarMensaje('mensajeCederPermisos', 'Debes escribir tu contraseña para confirmar.', 'error'); return; }
-
-    const nombreDestino = document.getElementById('cederUsuarioDestino').selectedOptions[0]?.textContent || 'esta persona';
-    const mensajeConfirmacion = tipo === 'temporal'
-      ? `¿Confirmas ceder los permisos de administrador a ${nombreDestino} hasta el ${fechaFin}?`
-      : `¿Confirmas ceder PERMANENTEMENTE los permisos de administrador a ${nombreDestino}? Esta acción no se revierte sola.`;
-    const confirmado = await pedirConfirmacionModal(mensajeConfirmacion, 'Sí, ceder permisos');
-    if (!confirmado) return;
-
-    // Verificación obligatoria de la contraseña antes de ejecutar la cesión
-    const { error: errorReauth } = await supabaseClient.auth.signInWithPassword({ email: sesionActual.email, password });
-    if (errorReauth) { mostrarMensaje('mensajeCederPermisos', 'Tu contraseña no es correcta. No se hizo ningún cambio.', 'error'); return; }
-
-    const resp = await fetch(WORKER_URL + '/api/pos/usuarios/ceder-permisos-admin', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + sesionActual.token },
-      body: JSON.stringify({ user_id_destino: userIdDestino, tipo, fecha_fin: fechaFin || null, desactivar_propia_cuenta: desactivarPropia })
-    });
-    const datos = await resp.json();
-    if (!resp.ok) { mostrarMensaje('mensajeCederPermisos', datos.error || 'No se pudo completar la cesión.', 'error'); return; }
-
-    if (datos.cuenta_propia_desactivada) {
-      mostrarMensaje('mensajeCederPermisos', '✅ Permisos cedidos correctamente. Tu propia cuenta quedó desactivada, como marcaste. Se cerrará tu sesión ahora.', 'exito');
-      setTimeout(() => cerrarSesion(), 2500);
-      return;
-    }
-
-    mostrarMensaje('mensajeCederPermisos', '✅ Permisos cedidos correctamente.', 'exito');
-    document.getElementById('cederPasswordConfirmacion').value = '';
-  }
-
   // ============================================================
   // TRAZABILIDAD DEL SISTEMA
   // ============================================================
