@@ -14,7 +14,7 @@ Datos dados por Sara: **2 empleados con contrato a término fijo de 1 año, sala
 | Intereses sobre cesantías (12 % de las cesantías) | $19.992 |
 | Vacaciones (4,17 % sobre salario) | $73.013 |
 | **Total por empleado por mes** | **$2.715.490** |
-Salud empleador, SENA e ICBF en $0 por exoneración del art. 114-1 del Estatuto Tributario (la tabla `nomina_exoneracion_114_1` del ERP está vacía y `nomina_aportes_vigencia` trae 8,5 % / 2 % / 3 %: **hay que confirmar con el contador** si la exoneración aplica a Sara como persona natural con 2 o más trabajadores y en el SIMPLE). Si NO aplicara: +$236.372 por empleado (salud $148.827, SENA $35.018, ICBF $52.527) = $2.951.862. La dotación ($300.000 al año, tres entregas) no se da en los primeros meses (exige 3 meses de servicio), por eso no está.
+Salud empleador, SENA e ICBF en $0 por exoneración del art. 114-1 del Estatuto Tributario (la tabla `nomina_exoneracion_114_1` del ERP está vacía y `nomina_aportes_vigencia` trae 8,5 % / 2 % / 3 %: **hay que confirmar con la contadora (Ana Marcela Rodríguez, que reemplazó a Oscar)** si la exoneración aplica a Sara como persona natural con 2 o más trabajadores en el régimen ordinario; Contabilidad aclaró el 3-dic-2026 que Sara NO está en el SIMPLE). Si NO aplicara: +$236.372 por empleado (salud $148.827, SENA $35.018, ICBF $52.527) = $2.951.862. La dotación ($300.000 al año, tres entregas) no se da en los primeros meses (exige 3 meses de servicio), por eso no está.
 
 ## Total del mes (diciembre 2026, mes completo) — Sara confirmó (3-dic): va como una persona más
 | | Caso base | Si no hay exoneración |
@@ -38,7 +38,7 @@ El plan solo cubre 4 meses y los contratos duran 12: la nómina de los otros 8 m
 
 ## Dos cosas por confirmar antes de pedir
 1. **¿Se puede pagar con recursos del Fondo el salario de la propia emprendedora?** El Instructivo y el PROC-E-001 no lo prohíben ni lo mencionan; preguntarlo a la interventora. Además, si la empresa es una persona natural, no puede tener contrato laboral consigo misma: el contador debe confirmar cómo se vincula Sara (contrato laboral solo si hay persona jurídica).
-2. **Exoneración de salud, SENA e ICBF** (art. 114-1) en el SIMPLE: confirmar con el contador; cambia $236.372 por persona al mes.
+2. **Exoneración de salud, SENA e ICBF** (art. 114-1) como persona natural en el régimen ordinario (no SIMPLE): confirmar con la contadora Ana Marcela Rodríguez; cambia $236.372 por persona al mes.
 
 ## Qué pide el Instructivo (1.3)
 **Mes 1, empleados (1.3.1):** planilla de nómina firmada por la empresaria y el contador; contratos laborales firmados; cédulas; hojas de vida y soportes de estudio y experiencia; afiliaciones a salud, pensión, ARL y caja (formulario con sello de radicación y certificado de afiliación); preliquidación de la planilla de aportes de seguridad social.

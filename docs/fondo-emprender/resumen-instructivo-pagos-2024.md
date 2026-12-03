@@ -6,7 +6,7 @@ Archivo: `2024-instructivo-pagos.pdf`. Sigue siendo el documento **oficial** par
 |---|---|---|
 | Actas de seguimiento del Centro de Desarrollo Empresarial SENA | 5 días hábiles **después de cada visita** (no son mensuales) | 1.4.1 |
 | Informe bimestral para la interventoría (formato de la plataforma) | según cronograma que fija la interventora y se acuerda en la primera visita | 1.4.2 |
-| Declaraciones tributarias (retefuente, IVA, ICA, exógena, renta, anticipos bimestrales del SIMPLE, etc.) | 5 días hábiles **después del vencimiento** de cada una; sanciones con recursos propios; si no aplica, certificado de no obligatoriedad del contador | 1.4.4 |
+| Declaraciones tributarias (retefuente, IVA, ICA, exógena, renta, anticipos bimestrales del SIMPLE, etc.; ojo: Sara NO está en el SIMPLE, está en el régimen ordinario) | 5 días hábiles **después del vencimiento** de cada una; sanciones con recursos propios; si no aplica, certificado de no obligatoriedad del contador | 1.4.4 |
 | Información contable mensual: estados financieros (situación y resultados), libro diario y mayor, extractos y conciliaciones bancarias | dentro de los **15 días calendario del mes siguiente** | 1.4.9 |
 | Informe anual contable al 31 de diciembre (notas, libros, inventario, conciliaciones) | con corte al 31-dic del año anterior | 1.4.9 |
 | Producción (informe único de producción y costos + cantidades y costos por producto; meses en cero con justificación) | primeros 5 días del mes siguiente | 1.5 |
