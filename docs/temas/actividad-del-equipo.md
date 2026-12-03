@@ -27,6 +27,10 @@
 - Base (migración `actividad_usuarios_fase4_lectura`): `fn_actividad_filtros()` y `fn_actividad_resumen_dia(date)` (security definer; error si no es administradora). La lista lee `actividad_usuarios` directo (RLS solo administradora). Exportar a Excel queda anotado como acción «exportar».
 - Ya hay datos reales: los ingresos de Jennifer y Sara de hoy aparecen desde la fase 3.
 
+## Fase 5 (hecha)
+- **Conservación 2 años:** `interno.depurar_actividad(2)` (única forma de borrar; deja anotado cuántos borró) con tarea `depurar-actividad-usuarios` (pg_cron, día 1 a las 08:20 UTC = 3:20 a. m. Colombia). Probado con rollback: borra lo de más de 2 años, conserva lo reciente, el borrado directo sigue bloqueado.
+- **Aviso a las colaboradoras:** textos para la abogada y la autorización de datos en `docs/temas/actividad-aviso-colaboradoras.md` (borrador; pendiente de revisión legal y de coordinar con el Chat 9 Personal). Aviso en la pantalla de entrada: propuesto, no aplicado.
+
 ## Pendiente
 - **Fase 2 (hecha, ver arriba):** triggers en ventas y pagos, anulaciones/devoluciones, inventario y ajustes, compras y gastos, pedidos, facturas DIAN, empleados y nómina (sin salarios), solicitudes de ausencia (sin motivo), Fondo Emprender, códigos de autorización (sin el código), documentos.
 - **Fase 3:** ingresos y salidas desde `auth.audit_log_entries` + «cerrada por inactividad» / «entró con Google».
