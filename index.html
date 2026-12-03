@@ -35920,7 +35920,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
         const fecha = new Date(e.fecha_inicio).toLocaleDateString('es-CO', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'America/Bogota' });
         return `<div style="font-size:12.5px;padding:4px 0;color:${urgente ? 'var(--rojo-error)' : '#856404'};"><strong>${escaparHtml(e.titulo.replace('🏦 Entrega Fondo Emprender — ', ''))}</strong> — ${fecha} (${cuando}) <button class="btn-mini editar" style="padding:2px 8px;font-size:11px;" onclick="marcarEntregaFondo('${e.id}')">Marcar entregada</button></div>`;
       }).join('')}
-      <button class="btn-mini editar" style="margin-top:6px;" onclick="descargarCalendarioFondoIcs()">📅 Descargar para Google Calendar (.ics)</button>
+      <button class="btn-mini editar" style="margin-top:6px;" onclick="abrirMiGoogleCalendar()">📅 Ver en mi Google Calendar</button>
     </div>`;
     cont.style.display = 'block';
   }
@@ -35931,19 +35931,11 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
     cargarAvisoEntregasFondo();
   }
 
-  // Archivo .ics (se importa en Google Calendar: Configuración > Importar). Cada entrega trae aviso 2 días antes.
-  async function descargarCalendarioFondoIcs() {
-    const { data, error } = await supabaseClient.rpc('fn_entregas_fondo_proximas', { p_dias: 400 });
-    if (error || !data || !data.length) { alert('No hay entregas pendientes para exportar.'); return; }
-    const esc = (t) => String(t || '').replace(/\\/g, '\\\\').replace(/[,;]/g, (m) => '\\' + m).replace(/\r?\n/g, '\\n');
-    const ts = (f) => new Date(f).toISOString().replace(/[-:]|\.\d{3}/g, '');
-    const lineas = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Lana Rosa ERP//Entregas Fondo Emprender//ES', 'CALSCALE:GREGORIAN'];
-    data.forEach(e => lineas.push('BEGIN:VEVENT', `UID:entrega-fondo-${e.id}@lanarosa`, `DTSTAMP:${ts(new Date())}`, `DTSTART:${ts(e.fecha_inicio)}`, `DTEND:${ts(e.fecha_fin || e.fecha_inicio)}`,
-      `SUMMARY:${esc(e.titulo)}`, `DESCRIPTION:${esc(e.descripcion)}`, 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Entrega del Fondo Emprender en 2 dias', 'TRIGGER:-P2D', 'END:VALARM', 'END:VEVENT'));
-    lineas.push('END:VCALENDAR');
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([lineas.join('\r\n')], { type: 'text/calendar;charset=utf-8' }));
-    a.download = 'entregas-fondo-emprender.ics'; document.body.appendChild(a); a.click(); a.remove();
+  // Lleva a Mi perfil → Google Calendar (suscripción que se actualiza sola; incluye las entregas del Fondo Emprender).
+  async function abrirMiGoogleCalendar() {
+    await mostrarPantallaMiPerfil();
+    const pestana = [...document.querySelectorAll('[data-subtab-btn="miPerfil"]')].find(b => /Google Calendar/.test(b.textContent));
+    if (pestana) pestana.click();
   }
 
   function mostrarInicioModulos() {
