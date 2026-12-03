@@ -7188,6 +7188,7 @@
       cerrar: () => cerrarSesion(),
       pendientes: () => obtenerColaOffline().length,
       enviarPendientes: () => sincronizarVentasOfflinePendientes(),
+      registrarInactividad: () => supabaseClient.rpc('fn_registrar_actividad', { p_accion: 'salir', p_detalle: 'Sesión cerrada por inactividad (15 min)' }),
       alCerrarOtraPestana: () => { if (sesionActual) cerrarSesion(); },
     });
   }

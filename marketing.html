@@ -206,6 +206,7 @@
       haySesion: function () { try { return Object.keys(localStorage).some(function (k) { return /^sb-.*-auth-token$/.test(k); }); } catch (e) { return false; } },
       cerrar: async function () { await sb.auth.signOut(); salirALaPortada(); },
       pendientes: function () { return 0; },
+      registrarInactividad: function () { return sb.rpc('fn_registrar_actividad', { p_accion: 'salir', p_detalle: 'Sesión cerrada por inactividad (15 min)', p_modulo: 'Marketing' }); },
       alCerrarOtraPestana: salirALaPortada,
     });
   }

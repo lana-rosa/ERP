@@ -62,6 +62,7 @@
     }
     ocultarAviso();
     try { localStorage.setItem(CLAVE_CIERRE, String(ahora())); } catch (e) { }
+    try { if (cfg.registrarInactividad) await cfg.registrarInactividad(); } catch (e) { /* el registro nunca impide cerrar */ }
     try { await cfg.cerrar(); } catch (e) { /* aunque falle, la pantalla vuelve a la entrada */ }
   }
 
