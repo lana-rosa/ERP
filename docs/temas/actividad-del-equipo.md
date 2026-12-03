@@ -22,6 +22,11 @@
 - **Revertir:** `drop trigger actividad_sesion_ingreso on auth.sessions; drop trigger actividad_sesion_salida on auth.sessions;`
 - **Límite:** «salir» también se anota cuando Supabase borra una sesión vencida o rotada; el motivo exacto solo se sabe cuando es por inactividad (lo manda la app).
 
+## Fase 4 (pantalla, `sw.js` v124)
+- Configuración → «🕵️ Actividad del equipo» (solo administradoras; botón `nav-actividad-equipo`). Pestañas: **Movimientos** (filtros persona, módulo, acción, fecha y hora desde/hasta en hora de Colombia; lista paginada de 25 con detalle desplegable; Excel de hasta 5.000 movimientos) y **Resumen del día** (por persona: primer ingreso, último movimiento, ingresos, acciones).
+- Base (migración `actividad_usuarios_fase4_lectura`): `fn_actividad_filtros()` y `fn_actividad_resumen_dia(date)` (security definer; error si no es administradora). La lista lee `actividad_usuarios` directo (RLS solo administradora). Exportar a Excel queda anotado como acción «exportar».
+- Ya hay datos reales: los ingresos de Jennifer y Sara de hoy aparecen desde la fase 3.
+
 ## Pendiente
 - **Fase 2 (hecha, ver arriba):** triggers en ventas y pagos, anulaciones/devoluciones, inventario y ajustes, compras y gastos, pedidos, facturas DIAN, empleados y nómina (sin salarios), solicitudes de ausencia (sin motivo), Fondo Emprender, códigos de autorización (sin el código), documentos.
 - **Fase 3:** ingresos y salidas desde `auth.audit_log_entries` + «cerrada por inactividad» / «entró con Google».
