@@ -284,6 +284,11 @@ Dos chats no deben cambiar `index.html` en la misma zona a la vez.
 - [ ] Contador: propuesta con comparación de 3 contadores, contrato, tarjeta profesional, antecedentes de la Junta Central de Contadores (máx. 90 días), afiliación independiente y ARL a nombre de la empresa
 - [ ] Sara: certificación bancaria y carta a la interventoría si los aportes se giran desde su cuenta y no desde una cuenta de persona jurídica
 
+## Lista de chequeo de avances (3-dic-2026)
+- [x] Pantalla «Lista de chequeo de avances» construida y probada (base aplicada; falta fusionar el PR con el sí de Jennifer)
+- [ ] Jennifer/Sara: probarla con un avance real antes del lunes 7-dic y pedir ajustes de textos
+- [ ] Cuando se apruebe el cambio del plan: quitar `aviso_avance` de las actividades 2, 10 y 18 y actualizar sus rubros/actividades nuevas
+
 ## Opcionales (Claude, si se pide)
 - [ ] Enlazar soporte de compras a crédito
 - [ ] Soporte para facturas manuales antiguas

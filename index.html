@@ -1304,6 +1304,7 @@
         <button class="nav-btn" onclick="mostrarPantallaFeEstado()"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="2.5" width="8" height="19" rx="3"/><circle cx="12" cy="7" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="12" cy="17" r="1.2"/></svg></span> Estado del proyecto</button>
         <button class="nav-btn" onclick="mostrarPantallaFeCalendario()"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg></span> Calendario de entregables</button>
         <button class="nav-btn" onclick="mostrarPantallaFeDocumentos()"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7V3Z"/><path d="M14 3v5h5M10 15l2 2 4-4"/></svg></span> Validar documentos</button>
+        <button class="nav-btn" onclick="mostrarPantallaFeChecklist()"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8l1.5 1.5L12 7M8 14l1.5 1.5L12 13M14 9h3M14 15h3"/></svg></span> Lista de chequeo de avances</button>
         <button class="nav-btn" onclick="mostrarPantallaFePresupuesto()"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5h4a1.5 1.5 0 0 1 0 3h-3a1.5 1.5 0 0 0 0 3H15"/></svg></span> Ejecución presupuestal</button>
         <button class="nav-btn" onclick="mostrarPantallaFeIndicadores()"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4-6"/></svg></span> Indicadores de cumplimiento</button>
         <button class="nav-btn" onclick="mostrarPantallaFeConfig()"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></span> Configuración del proyecto</button>
@@ -6019,6 +6020,42 @@
 </div>
 
 <!-- ===== FONDO EMPRENDER: CALENDARIO DE ENTREGABLES ===== -->
+<div id="pantallaFeChecklist" class="oculto contenido">
+  <div class="page-header">
+    <h1>✅ Lista de chequeo de avances</h1>
+    <div class="subtitulo">Prepara cada avance antes de subirlo a la plataforma del Fondo Emprender. <strong>Se sube COMPLETO de una sola vez, hasta el día 7 de cada mes.</strong> Solo se pueden preparar el mes actual y los meses vencidos, nunca meses futuros.</div>
+  </div>
+  <div id="chkResumen" style="font-size:12.5px;margin-bottom:10px;"></div>
+  <div class="mensaje" id="mensajeChkFe"></div>
+  <div class="grilla-2" style="align-items:start;">
+    <div class="panel no-exportar">
+      <h2>1. ¿Qué avance vas a preparar?</h2>
+      <label for="chkActividad">Actividad del plan operativo</label>
+      <select id="chkActividad" onchange="chkCambioActividad()"></select>
+      <div id="chkBloqueRubro" class="oculto">
+        <label for="chkRubro">¿Qué vas a pedir?</label>
+        <select id="chkRubro" onchange="chkVerLista(false)">
+          <option value="nomina">Nómina de empleados</option>
+          <option value="contador">Honorarios del contador</option>
+          <option value="prestacion_servicios">Otra prestación de servicios</option>
+        </select>
+      </div>
+      <label for="chkMes">Mes del plan</label>
+      <select id="chkMes" onchange="chkCambioActividad()"></select>
+      <label for="chkProveedor">Proveedor (opcional)</label>
+      <input type="text" id="chkProveedor" placeholder="Nombre del proveedor elegido">
+      <label for="chkMonto">Monto a pedir (COP)</label>
+      <input type="number" id="chkMonto" min="0" step="1" onchange="chkVerLista(true)">
+      <div id="chkMontoPlan" style="font-size:11px;opacity:.7;margin-top:2px;"></div>
+      <button class="btn-principal" style="margin-top:10px;" onclick="chkVerLista(false)">Ver lista de documentos</button>
+    </div>
+    <div class="panel no-exportar">
+      <h2>Avances guardados</h2>
+      <div id="chkGuardados" style="font-size:12.5px;"></div>
+    </div>
+  </div>
+  <div id="chkLista" style="margin-top:14px;"></div>
+</div>
 <div id="pantallaFeCalendario" class="oculto contenido">
   <div class="page-header">
     <h1>📅 Calendario de entregables</h1>
@@ -6706,7 +6743,7 @@
     // SEGURIDAD: sin sesión solo se puede ver el inicio de sesión (o la pantalla de "cargando").
     if (!sesionActual && idPantalla !== 'pantallaCargando') idPantalla = 'pantallaLogin';
     document.body.classList.toggle('sin-sesion', !sesionActual);
-    const pantallas = ['pantallaLogin', 'pantallaInicio', 'pantallaModulo', 'pantallaContabilidadImpuestos', 'pantallaCargando', 'pantallaAbrirTurno', 'pantallaTurnoActivo', 'pantallaVentas', 'pantallaInventario', 'pantallaConsumoTaller', 'pantallaOrdenesProduccion', 'pantallaKardexEtapas', 'pantallaInventarioGlobal', 'pantallaGuiasUsuario', 'pantallaFacturacionElectronica', 'pantallaServiciosDian', 'pantallaCorreoEmpresa', 'pantallaSolicitudes', 'pantallaAjusteStock', 'pantallaHistorial', 'pantallaReportes', 'pantallaPagosPendientes', 'pantallaReportesFinancieros', 'pantallaCosteoReal', 'pantallaIndicadores', 'pantallaPresupuestoEmpresa', 'pantallaPedidosCanal', 'pantallaPedidosCrm', 'pantallaNomina', 'pantallaTalentoHumano', 'pantallaCalendario', 'pantallaFeEstado', 'pantallaFeConfig', 'pantallaFeCalendario', 'pantallaFeDocumentos', 'pantallaFePresupuesto', 'pantallaFeIndicadores', 'pantallaUsuarios', 'pantallaApariencia', 'pantallaMiPerfil', 'pantallaCederPermisos', 'pantallaTrazabilidad', 'pantallaClientes', 'pantallaOportunidades', 'pantallaProveedores', 'pantallaCodigosDescuento', 'pantallaTarifasEnvio', 'pantallaEtiquetas', 'pantallaReinicioProduccion', 'pantallaFidelizacion', 'pantallaTransferirStock', 'pantallaCopiaSeguridad', 'pantallaDashboardContable', 'pantallaPanelContador', 'pantallaAsistenteFinanciero', 'pantallaHonorariosTejedoras', 'pantallaEstadosFinancieros', 'pantallaDashboard', 'pantallaCuentasPendientes', 'pantallaActivosFijos', 'pantallaConciliacion', 'pantallaTransferenciasInternas', 'pantallaCotizaciones', 'pantallaNotasCD', 'pantallaOrdenesCompra', 'pantallaAutorizacionesCompra', 'pantallaListasPrecios', 'pantallaConfigAlertas', 'pantallaDocumentosEmpresa', 'pantallaCerrarTurno', 'pantallaDatosEmpresa', 'pantallaPoliticasLegales', 'pantallaLogoEmpresa', 'pantallaRosinaImagenes', 'pantallaResenasWeb', 'pantallaTextosWeb', 'pantallaPaypalConfig', 'pantallaMiProduccion', 'pantallaInformeCostos', 'pantallaReglasPrecios'];
+    const pantallas = ['pantallaLogin', 'pantallaInicio', 'pantallaModulo', 'pantallaContabilidadImpuestos', 'pantallaCargando', 'pantallaAbrirTurno', 'pantallaTurnoActivo', 'pantallaVentas', 'pantallaInventario', 'pantallaConsumoTaller', 'pantallaOrdenesProduccion', 'pantallaKardexEtapas', 'pantallaInventarioGlobal', 'pantallaGuiasUsuario', 'pantallaFacturacionElectronica', 'pantallaServiciosDian', 'pantallaCorreoEmpresa', 'pantallaSolicitudes', 'pantallaAjusteStock', 'pantallaHistorial', 'pantallaReportes', 'pantallaPagosPendientes', 'pantallaReportesFinancieros', 'pantallaCosteoReal', 'pantallaIndicadores', 'pantallaPresupuestoEmpresa', 'pantallaPedidosCanal', 'pantallaPedidosCrm', 'pantallaNomina', 'pantallaTalentoHumano', 'pantallaCalendario', 'pantallaFeEstado', 'pantallaFeConfig', 'pantallaFeCalendario', 'pantallaFeDocumentos', 'pantallaFeChecklist', 'pantallaFePresupuesto', 'pantallaFeIndicadores', 'pantallaUsuarios', 'pantallaApariencia', 'pantallaMiPerfil', 'pantallaCederPermisos', 'pantallaTrazabilidad', 'pantallaClientes', 'pantallaOportunidades', 'pantallaProveedores', 'pantallaCodigosDescuento', 'pantallaTarifasEnvio', 'pantallaEtiquetas', 'pantallaReinicioProduccion', 'pantallaFidelizacion', 'pantallaTransferirStock', 'pantallaCopiaSeguridad', 'pantallaDashboardContable', 'pantallaPanelContador', 'pantallaAsistenteFinanciero', 'pantallaHonorariosTejedoras', 'pantallaEstadosFinancieros', 'pantallaDashboard', 'pantallaCuentasPendientes', 'pantallaActivosFijos', 'pantallaConciliacion', 'pantallaTransferenciasInternas', 'pantallaCotizaciones', 'pantallaNotasCD', 'pantallaOrdenesCompra', 'pantallaAutorizacionesCompra', 'pantallaListasPrecios', 'pantallaConfigAlertas', 'pantallaDocumentosEmpresa', 'pantallaCerrarTurno', 'pantallaDatosEmpresa', 'pantallaPoliticasLegales', 'pantallaLogoEmpresa', 'pantallaRosinaImagenes', 'pantallaResenasWeb', 'pantallaTextosWeb', 'pantallaPaypalConfig', 'pantallaMiProduccion', 'pantallaInformeCostos', 'pantallaReglasPrecios'];
     pantallas.forEach(id => document.getElementById(id).classList.add('oculto'));
     document.getElementById(idPantalla).classList.remove('oculto');
     // Sidebar y margen según pantalla
@@ -33534,6 +33571,135 @@
         </label>
       `).join('')}
     `;
+  }
+
+  // ---- Lista de chequeo de avances (Fondo Emprender): requisitos en datos (fe_requisitos_avance), avances guardados en fe_avance_checklist ----
+  let chkContexto = null, chkActual = null, chkTimer = null;
+  const ESTADOS_CHK = { en_preparacion: 'En preparación', listo_para_subir: 'Listo para subir', subido: 'Subido', aprobado: 'Aprobado', con_observaciones: 'Con observaciones' };
+  const RUBROS_CHK = { arrendamiento: 'Arrendamiento', adecuaciones: 'Adecuaciones', maquinaria: 'Maquinaria y equipo', computo: 'Equipos de cómputo', muebles: 'Muebles y enseres', materia_prima: 'Materia prima', empaques: 'Empaques', publicidad: 'Publicidad / estrategia comercial', software: 'Software y licencias', permisos: 'Permisos, licencias y registro', nomina: 'Nómina', prestacion_servicios: 'Prestación de servicios', contador: 'Contador' };
+
+  async function mostrarPantallaFeChecklist() {
+    mostrarPantalla('pantallaFeChecklist');
+    ocultarMensaje('mensajeChkFe');
+    const { data, error } = await supabaseClient.rpc('fn_fe_checklist_contexto');
+    if (error) { mostrarMensaje('mensajeChkFe', 'No se pudo cargar: ' + error.message, 'error'); return; }
+    chkContexto = data;
+    document.getElementById('chkResumen').innerHTML = `Hoy estamos en el <strong>mes ${data.mes_actual}</strong> del contrato. Compras de más de <strong>${formatearMoneda(data.seis_smmlv)}</strong> (6 SMMLV) piden comparación de proveedores, contrato y póliza.`;
+    document.getElementById('chkActividad').innerHTML = data.actividades.map(a => `<option value="${a.numero}">${a.numero}. ${escaparHtml(a.concepto)}${a.rubro ? ' — ' + (RUBROS_CHK[a.rubro] || a.rubro) : ''}</option>`).join('');
+    document.getElementById('chkMes').innerHTML = Array.from({ length: data.mes_actual }, (_, i) => `<option value="${i + 1}" ${i + 1 === data.mes_actual ? 'selected' : ''}>Mes ${i + 1}${i + 1 === data.mes_actual ? ' (actual)' : ''}</option>`).join('');
+    document.getElementById('chkLista').innerHTML = '';
+    chkActual = null;
+    chkCambioActividad();
+    await chkCargarGuardados();
+  }
+
+  function chkActividadSel() { return chkContexto.actividades.find(a => String(a.numero) === document.getElementById('chkActividad').value); }
+
+  function chkCambioActividad() {
+    const a = chkActividadSel(); if (!a) return;
+    const mes = Number(document.getElementById('chkMes').value) || 1;
+    document.getElementById('chkBloqueRubro').classList.toggle('oculto', a.rubro !== 'nomina');
+    const plan = a.meses && a.meses[mes - 1] != null ? Number(a.meses[mes - 1]) : 0;
+    document.getElementById('chkMonto').value = plan || '';
+    document.getElementById('chkMontoPlan').textContent = `Plan operativo, mes ${mes}: ${formatearMoneda(plan)}. Puedes escribir otro monto si pides menos.`;
+  }
+
+  async function chkVerLista(mantener) {
+    const a = chkActividadSel(); if (!a) return;
+    const mes = Number(document.getElementById('chkMes').value) || 1;
+    const monto = Number(document.getElementById('chkMonto').value) || 0;
+    const rubroSel = a.rubro === 'nomina' ? document.getElementById('chkRubro').value : null;
+    const proveedor = document.getElementById('chkProveedor').value.trim();
+    const { data, error } = await supabaseClient.rpc('fn_fe_checklist_requisitos', { p_actividad: a.numero, p_mes: mes, p_monto: monto, p_rubro: rubroSel });
+    if (error) { mostrarMensaje('mensajeChkFe', 'No se pudo armar la lista: ' + error.message, 'error'); return; }
+    let marcados = new Set(), enlaces = {}, notas = '', id = null, estado = 'en_preparacion';
+    if (mantener && chkActual) { marcados = chkActual.marcados; enlaces = chkActual.enlaces; notas = chkActual.notas; id = chkActual.id; estado = chkActual.estado; }
+    else {
+      const { data: g } = await supabaseClient.rpc('fn_fe_checklist_cargar', { p_actividad: a.numero, p_mes: mes, p_rubro: data.rubro, p_proveedor: proveedor });
+      if (g) { marcados = new Set(g.marcados || []); enlaces = g.enlaces || {}; notas = g.notas || ''; id = g.id; estado = g.estado; }
+    }
+    chkActual = { actividad: a, mes, rubro: data.rubro, proveedor, monto, items: data.items, aviso: data.aviso, supera6: data.supera_6, marcados, enlaces, notas, id, estado };
+    ocultarMensaje('mensajeChkFe');
+    chkPintar();
+  }
+
+  function chkContadores() {
+    const obl = chkActual.items.filter(i => i.obligatorio), listos = obl.filter(i => chkActual.marcados.has(i.id)).length;
+    return { total: obl.length, listos, completo: obl.length > 0 && listos === obl.length };
+  }
+
+  function chkPintar() {
+    const c = chkActual, n = chkContadores(), pct = n.total ? Math.round(n.listos * 100 / n.total) : 0;
+    const bloqueado = !!c.aviso, yaSubido = ['subido', 'aprobado'].includes(c.estado);
+    const fila = (i) => `<div style="padding:6px 0;border-top:1px solid #f0e6ee;"><label style="display:flex;gap:8px;align-items:flex-start;font-weight:400;cursor:pointer;"><input type="checkbox" style="width:auto;margin-top:3px;" ${c.marcados.has(i.id) ? 'checked' : ''} onchange="chkMarcar('${i.id}', this.checked)"><span>${escaparHtml(i.texto)}${i.obligatorio ? '' : ' <em style="font-size:10.5px;opacity:.7;">(si aplica)</em>'}${i.condicion === 'mayor_6_smmlv' ? ' <em style="font-size:10.5px;color:#b0402f;">(compra de más de 6 SMMLV)</em>' : ''}${i.ayuda ? `<div style="font-size:11px;opacity:.65;">${escaparHtml(i.ayuda)}</div>` : ''}</span></label>
+      <input type="url" placeholder="🔗 Enlace del Drive (opcional)" value="${escaparHtml(c.enlaces[i.id] || '')}" style="margin:3px 0 0 26px;width:calc(100% - 26px);font-size:11.5px;padding:5px 10px;min-height:0;" onchange="chkEnlace('${i.id}', this.value)"></div>`;
+    const comunes = c.items.filter(i => i.grupo === 'comun'), propios = c.items.filter(i => i.grupo !== 'comun');
+    document.getElementById('chkLista').innerHTML = `<div class="panel" style="max-width:none;max-height:none;">
+      <h2>${escaparHtml(c.actividad.concepto)} — mes ${c.mes}${c.proveedor ? ' — ' + escaparHtml(c.proveedor) : ''}</h2>
+      <div style="font-size:12px;opacity:.8;">${RUBROS_CHK[c.rubro] || c.rubro} · ${formatearMoneda(c.monto)} · Estado: <strong>${ESTADOS_CHK[c.estado] || c.estado}</strong></div>
+      ${bloqueado ? `<div style="background:#fbe1de;border-radius:8px;padding:8px 10px;margin:8px 0;color:#8a2a1f;font-size:12.5px;">⛔ ${escaparHtml(c.aviso)}</div>` : ''}
+      ${c.supera6 ? `<div style="background:#fff6e0;border-radius:8px;padding:8px 10px;margin:8px 0;font-size:12.5px;">Esta compra supera 6 SMMLV (${formatearMoneda(chkContexto.seis_smmlv)}): aparecen la comparación de proveedores, el contrato y la póliza.</div>` : ''}
+      <div style="margin:10px 0;"><div style="font-weight:700;">${n.listos} de ${n.total} documentos obligatorios listos</div>
+        <div style="background:#eee;border-radius:999px;height:8px;margin-top:4px;"><div style="width:${pct}%;background:${n.completo ? '#2e8b57' : '#e74e96'};height:8px;border-radius:999px;"></div></div></div>
+      <div style="font-size:12px;font-weight:600;color:#856404;">⏰ Se sube COMPLETO de una sola vez, hasta el día 7 de cada mes.</div>
+      ${propios.length ? `<h3 style="font-size:13px;margin:12px 0 2px;">Documentos de ${RUBROS_CHK[c.rubro] || c.rubro}</h3>${propios.map(fila).join('')}` : ''}
+      <h3 style="font-size:13px;margin:12px 0 2px;">Documentos comunes</h3>${comunes.map(fila).join('')}
+      <label for="chkNotas" style="margin-top:10px;">Notas</label>
+      <textarea id="chkNotas" rows="2" onchange="chkNotasCambio(this.value)">${escaparHtml(c.notas)}</textarea>
+      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn-secundario" style="width:auto;margin-top:0;" onclick="chkGuardar(false)">💾 Guardar</button>
+        <button class="btn-principal" style="width:auto;margin-top:0;" ${n.completo && !bloqueado && !yaSubido && c.id ? '' : 'disabled'} onclick="chkEstado('subido')">📤 Marcar como subido</button>
+        ${c.estado === 'subido' ? `<button class="btn-mini editar" onclick="chkEstado('aprobado')">Aprobado</button><button class="btn-mini editar" onclick="chkEstado('con_observaciones')">Con observaciones</button>` : ''}
+        ${['subido', 'aprobado', 'con_observaciones'].includes(c.estado) ? `<button class="btn-mini editar" onclick="chkEstado('en_preparacion')">Volver a preparación</button>` : ''}
+      </div>
+      <div style="font-size:11px;opacity:.7;margin-top:4px;">«Marcar como subido» solo se habilita con todos los obligatorios marcados${bloqueado ? ', y mientras no se apruebe el cambio del plan este avance no va' : ''}. Guarda primero para habilitarlo.</div>
+    </div>`;
+  }
+
+  function chkMarcar(id, marcado) {
+    if (marcado) chkActual.marcados.add(id); else chkActual.marcados.delete(id);
+    chkPintar();
+    clearTimeout(chkTimer); chkTimer = setTimeout(() => chkGuardar(true), 700);
+  }
+  function chkEnlace(id, url) { if (url.trim()) chkActual.enlaces[id] = url.trim(); else delete chkActual.enlaces[id]; clearTimeout(chkTimer); chkTimer = setTimeout(() => chkGuardar(true), 700); }
+  function chkNotasCambio(v) { chkActual.notas = v; clearTimeout(chkTimer); chkTimer = setTimeout(() => chkGuardar(true), 700); }
+
+  async function chkGuardar(silencioso) {
+    const c = chkActual; if (!c) return;
+    const { data, error } = await supabaseClient.rpc('fn_fe_checklist_guardar', { p_actividad: c.actividad.numero, p_mes: c.mes, p_rubro: c.rubro, p_proveedor: document.getElementById('chkProveedor').value.trim() || null, p_monto: c.monto,
+      p_marcados: [...c.marcados], p_enlaces: c.enlaces, p_notas: c.notas || null });
+    if (error) { mostrarMensaje('mensajeChkFe', 'No se pudo guardar: ' + error.message, 'error'); return; }
+    c.id = data.id; c.estado = data.estado;
+    if (!silencioso) mostrarMensaje('mensajeChkFe', '✅ Guardado: ' + data.listos + ' de ' + data.total + ' documentos obligatorios listos.', 'exito');
+    chkPintar(); chkCargarGuardados();
+  }
+
+  async function chkEstado(estado) {
+    const c = chkActual; if (!c || !c.id) { await chkGuardar(true); }
+    if (!chkActual.id) return;
+    if (estado === 'subido' && !confirm('¿Ya subiste TODO a la plataforma, completo y de una sola vez, y verificaste que quedó?')) return;
+    const { data, error } = await supabaseClient.rpc('fn_fe_checklist_estado', { p_id: chkActual.id, p_estado: estado });
+    if (error) { mostrarMensaje('mensajeChkFe', error.message, 'error'); return; }
+    chkActual.estado = data.estado; chkPintar(); chkCargarGuardados();
+  }
+
+  async function chkCargarGuardados() {
+    const cont = document.getElementById('chkGuardados');
+    const { data, error } = await supabaseClient.rpc('fn_fe_checklist_listar');
+    if (error) { cont.textContent = error.message; return; }
+    cont.innerHTML = data.length ? data.map(g => `<div style="border-top:1px solid #eee;padding:5px 0;"><strong>Mes ${g.mes} · ${escaparHtml(g.actividad || '')}</strong>${g.proveedor ? ' · ' + escaparHtml(g.proveedor) : ''} · ${formatearMoneda(g.monto)}<br>
+      <span style="font-size:11.5px;">${ESTADOS_CHK[g.estado] || g.estado} · ${g.listos} de ${g.total} listos</span> <button class="btn-mini editar" style="padding:1px 8px;font-size:11px;" onclick="chkAbrirGuardado(${g.actividad_numero}, ${g.mes}, '${g.rubro}', '${escaparHtml(g.proveedor || '').replace(/'/g, '')}', ${g.monto})">Abrir</button></div>`).join('') : '<em>Todavía no has guardado ningún avance.</em>';
+  }
+
+  function chkAbrirGuardado(numero, mes, rubro, proveedor, monto) {
+    document.getElementById('chkActividad').value = String(numero);
+    document.getElementById('chkMes').value = String(mes);
+    const a = chkActividadSel();
+    document.getElementById('chkBloqueRubro').classList.toggle('oculto', !a || a.rubro !== 'nomina');
+    if (a && a.rubro === 'nomina') document.getElementById('chkRubro').value = rubro;
+    document.getElementById('chkProveedor').value = proveedor;
+    document.getElementById('chkMonto').value = monto;
+    chkVerLista(false);
   }
 
   async function mostrarPantallaFeDocumentos() {
