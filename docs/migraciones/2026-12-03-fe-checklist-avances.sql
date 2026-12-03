@@ -234,3 +234,7 @@ insert into public.fe_requisitos_avance (rubro, orden, texto, ayuda, obligatorio
 select 'arrendamiento', 85, 'Documento soporte electrónico de la DIAN del canon del mes', 'Del segundo mes en adelante el canon se pide con documento soporte de la DIAN (dicho por Sara, 3-dic-2026).', true, 'mes_2_o_mas', 'Sara; Instructivo 2'
 where not exists (select 1 from public.fe_requisitos_avance where rubro = 'arrendamiento' and orden = 85);
 
+-- Corrección del 3-dic-2026 (Sara): el avance del canon se solicita SIEMPRE (desde el mes 1) con documento soporte de la DIAN.
+update public.fe_requisitos_avance set activo = false where rubro = 'arrendamiento' and orden = 80;
+update public.fe_requisitos_avance set condicion = null, texto = 'Documento soporte electrónico de la DIAN del canon (con el que se solicita el avance del arriendo)', ayuda = 'El avance del pago del arrendamiento se solicita con documento soporte de la DIAN, más los demás documentos del avance (dicho por Sara, 3-dic-2026).' where rubro = 'arrendamiento' and orden = 85;
+
