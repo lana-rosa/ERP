@@ -14,6 +14,14 @@
 - **Probado con rollback:** salario no se guarda (solo «cargo, salario_basico» modificados); en `ventas_pos` el actor sale de `cajero_user_id` con origen worker; 46 triggers; sobrecarga ≈ 0,2 ms por operación; asesor sin avisos nuevos.
 - **Límite:** si el Worker escribe sin dejar ninguna columna con la persona, aparecerá «Sistema» (se puede mejorar cuando Sara pase el usuario al Worker). `movimientos_inventario` anota solo cambios; el stock (`inventario_items`) no se audita por ser muy ruidoso, sus cambios salen en movimientos.
 
+## Fase 3 (hecha, migración `actividad_usuarios_fase3_sesiones`, `sw.js` v123)
+- **Hallazgo:** `auth.audit_log_entries` está VACÍA (este proyecto no guarda el registro de Auth en la base), así que no sirve para ingresos/salidas. En su lugar: triggers `actividad_sesion_ingreso` / `actividad_sesion_salida` sobre `auth.sessions` (función `public.fn_trg_actividad_sesion`, security definer, errores ignorados: nunca impiden un inicio de sesión; ejecutable por `supabase_auth_admin`).
+- **Qué anota:** ingreso («Inició sesión con Google / correo y contraseña», IP y navegador) y salida («Cerró sesión o la sesión venció») SOLO de colaboradoras (usuarios_roles o tejedoras); las clientas de la web NO se anotan. Cubre ERP, SO y cualquier pantalla que use este proyecto de Supabase.
+- **Registro propio de la aplicación:** `public.fn_registrar_actividad(accion, detalle, modulo)` (solo `ingresar`/`salir`/`exportar`, siempre a nombre de quien tiene la sesión). El cierre por inactividad lo usa («Sesión cerrada por inactividad (15 min)») en ERP, Marketing y Colaboradores.
+- **Probado con rollback:** colaboradora → 1 ingreso con método, IP y navegador; cliente web → 0; salida → 1; RPC acepta salir y ignora acciones falsas; `supabase_auth_admin` tiene permiso de ejecutar. No se pudo simular el rol interno de Supabase (limitación del entorno).
+- **Revertir:** `drop trigger actividad_sesion_ingreso on auth.sessions; drop trigger actividad_sesion_salida on auth.sessions;`
+- **Límite:** «salir» también se anota cuando Supabase borra una sesión vencida o rotada; el motivo exacto solo se sabe cuando es por inactividad (lo manda la app).
+
 ## Pendiente
 - **Fase 2 (hecha, ver arriba):** triggers en ventas y pagos, anulaciones/devoluciones, inventario y ajustes, compras y gastos, pedidos, facturas DIAN, empleados y nómina (sin salarios), solicitudes de ausencia (sin motivo), Fondo Emprender, códigos de autorización (sin el código), documentos.
 - **Fase 3:** ingresos y salidas desde `auth.audit_log_entries` + «cerrada por inactividad» / «entró con Google».
