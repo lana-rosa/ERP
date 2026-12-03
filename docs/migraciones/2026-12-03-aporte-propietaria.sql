@@ -1,0 +1,2 @@
+-- Aporte de la propietaria (Caso A, decisión de Jennifer 3-dic-2026): débito cuenta bancaria, crédito 3130 Capital de personas naturales. Origen «tesoreria».
+-- No acepta la cuenta de Fondo Emprender. Solo administradora (fn_bancos_exigir_admin). Ver función en la base: fn_registrar_aporte_propietaria(cuenta_id, monto, fecha, descripcion).

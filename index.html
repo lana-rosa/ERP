@@ -20305,7 +20305,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
       ['numero_factura', 'Número de factura o documento soporte; si no hay, déjalo vacío'], ['concepto', 'Qué se compró o pagó (obligatorio)'],
       ['cuenta_gasto', 'Código PUC: 1405 materias primas, 1435 mercancía, 1524 muebles y equipos, 5120 arriendos, 5135 servicios, 5195 gastos diversos, 5105 personal. La contadora confirma.'],
       ['valor', 'Total pagado en pesos (con IVA incluido; Sara no es responsable de IVA)'], ['iva', 'Solo informativo'],
-      ['contrapartida', 'Código de la cuenta que paga. Vacío = 1105 Caja (efectivo, regla hasta el 30-nov-2026). La contadora puede indicar otra (por ejemplo, aporte de la propietaria).'],
+      ['contrapartida', 'Código de la cuenta que paga. Vacío = 1105 Caja (efectivo, regla hasta el 30-nov-2026). Si Sara lo pagó con su dinero personal: 3130 Capital de personas naturales (la contadora debe confirmar esta regla).'],
       ['enlace', 'Enlace https del soporte guardado en el Drive (repositorio contable)']];
     const libro = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(libro, XLSX.utils.aoa_to_sheet(filas), 'Compras y gastos');
@@ -27691,6 +27691,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
           <h2 style="margin:0;">Conciliación — ${escaparHtml(c.nombre)}</h2>
           <div style="font-size:12px;opacity:0.7;">${escaparHtml(c.nombre_puc)} (PUC ${escaparHtml(c.codigo_puc)})${c.uso === 'fondo_emprender' ? ' · Solo debe tener los desembolsos del SENA y las compras aprobadas por ellos.' : ''}</div>
         </div>
+        ${c.uso === 'general' && c.activa ? `<button class="btn-secundario no-exportar" style="width:auto;margin:0;" onclick="registrarAportePropietaria('${c.id}')">💰 Aporte de la propietaria</button>` : ''}
       </div>
       ${edicion}`;
 
@@ -27810,6 +27811,22 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
     yaConciliadosCache = d.conciliados;
     renderizarYaConciliados(yaConciliadosCache);
     crearSelectorPeriodo('concFiltroDesde', 'concFiltroHasta');
+  }
+
+  // Aporte de la propietaria (Sara pasa dinero de su cuenta personal a la cuenta de la operación): débito banco, crédito 3130 Capital de personas naturales.
+  async function registrarAportePropietaria(cuentaId) {
+    const montoTxt = prompt('Valor que Sara aportó a esta cuenta (solo números, en pesos):');
+    if (montoTxt === null) return;
+    const monto = Number(String(montoTxt).replace(/[^\d]/g, ''));
+    if (!monto || monto <= 0) { mostrarMensaje('mensajeConciliacion', 'Escribe un valor mayor que cero.', 'error'); return; }
+    const fecha = (prompt('Fecha del aporte (AAAA-MM-DD):', fechaLocalIso()) || '').trim();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha)) { mostrarMensaje('mensajeConciliacion', 'La fecha debe ser AAAA-MM-DD.', 'error'); return; }
+    const desc = (prompt('Descripción corta (ej: aporte para la apertura), opcional') || '').trim();
+    if (!confirm(`¿Registrar un aporte de la propietaria por ${formatearMoneda(monto)} el ${fecha}? Queda en libros: débito a la cuenta, crédito a 3130 Capital de personas naturales.`)) return;
+    const { error } = await supabaseClient.rpc('fn_registrar_aporte_propietaria', { p_cuenta_bancaria_id: cuentaId, p_monto: monto, p_fecha: fecha, p_descripcion: desc || null });
+    if (error) { mostrarMensaje('mensajeConciliacion', 'No se pudo registrar el aporte: ' + error.message, 'error'); return; }
+    mostrarMensaje('mensajeConciliacion', '✅ Aporte registrado.', 'exito');
+    await cargarBancos();
   }
 
   async function guardarEdicionCuentaBancaria(id) {
