@@ -604,6 +604,12 @@
   }
 
   .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+  .btn-google { display:flex; align-items:center; justify-content:center; gap:10px; width:100%; height:44px; padding:0 14px; background:#fff; color:#1f1f1f; border:1px solid #747775; border-radius:22px; font-family:Roboto, Arial, sans-serif; font-size:14px; font-weight:500; cursor:pointer; margin:0 0 4px; }
+  .btn-google:hover { background:#f8f9fa; box-shadow:0 1px 3px rgba(60,64,67,.3); }
+  .btn-google:focus-visible { outline:2px solid #4285F4; outline-offset:2px; }
+  .btn-google:disabled { opacity:.6; cursor:default; }
+  .separador-o { display:flex; align-items:center; gap:10px; margin:14px 0 4px; font-size:12px; opacity:.65; }
+  .separador-o::before, .separador-o::after { content:''; flex:1; height:1px; background:currentColor; opacity:.3; }
   .clave-con-ojo { position: relative; }
   .clave-con-ojo input { padding-right: 46px; }
   .btn-ojo-clave { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 36px; height: 36px; border: none; background: transparent; font-size: 18px; line-height: 1; cursor: pointer; border-radius: 8px; opacity: 0.65; }
@@ -1356,6 +1362,11 @@
     </div>
 
     <div id="bloqueLoginNormal">
+    <button type="button" id="btnGoogle" class="btn-google" onclick="entrarConGoogle()">
+      <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+      <span>Iniciar sesión con Google</span>
+    </button>
+    <div class="separador-o" aria-hidden="true"><span>o con tu correo</span></div>
     <form id="formLogin" method="post" action="#" onsubmit="event.preventDefault(); iniciarSesion(); return false;">
     <label for="inputCorreo">Correo</label>
     <input type="email" id="inputCorreo" name="username" placeholder="tucorreo@gmail.com" autocomplete="username" autocapitalize="none" spellcheck="false">
@@ -6987,6 +6998,30 @@
   }
 
   // ============================================================
+  // ENTRAR CON GOOGLE (solo personas que ya existen en LAROVA)
+  // Supabase valida con Google; después despuesDeLogin() revisa que el correo tenga rol activo
+  // (o sea tejedora). Si no, se cierra la sesión y se avisa. No se crean accesos nuevos desde aquí.
+  // ============================================================
+  async function entrarConGoogle() {
+    ocultarMensaje('mensajeLogin');
+    const btn = document.getElementById('btnGoogle');
+    btn.disabled = true;
+    try { sessionStorage.setItem('larova_entrada_google', '1'); } catch (e) { /* sin almacenamiento: el mensaje de «sin acceso» será el general */ }
+    const { error } = await supabaseClient.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo: location.origin + location.pathname, queryParams: { prompt: 'select_account' } },
+    });
+    if (error) {
+      btn.disabled = false;
+      try { sessionStorage.removeItem('larova_entrada_google'); } catch (e) { }
+      mostrarMensaje('mensajeLogin', 'No se pudo abrir Google: ' + error.message, 'error');
+    }
+  }
+
+  // Si vuelve atrás desde la pantalla de Google, el botón debe quedar activo otra vez.
+  window.addEventListener('pageshow', () => { const b = document.getElementById('btnGoogle'); if (b) b.disabled = false; });
+
+  // ============================================================
   // REGLAS DE CONTRASEÑA (12+ caracteres, minúscula, mayúscula, número y símbolo)
   // Las mismas reglas deben estar activas en Supabase (Authentication → Password requirements).
   // ============================================================
@@ -7169,7 +7204,9 @@
     // con mensajes confusos del Worker.
     if (!rolActual && !miTejedora.vinculada && !rolConsultaFallida) {
       const correoSinAcceso = sesionActual ? sesionActual.email : '';
+      const entroPorGoogle = (() => { try { const v = sessionStorage.getItem('larova_entrada_google'); sessionStorage.removeItem('larova_entrada_google'); return v === '1'; } catch (e) { return false; } })();
       await cerrarSesion();
+      if (entroPorGoogle) { mostrarMensaje('mensajeLogin', 'Esta cuenta de Google (' + correoSinAcceso + ') no tiene acceso a LAROVA. Pide acceso a la administración.', 'error'); return; }
       mostrarMensaje('mensajeLogin', 'La cuenta ' + correoSinAcceso + ' no tiene acceso al ERP. Entra con la cuenta que usas para el ERP (si no la recuerdas, pregúntale a la administradora).', 'error');
       return;
     }
@@ -7803,6 +7840,10 @@
   window.addEventListener('DOMContentLoaded', async () => {
     // Llegó desde el enlace de recuperar contraseña: se pide la contraseña nueva y NO se entra al sistema.
     if (ENTRADA_RECUPERACION) { mostrarNuevaClave(); return; }
+    if (/[#?&]error=access_denied|error_description=[^&]*(oauth|provider|cancel)/i.test(location.hash + '&' + location.search)) {
+      try { history.replaceState(null, '', location.pathname); sessionStorage.removeItem('larova_entrada_google'); } catch (e) { /* no pasa nada */ }
+      mostrarMensaje('mensajeLogin', 'No se completó la entrada con Google. Intenta de nuevo o entra con tu correo y contraseña.', 'error');
+    }
     if (ENTRADA_ENLACE_VENCIDO) {
       try { history.replaceState(null, '', location.pathname); } catch (e) { /* no pasa nada */ }
       mostrarMensaje('mensajeLogin', 'Ese enlace ya venció o ya se usó. Pide uno nuevo con "¿Se te olvidó la contraseña?".', 'error');
