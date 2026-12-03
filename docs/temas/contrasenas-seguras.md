@@ -1,0 +1,12 @@
+# Contraseñas seguras y guardar contraseña en Chrome — 3-dic-2026 (sí de Jennifer: 12 caracteres)
+
+**Regla:** 12 o más caracteres, con minúscula, mayúscula, número y símbolo. Aplica a crear/cambiar contraseña (crear usuario, resetear, Mi perfil, recuperación).
+
+## Servidor (lo hace cumplir de verdad) — lo activa Jennifer o Sara en el panel
+Supabase → proyecto `ngjoognzvehwjtpqwrqe` → Authentication → Sign In / Providers → Email → **Password requirements**: «Lowercase, uppercase letters, digits and symbols» y **longitud mínima 12**. Opcional (si el plan lo permite): activar «Prevent use of leaked passwords». Afecta al ERP, CRM y SO (misma base); la web de clientas no (entra con enlace por correo). No toca las contraseñas actuales.
+
+## Pantalla (`index.html`, `sw.js` v120)
+- Requisitos con ✓ en vivo (`requisitosClave`, `enlazarRequisitosClave`), botón mostrar/ocultar, botón «Generar segura» al crear usuario y sugerencia al resetear.
+- Mensajes en español si el servidor rechaza (`mensajeRechazoClave`: débil, filtrada, igual a la anterior).
+- Chrome: la entrada es un `<form>` real (`autocomplete="username"` / `current-password`), más `PasswordCredential.store` tras entrar; los campos de crear/cambiar usan `autocomplete="new-password"` (Chrome ofrece «Usar contraseña segura»). `colaboradores.html` y `marketing.html` no tienen formularios de contraseña.
+- Falta: probar en Chrome real (computador y Android); pedir cambio de contraseña en el próximo ingreso (pendiente de implementar).
