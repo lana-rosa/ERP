@@ -26,7 +26,9 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<!-- Gráficos: copia propia (misma dirección del ERP) y, si no carga, la de internet -->
+<script src="./chart.umd.min.js"></script>
+<script>window.Chart || document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"><\/script>');</script>
 <script src="./inactividad.js"></script>
 <style>
   :root {
@@ -4590,7 +4592,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
       <canvas id="graficaComparativoDashboard" height="220"></canvas>
     </div>
     <div class="db-panel">
-      <h2>🥧 En qué se va cada peso que vendes</h2>
+      <h2>🍰 En qué se va cada peso que vendes</h2>
       <div class="db-panel-sub">Últimos 30 días</div>
       <canvas id="graficaComposicionDashboard" height="220"></canvas>
     </div>
@@ -24455,9 +24457,17 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
   }
 
   let graficaComparativoInstancia = null;
+  // Si el gráfico no se puede dibujar, se dice por qué (antes quedaba el cuadro en blanco).
+  function avisoGraficaNoDisponible(ctx, motivo) {
+    if (!ctx) return;
+    let aviso = ctx.parentElement.querySelector('.aviso-grafica');
+    if (!aviso) { aviso = document.createElement('div'); aviso.className = 'aviso-grafica cargando'; ctx.parentElement.appendChild(aviso); }
+    aviso.textContent = 'No se pudo dibujar este gráfico (' + motivo + '). Recarga la página con Ctrl + Shift + R; si sigue igual, avísale a Jennifer.';
+  }
   function renderizarGraficaComparativoDashboard(d) {
     const ctx = document.getElementById('graficaComparativoDashboard');
-    if (!ctx || typeof Chart === 'undefined') return;
+    if (!ctx) return;
+    if (typeof Chart === 'undefined') { avisoGraficaNoDisponible(ctx, 'la librería de gráficos no cargó'); return; }
     if (graficaComparativoInstancia) graficaComparativoInstancia.destroy();
     graficaComparativoInstancia = new Chart(ctx, {
       type: 'bar',
@@ -24503,7 +24513,8 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
   let graficaComposicionInstancia = null;
   function renderizarGraficaComposicionDashboard(d) {
     const ctx = document.getElementById('graficaComposicionDashboard');
-    if (!ctx || typeof Chart === 'undefined') return;
+    if (!ctx) return;
+    if (typeof Chart === 'undefined') { avisoGraficaNoDisponible(ctx, 'la librería de gráficos no cargó'); return; }
     const utilidad = Math.max(d.ingresos - d.costo_ventas - d.gastos_fijos, 0);
     if (graficaComposicionInstancia) graficaComposicionInstancia.destroy();
     graficaComposicionInstancia = new Chart(ctx, {
