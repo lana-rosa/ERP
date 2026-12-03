@@ -1,6 +1,10 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+<script>
+// Al volver de Google se muestra «Ingresando…» desde el primer instante (en vez de la pantalla de entrada).
+try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](access_token|code)=/.test(location.hash + '&' + location.search)) document.documentElement.classList.add('regreso-google'); } catch (e) { }
+</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Lana Rosa ERP</title>
@@ -906,6 +910,11 @@
   .oculto { display: none !important; }
 
   body.sin-sesion footer { display: none; }
+  #avisoIngresandoGoogle { display: none; position: fixed; inset: 0; z-index: 2000; align-items: center; justify-content: center; flex-direction: column; gap: 12px; background: var(--fondo, #f3eeee); font-weight: 600; color: var(--rosa-principal, #d8017c); }
+  html.regreso-google #avisoIngresandoGoogle { display: flex; }
+  html.regreso-google #pantallaLogin { visibility: hidden; }
+  .giro-ingresando { width: 34px; height: 34px; border: 4px solid rgba(216,1,124,.2); border-top-color: var(--rosa-principal, #d8017c); border-radius: 50%; animation: giroIngresando 0.9s linear infinite; }
+  @keyframes giroIngresando { to { transform: rotate(360deg); } }
   footer { font-size: 10.5px; color: var(--texto-oscuro); opacity: 0.45; text-align: center; padding: 12px 0 20px; }
 
   /* ===== SOLICITUDES ===== */
@@ -1446,6 +1455,8 @@
     <div class="hub-opciones" id="hubOpciones"></div>
   </div>
 </div>
+
+<div id="avisoIngresandoGoogle" role="status" aria-live="polite"><div class="giro-ingresando" aria-hidden="true"></div><div>Ingresando…</div></div>
 
 <div id="pantallaCargando" class="oculto" style="display:flex;align-items:center;justify-content:center;height:100vh;">
   <div class="cargando">Consultando estado de tu turno...</div>
@@ -7909,10 +7920,17 @@
       mostrarMensaje('mensajeLogin', 'Ese enlace ya venció o ya se usó. Pide uno nuevo con "¿Se te olvidó la contraseña?".', 'error');
     }
     const { data } = await supabaseClient.auth.getSession();
+    const venia = document.documentElement.classList.contains('regreso-google');
     if (data.session) {
       sesionActual = { token: data.session.access_token, userId: data.session.user.id, email: data.session.user.email };
+      if (venia) mostrarPantalla('pantallaCargando'); // se quita «Ingresando…» sin que se vea la entrada
+      document.documentElement.classList.remove('regreso-google');
       await obtenerRolUsuario();
       await despuesDeLogin();
+    } else if (venia) {
+      document.documentElement.classList.remove('regreso-google');
+      try { sessionStorage.removeItem('larova_entrada_google'); } catch (e) { }
+      mostrarMensaje('mensajeLogin', 'No se completó la entrada con Google. Intenta de nuevo o entra con tu correo y contraseña.', 'error');
     }
   });
 
