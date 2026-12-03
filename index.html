@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+<meta charset="UTF-8">
 <script>
 // Al volver de Google se muestra «Ingresando…» desde el primer instante (en vez de la pantalla de entrada).
 try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](access_token|code)=/.test(location.hash + '&' + location.search)) document.documentElement.classList.add('regreso-google'); } catch (e) { }
 </script>
-<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Lana Rosa ERP</title>
 
@@ -17938,7 +17938,13 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
     let numero = (numeroTelefono || '').replace(/\D/g, '');
     if (!numero) return false;
     if (!numero.startsWith('57')) numero = '57' + numero;
-    window.open(`https://wa.me/${numero}?text=${encodeURIComponent(mensaje)}`, '_blank');
+    // En computador se abre WhatsApp Web: la aplicación de WhatsApp para Windows cambia los emojis por rombos (�) al recibir el texto desde un enlace.
+    // En celular se mantiene wa.me, que abre la app del teléfono sin ese problema.
+    const esCelular = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
+    const url = esCelular
+      ? `https://wa.me/${numero}?text=${encodeURIComponent(mensaje)}`
+      : `https://web.whatsapp.com/send?phone=${numero}&text=${encodeURIComponent(mensaje)}`;
+    window.open(url, '_blank');
     return true;
   }
 
