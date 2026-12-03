@@ -1,8 +1,8 @@
 // Service Worker de Lana Rosa OS — permite que la aplicación ABRA aunque no
 // haya internet en ese momento (no descarga datos nuevos sin conexión, solo
 // deja entrar a la pantalla y usar lo que ya estaba cargado en memoria).
-const CACHE_NAME = 'lana-rosa-os-v131';
-const ARCHIVOS_APP_SHELL = ['./', './index.html', './inactividad.js', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-192.png', './icon-maskable-512.png', './apple-touch-icon.png'];
+const CACHE_NAME = 'lana-rosa-os-v132';
+const ARCHIVOS_APP_SHELL = ['./', './index.html', './inactividad.js', './chart.umd.min.js', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-192.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 
 // Librerías y fuentes que la app carga desde internet (index.html, <head>). Sin
 // guardarlas, recargar la página SIN internet dejaba la app sin arrancar
