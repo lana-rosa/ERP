@@ -46,3 +46,12 @@ Mes 2 y siguientes (1.3.2): liquidación de la planilla firmada, preliquidación
 ## 6. Por confirmar (ya anotado en `nomina-avance-mes-1-calculo.md`)
 - Si el Fondo puede pagar el salario de la emprendedora (preguntar a la interventora) y cómo se vincula Sara si la empresa es persona natural (contador).
 - Si aplica la exoneración de salud, SENA e ICBF (contador).
+
+## Afiliaciones registradas en el ERP (3-dic-2026, confirmadas por Sara)
+| Persona | EPS | ARL (riesgo I) | Caja | Cesantías | Pensión |
+|---|---|---|---|---|---|
+| Sara (propietaria, líder de la Academy) | Sura | Sura | Confa | Protección | Colpensiones |
+| Jennifer (tejedora, líder del taller) | Sura | Sura | Confa | Protección | Protección |
+| Manuela (líder de la tienda) | Sura | Sura | Confa | Protección | Colpensiones |
+Los certificados de afiliación que se suben al Fondo deben mostrar exactamente estas entidades. Falta confirmar que todas quedaron afiliadas desde el 1-dic-2026 y vincular a cada persona con su ficha de tercero.
+
