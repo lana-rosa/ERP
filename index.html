@@ -1323,6 +1323,7 @@
       <button class="sidebar-depto-header" id="headerDeptoConfig" onclick="toggleSidebarDepto('deptoConfigSubmenu', 'headerDeptoConfig')"><span class="depto-ico" style="--c:#7a6670"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></span><span class="depto-nombre">Configuración</span> <span class="chevron">▾</span></button>
       <div class="sidebar-depto-submenu" id="deptoConfigSubmenu">
         <button class="nav-btn" id="nav-gestion-usuarios" onclick="mostrarPantallaUsuarios()"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3.5 19c.5-3 2.7-5 5.5-5s5 2 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.2c3 .3 4.7 2 5 4.8"/></svg></span> Usuarios y permisos</button>
+        <button class="nav-btn" id="nav-actividad-equipo" onclick="mostrarPantallaActividadEquipo()"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.2-4.2"/><path d="M8.5 11h5M11 8.5v5"/></svg></span> Actividad del equipo</button>
         <button class="nav-btn" onclick="mostrarPantallaMiPerfil()"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-7 8-7s8 3 8 7"/></svg></span> Mi perfil</button>
         <button class="nav-btn" id="nav-config-empresa" onclick="mostrarPantallaLogoEmpresa()"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="1"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M10 21v-4h4v4"/></svg></span> Configuración empresa</button>
         <button class="nav-btn" id="nav-correo-empresa" onclick="mostrarPantallaCorreoEmpresa()"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span> Correo de la empresa</button>
@@ -5776,6 +5777,49 @@
   </div>
 </div>
 
+<!-- ===== PANTALLA: ACTIVIDAD DEL EQUIPO (solo administradoras) ===== -->
+<div id="pantallaActividadEquipo" class="oculto contenido">
+  <div class="page-header">
+    <h1>🕵️ Actividad del equipo</h1>
+    <div class="subtitulo">Quién hizo qué y a qué hora dentro de LAROVA. Solo se ve aquí, no se puede modificar ni borrar. No guarda salarios, motivos, documentos de identidad ni datos de clientas, ni vigila fuera del sistema.</div>
+  </div>
+  <div class="mensaje" id="mensajeActividad"></div>
+  <div class="filtro-tipo" style="margin-bottom:14px;">
+    <button class="chip-filtro activo" id="chipActLista" onclick="verActividadSub('lista')">📋 Movimientos</button>
+    <button class="chip-filtro" id="chipActResumen" onclick="verActividadSub('resumen')">📅 Resumen del día</button>
+  </div>
+
+  <div id="actSubLista">
+    <div class="panel" style="max-width:none;margin-bottom:12px;">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end;">
+        <div><label for="actPersona" style="margin-top:0;">Persona</label><select id="actPersona"><option value="">Todas</option></select></div>
+        <div><label for="actModulo" style="margin-top:0;">Módulo</label><select id="actModulo"><option value="">Todos</option></select></div>
+        <div><label for="actAccion" style="margin-top:0;">Acción</label>
+          <select id="actAccion"><option value="">Todas</option><option value="ingresar">Ingresó</option><option value="salir">Salió</option><option value="crear">Creó</option><option value="editar">Editó</option><option value="anular">Anuló</option><option value="borrar">Borró</option><option value="aprobar">Aprobó</option><option value="exportar">Exportó</option></select></div>
+        <div><label for="actDesde" style="margin-top:0;">Desde (fecha)</label><input type="date" id="actDesde"></div>
+        <div><label for="actDesdeHora" style="margin-top:0;">Hora</label><input type="time" id="actDesdeHora" value="00:00"></div>
+        <div><label for="actHasta" style="margin-top:0;">Hasta (fecha)</label><input type="date" id="actHasta"></div>
+        <div><label for="actHastaHora" style="margin-top:0;">Hora</label><input type="time" id="actHastaHora" value="23:59"></div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+        <button class="btn-principal" style="width:auto;margin-top:0;" onclick="cargarActividad(0)">🔍 Buscar</button>
+        <button class="btn-secundario" style="width:auto;margin-top:0;" onclick="exportarActividadExcel()">📥 Exportar a Excel</button>
+      </div>
+    </div>
+    <div id="actContador" style="font-size:12.5px;opacity:.75;margin:0 0 8px;"></div>
+    <div id="actLista"><div class="cargando">Cargando...</div></div>
+    <div id="actPaginas" style="display:flex;gap:8px;justify-content:center;align-items:center;margin:14px 0;flex-wrap:wrap;"></div>
+  </div>
+
+  <div id="actSubResumen" class="oculto">
+    <div class="panel" style="max-width:none;margin-bottom:12px;">
+      <label for="actDiaResumen" style="margin-top:0;">Día</label>
+      <input type="date" id="actDiaResumen" onchange="cargarResumenActividad()" style="max-width:220px;">
+    </div>
+    <div id="actResumen"><div class="cargando">Cargando...</div></div>
+  </div>
+</div>
+
 <div id="pantallaCopiaSeguridad" class="oculto contenido">
   <div class="filtro-tipo" style="margin-bottom:16px;">
     <button class="chip-filtro activo" onclick="mostrarPantallaCopiaSeguridad()">💾 Copia de seguridad</button>
@@ -6776,7 +6820,7 @@
     // SEGURIDAD: sin sesión solo se puede ver el inicio de sesión (o la pantalla de "cargando").
     if (!sesionActual && idPantalla !== 'pantallaCargando') idPantalla = 'pantallaLogin';
     document.body.classList.toggle('sin-sesion', !sesionActual);
-    const pantallas = ['pantallaLogin', 'pantallaInicio', 'pantallaModulo', 'pantallaContabilidadImpuestos', 'pantallaCargando', 'pantallaAbrirTurno', 'pantallaTurnoActivo', 'pantallaVentas', 'pantallaInventario', 'pantallaConsumoTaller', 'pantallaOrdenesProduccion', 'pantallaKardexEtapas', 'pantallaInventarioGlobal', 'pantallaGuiasUsuario', 'pantallaFacturacionElectronica', 'pantallaServiciosDian', 'pantallaCorreoEmpresa', 'pantallaSolicitudes', 'pantallaAjusteStock', 'pantallaHistorial', 'pantallaReportes', 'pantallaPagosPendientes', 'pantallaReportesFinancieros', 'pantallaCosteoReal', 'pantallaIndicadores', 'pantallaPresupuestoEmpresa', 'pantallaPedidosCanal', 'pantallaPedidosCrm', 'pantallaNomina', 'pantallaTalentoHumano', 'pantallaCalendario', 'pantallaFeEstado', 'pantallaFeConfig', 'pantallaFeCalendario', 'pantallaFeDocumentos', 'pantallaFeChecklist', 'pantallaFePresupuesto', 'pantallaFeIndicadores', 'pantallaUsuarios', 'pantallaApariencia', 'pantallaMiPerfil', 'pantallaCederPermisos', 'pantallaTrazabilidad', 'pantallaClientes', 'pantallaOportunidades', 'pantallaProveedores', 'pantallaCodigosDescuento', 'pantallaTarifasEnvio', 'pantallaEtiquetas', 'pantallaReinicioProduccion', 'pantallaFidelizacion', 'pantallaTransferirStock', 'pantallaCopiaSeguridad', 'pantallaDashboardContable', 'pantallaPanelContador', 'pantallaAsistenteFinanciero', 'pantallaHonorariosTejedoras', 'pantallaEstadosFinancieros', 'pantallaDashboard', 'pantallaCuentasPendientes', 'pantallaActivosFijos', 'pantallaConciliacion', 'pantallaTransferenciasInternas', 'pantallaCotizaciones', 'pantallaNotasCD', 'pantallaOrdenesCompra', 'pantallaAutorizacionesCompra', 'pantallaListasPrecios', 'pantallaConfigAlertas', 'pantallaDocumentosEmpresa', 'pantallaCerrarTurno', 'pantallaDatosEmpresa', 'pantallaPoliticasLegales', 'pantallaLogoEmpresa', 'pantallaRosinaImagenes', 'pantallaResenasWeb', 'pantallaTextosWeb', 'pantallaPaypalConfig', 'pantallaMiProduccion', 'pantallaInformeCostos', 'pantallaReglasPrecios'];
+    const pantallas = ['pantallaActividadEquipo', 'pantallaLogin', 'pantallaInicio', 'pantallaModulo', 'pantallaContabilidadImpuestos', 'pantallaCargando', 'pantallaAbrirTurno', 'pantallaTurnoActivo', 'pantallaVentas', 'pantallaInventario', 'pantallaConsumoTaller', 'pantallaOrdenesProduccion', 'pantallaKardexEtapas', 'pantallaInventarioGlobal', 'pantallaGuiasUsuario', 'pantallaFacturacionElectronica', 'pantallaServiciosDian', 'pantallaCorreoEmpresa', 'pantallaSolicitudes', 'pantallaAjusteStock', 'pantallaHistorial', 'pantallaReportes', 'pantallaPagosPendientes', 'pantallaReportesFinancieros', 'pantallaCosteoReal', 'pantallaIndicadores', 'pantallaPresupuestoEmpresa', 'pantallaPedidosCanal', 'pantallaPedidosCrm', 'pantallaNomina', 'pantallaTalentoHumano', 'pantallaCalendario', 'pantallaFeEstado', 'pantallaFeConfig', 'pantallaFeCalendario', 'pantallaFeDocumentos', 'pantallaFeChecklist', 'pantallaFePresupuesto', 'pantallaFeIndicadores', 'pantallaUsuarios', 'pantallaApariencia', 'pantallaMiPerfil', 'pantallaCederPermisos', 'pantallaTrazabilidad', 'pantallaClientes', 'pantallaOportunidades', 'pantallaProveedores', 'pantallaCodigosDescuento', 'pantallaTarifasEnvio', 'pantallaEtiquetas', 'pantallaReinicioProduccion', 'pantallaFidelizacion', 'pantallaTransferirStock', 'pantallaCopiaSeguridad', 'pantallaDashboardContable', 'pantallaPanelContador', 'pantallaAsistenteFinanciero', 'pantallaHonorariosTejedoras', 'pantallaEstadosFinancieros', 'pantallaDashboard', 'pantallaCuentasPendientes', 'pantallaActivosFijos', 'pantallaConciliacion', 'pantallaTransferenciasInternas', 'pantallaCotizaciones', 'pantallaNotasCD', 'pantallaOrdenesCompra', 'pantallaAutorizacionesCompra', 'pantallaListasPrecios', 'pantallaConfigAlertas', 'pantallaDocumentosEmpresa', 'pantallaCerrarTurno', 'pantallaDatosEmpresa', 'pantallaPoliticasLegales', 'pantallaLogoEmpresa', 'pantallaRosinaImagenes', 'pantallaResenasWeb', 'pantallaTextosWeb', 'pantallaPaypalConfig', 'pantallaMiProduccion', 'pantallaInformeCostos', 'pantallaReglasPrecios'];
     pantallas.forEach(id => document.getElementById(id).classList.add('oculto'));
     document.getElementById(idPantalla).classList.remove('oculto');
     // Sidebar y margen según pantalla
@@ -7335,6 +7379,7 @@
     // cualquiera), pero los ítems sensibles adentro quedan solo para admin.
     mostrar('deptoConfiguracionGrupo', true);
     mostrar('nav-gestion-usuarios', esAdmin);
+    mostrar('nav-actividad-equipo', esAdmin);
     mostrar('nav-config-empresa', esAdmin || esContador);
     mostrar('nav-guias-usuario', true);
     mostrar('nav-copia-seguridad', esAdmin);
@@ -17249,6 +17294,127 @@
     });
     if (!resp.ok) { mostrarMensaje('mensajeCodigosDescuento', 'No se pudo actualizar.', 'error'); return; }
     await cargarCodigosDescuento();
+  }
+
+  // ============================================================
+  // ACTIVIDAD DEL EQUIPO (solo administradoras; lectura)
+  // ============================================================
+  const ACT_TAM = 25;
+  let actPagina = 0, actTotal = 0;
+  const ACT_ACCION = { ingresar: ['🔓', 'Ingresó'], salir: ['🚪', 'Salió'], crear: ['➕', 'Creó'], editar: ['✏️', 'Editó'], anular: ['🚫', 'Anuló'], borrar: ['🗑️', 'Borró'], aprobar: ['✅', 'Aprobó'], exportar: ['📥', 'Exportó'] };
+  const fechaHoraBogota = (iso) => new Date(iso).toLocaleString('es-CO', { timeZone: 'America/Bogota', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  const diaHoyBogota = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Bogota' });
+
+  async function mostrarPantallaActividadEquipo() {
+    mostrarPantalla('pantallaActividadEquipo');
+    ocultarMensaje('mensajeActividad');
+    const hoy = diaHoyBogota();
+    if (!document.getElementById('actDesde').value) document.getElementById('actDesde').value = hoy;
+    if (!document.getElementById('actHasta').value) document.getElementById('actHasta').value = hoy;
+    if (!document.getElementById('actDiaResumen').value) document.getElementById('actDiaResumen').value = hoy;
+    const { data, error } = await supabaseClient.rpc('fn_actividad_filtros');
+    if (error) { mostrarMensaje('mensajeActividad', 'Solo las administradoras pueden ver esta pantalla.', 'error'); return; }
+    const pSel = document.getElementById('actPersona'), mSel = document.getElementById('actModulo');
+    const pv = pSel.value, mv = mSel.value;
+    pSel.innerHTML = '<option value="">Todas</option>' + (data.personas || []).map(p => `<option value="${escaparHtml(p.user_id)}">${escaparHtml(p.nombre || 'Sin nombre')}</option>`).join('');
+    mSel.innerHTML = '<option value="">Todos</option>' + (data.modulos || []).map(m => `<option value="${escaparHtml(m)}">${escaparHtml(m)}</option>`).join('');
+    pSel.value = pv; mSel.value = mv;
+    verActividadSub('lista');
+    await cargarActividad(0);
+  }
+
+  function verActividadSub(cual) {
+    document.getElementById('actSubLista').classList.toggle('oculto', cual !== 'lista');
+    document.getElementById('actSubResumen').classList.toggle('oculto', cual !== 'resumen');
+    document.getElementById('chipActLista').classList.toggle('activo', cual === 'lista');
+    document.getElementById('chipActResumen').classList.toggle('activo', cual === 'resumen');
+    if (cual === 'resumen') cargarResumenActividad();
+  }
+
+  function consultaActividad() {
+    const d = document.getElementById('actDesde').value, dh = document.getElementById('actDesdeHora').value || '00:00';
+    const h = document.getElementById('actHasta').value, hh = document.getElementById('actHastaHora').value || '23:59';
+    let q = supabaseClient.from('actividad_usuarios').select('*', { count: 'exact' }).order('cuando', { ascending: false });
+    if (d) q = q.gte('cuando', new Date(`${d}T${dh}:00-05:00`).toISOString());
+    if (h) q = q.lte('cuando', new Date(`${h}T${hh}:59-05:00`).toISOString());
+    const p = document.getElementById('actPersona').value, m = document.getElementById('actModulo').value, a = document.getElementById('actAccion').value;
+    if (p) q = q.eq('user_id', p); if (m) q = q.eq('modulo', m); if (a) q = q.eq('accion', a);
+    return q;
+  }
+
+  function htmlDetalleActividad(f) {
+    const c = f.cambios; const partes = [];
+    if (f.tabla) partes.push(`<div><strong>Dónde:</strong> ${escaparHtml(f.tabla)}${f.registro_id ? ' · registro ' + escaparHtml(String(f.registro_id).slice(0, 8)) : ''}</div>`);
+    if (f.origen) partes.push(`<div><strong>Origen:</strong> ${escaparHtml(f.origen)}${f.ip ? ' · IP ' + escaparHtml(f.ip) : ''}</div>`);
+    if (c && typeof c === 'object') {
+      const ver = (v) => (v === null || v === undefined) ? '—' : (typeof v === 'object' ? JSON.stringify(v) : String(v));
+      Object.keys(c).forEach(k => {
+        const v = c[k];
+        if (k === '_campos_modificados' || k === '_campos_sensibles_modificados') partes.push(`<div><strong>${k === '_campos_modificados' ? 'Campos modificados' : 'Campos sensibles modificados (sin valor)'}:</strong> ${escaparHtml((v || []).join(', '))}</div>`);
+        else if (v && typeof v === 'object' && ('antes' in v || 'despues' in v)) partes.push(`<div><strong>${escaparHtml(k)}:</strong> ${escaparHtml(ver(v.antes))} → ${escaparHtml(ver(v.despues))}</div>`);
+        else partes.push(`<div><strong>${escaparHtml(k)}:</strong> ${escaparHtml(ver(v)).slice(0, 160)}</div>`);
+      });
+    }
+    return partes.join('') || '<div style="opacity:.6;">Sin más detalle.</div>';
+  }
+
+  async function cargarActividad(pagina) {
+    actPagina = pagina; ocultarMensaje('mensajeActividad');
+    const lista = document.getElementById('actLista');
+    lista.innerHTML = '<div class="cargando">Cargando...</div>';
+    const { data, error, count } = await consultaActividad().range(pagina * ACT_TAM, pagina * ACT_TAM + ACT_TAM - 1);
+    if (error) { lista.innerHTML = ''; mostrarMensaje('mensajeActividad', 'No se pudo cargar la actividad: ' + error.message, 'error'); return; }
+    actTotal = count || 0;
+    document.getElementById('actContador').textContent = actTotal ? `${actTotal} movimiento(s) · hora de Colombia` : '';
+    if (!data || !data.length) { lista.innerHTML = '<div class="cargando">No hay movimientos con estos filtros.</div>'; document.getElementById('actPaginas').innerHTML = ''; return; }
+    lista.innerHTML = data.map(f => {
+      const [ico, verbo] = ACT_ACCION[f.accion] || ['•', f.accion];
+      return `<details class="panel" style="max-width:none;max-height:none;margin-bottom:8px;padding:10px 14px;">
+        <summary style="cursor:pointer;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;">
+          <span style="font-size:12px;opacity:.7;min-width:128px;">${escaparHtml(fechaHoraBogota(f.cuando))}</span>
+          <strong>${escaparHtml(f.nombre || 'Sistema')}</strong>
+          <span>${ico} ${verbo} · <span style="opacity:.8;">${escaparHtml(f.modulo)}</span></span>
+        </summary>
+        <div style="font-size:12.5px;line-height:1.6;margin-top:8px;">${escaparHtml(f.resumen || '')}${f.rol ? ' <span style="opacity:.6;">(' + escaparHtml(f.rol) + ')</span>' : ''}${htmlDetalleActividad(f)}</div>
+      </details>`;
+    }).join('');
+    const paginas = Math.max(1, Math.ceil(actTotal / ACT_TAM));
+    document.getElementById('actPaginas').innerHTML = `<button class="btn-secundario" style="width:auto;margin:0;" ${pagina === 0 ? 'disabled' : ''} onclick="cargarActividad(${pagina - 1})">← Anterior</button><span style="font-size:13px;">Página ${pagina + 1} de ${paginas}</span><button class="btn-secundario" style="width:auto;margin:0;" ${pagina + 1 >= paginas ? 'disabled' : ''} onclick="cargarActividad(${pagina + 1})">Siguiente →</button>`;
+  }
+
+  async function cargarResumenActividad() {
+    const cont = document.getElementById('actResumen');
+    const dia = document.getElementById('actDiaResumen').value || diaHoyBogota();
+    cont.innerHTML = '<div class="cargando">Cargando...</div>';
+    const { data, error } = await supabaseClient.rpc('fn_actividad_resumen_dia', { p_dia: dia });
+    if (error) { cont.innerHTML = ''; mostrarMensaje('mensajeActividad', 'No se pudo cargar el resumen: ' + error.message, 'error'); return; }
+    const hora = (iso) => iso ? new Date(iso).toLocaleTimeString('es-CO', { timeZone: 'America/Bogota', hour: '2-digit', minute: '2-digit' }) : '—';
+    cont.innerHTML = (data && data.length) ? data.map(p => `
+      <div class="panel" style="max-width:none;max-height:none;margin-bottom:8px;padding:12px 16px;">
+        <div style="font-weight:700;">${escaparHtml(p.nombre || 'Sin nombre')} <span style="font-weight:400;opacity:.6;font-size:12px;">${escaparHtml(p.rol || '')}</span></div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:8px;font-size:13px;">
+          <div><span style="opacity:.65;">Primer ingreso</span><br><strong>${hora(p.primer_ingreso)}</strong></div>
+          <div><span style="opacity:.65;">Último movimiento</span><br><strong>${hora(p.ultimo_movimiento)}</strong></div>
+          <div><span style="opacity:.65;">Ingresos</span><br><strong>${p.ingresos}</strong></div>
+          <div><span style="opacity:.65;">Acciones</span><br><strong>${p.acciones}</strong></div>
+        </div>
+      </div>`).join('') : '<div class="cargando">Nadie tuvo actividad ese día.</div>';
+  }
+
+  async function exportarActividadExcel() {
+    ocultarMensaje('mensajeActividad');
+    const { data, error } = await consultaActividad().limit(5000);
+    if (error) { mostrarMensaje('mensajeActividad', 'No se pudo exportar: ' + error.message, 'error'); return; }
+    if (!data || !data.length) { mostrarMensaje('mensajeActividad', 'No hay movimientos para exportar con estos filtros.', 'error'); return; }
+    const filas = [['Fecha y hora (Colombia)', 'Persona', 'Rol', 'Módulo', 'Acción', 'Qué pasó', 'Tabla', 'Origen', 'IP']].concat(data.map(f => [
+      new Date(f.cuando).toLocaleString('es-CO', { timeZone: 'America/Bogota' }), f.nombre || 'Sistema', f.rol || '', f.modulo, (ACT_ACCION[f.accion] || [, f.accion])[1], f.resumen || '', f.tabla || '', f.origen || '', f.ip || '']));
+    const hoja = XLSX.utils.aoa_to_sheet(filas);
+    hoja['!cols'] = [{ wch: 22 }, { wch: 26 }, { wch: 14 }, { wch: 20 }, { wch: 12 }, { wch: 50 }, { wch: 26 }, { wch: 10 }, { wch: 16 }];
+    const libro = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(libro, hoja, 'Actividad');
+    XLSX.writeFile(libro, `LanaRosa_ActividadEquipo_${diaHoyBogota()}.xlsx`);
+    try { await supabaseClient.rpc('fn_registrar_actividad', { p_accion: 'exportar', p_detalle: `Exportó ${data.length} movimientos de actividad a Excel`, p_modulo: 'Actividad del equipo' }); } catch (e) { /* el registro no impide la descarga */ }
+    if (data.length === 5000) mostrarMensaje('mensajeActividad', 'Se exportaron los 5.000 movimientos más recientes. Acota las fechas para ver el resto.', 'exito');
   }
 
   async function mostrarPantallaUsuarios() {
