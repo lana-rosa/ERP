@@ -8,7 +8,11 @@
 - **Recomendación a la administración:** cada colaboradora con verificación en dos pasos activa en su cuenta de Google.
 - **Revertir:** en Supabase → Authentication → Sign In / Providers → Google → apagar «Enable». El botón mostrará error y todos entran con correo y contraseña como antes.
 
-## Pasos de configuración (Jennifer o Sara; el secreto NUNCA se pega en el chat)
+## ESTADO REAL (3-dic-2026): configurado y probado por Jennifer
+Se **reutilizó el cliente OAuth de la tienda web** (ID `568048561335-…`), que ya estaba en Supabase. NO se reemplazó porque Supabase admite un solo cliente/secreto de Google por proyecto y la web (`cuenta.html`) lo usa. Se agregó la Redirect URL `https://larova.lanarosacrochet.com/erp/**` (`…/erp/` ya existía). Funciona. El proyecto «LAROVA» creado en Google Cloud (`larova-516613`, con su propio cliente) queda **sin usar** (se puede borrar). Mejora opcional: mostrar «Ingresando…» mientras se procesa el regreso de Google (hoy se ve un instante la pantalla de entrada).
+Los pasos de abajo quedan solo como referencia por si algún día se separa el cliente de la web.
+
+## Pasos de configuración originales (referencia; el secreto NUNCA se pega en el chat)
 **A) Google Cloud** (console.cloud.google.com, con la cuenta de Google de la empresa)
 1. Arriba, selector de proyectos → «Proyecto nuevo» → nombre **LAROVA** → Crear (o usa el que ya usa la Agenda de la web).
 2. Menú ☰ → **APIs y servicios → Pantalla de consentimiento de OAuth** (o «Google Auth Platform → Branding»): tipo **Externo**; nombre de la app **LAROVA**; correo de asistencia el de Sara; dominio autorizado `lanarosacrochet.com`; correo de contacto del desarrollador. En permisos (Scopes / Acceso a los datos) deja solo los básicos: **openid, email, profile**. Al final, **Publicar la app** (pasar de «Prueba» a «En producción») para que cualquier colaboradora pueda entrar; con esos permisos básicos Google no pide verificación.
