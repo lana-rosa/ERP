@@ -282,7 +282,7 @@ Dos chats no deben cambiar `index.html` en la misma zona a la vez.
 - [x] Afiliaciones de las 3 personas registradas en el ERP (3-dic): EPS y ARL Sura, caja Confa, cesantías Protección, pensión Colpensiones (Sara y Manuela) y Protección (Jennifer)
 - [ ] Sara: confirmar que todas quedaron afiliadas desde el 1-dic y reunir los certificados y documentos del listado; fichas de tercero (las usa la nómina electrónica): vinculadas Sara (ficha de proveedor con NIT, el nombre difiere del registro de empleado: revisar) y Jennifer (ficha de cliente); **falta Manuela**: crear su ficha exige registrar que autorizó el tratamiento de sus datos (fecha y medio), dato que debe dar Sara
 - [x] Empleados del ERP corregidos (3-dic-2026, con la respuesta de Sara: ella indefinido): 3 personas a salario mínimo con ingreso 1-dic-2026; los 2 empleados a término fijo hasta el 30-nov-2027; Sara indefinida. No había liquidaciones, períodos ni pagos de nómina registrados
-- [ ] Contador (Oscar): confirmar tarifas y si aplica la exoneración del art. 114-1 (salud, SENA, ICBF) en el SIMPLE; firmar la planilla de nómina
+- [ ] Contadora (Ana Marcela Rodríguez, reemplazó a Oscar): confirmar tarifas y si aplica la exoneración del art. 114-1 (salud, SENA, ICBF) como persona natural en el régimen ordinario; firmar la planilla de nómina
 - [ ] Sara: corregir en el ERP los empleados (hoy 3 como indefinido desde 1-ago; real: 2 a término fijo desde 1-dic) antes de liquidar diciembre
 - [ ] Contador: propuesta con comparación de 3 contadores, contrato, tarjeta profesional, antecedentes de la Junta Central de Contadores (máx. 90 días), afiliación independiente y ARL a nombre de la empresa
 - [ ] Sara: certificación bancaria y carta a la interventoría si los aportes se giran desde su cuenta y no desde una cuenta de persona jurídica
@@ -296,7 +296,8 @@ Dos chats no deben cambiar `index.html` en la misma zona a la vez.
 
 ## Correcciones del 3-dic-2026
 - [x] Informe contable de octubre-2027 al 12-nov (nota: confirmar con la interventora); texto del formulario de compras actualizado
-- [ ] Contabilidad (chat 7): pasar las fechas de vencimiento de las declaraciones tributarias de Sara (SIMPLE: anticipos bimestrales, retención, ICA, exógena, anual) para sembrar las alertas «Subir declaración … (5 días hábiles después)»
+- [ ] Contabilidad (chat 7) y la contadora Ana Marcela Rodríguez: lista y fechas de las declaraciones de Sara (régimen ordinario, NO SIMPLE: renta anual, anticipo de renta, ICA, retención si es agente retenedora, exógena si supera topes) y certificado de no obligatoriedad de lo que no aplique; luego Claude siembra las alertas «Subir declaración … (5 días hábiles después)». No sembrar antes
+- [ ] Sara: desactivar al usuario de Oscar como contador y dar de alta a Ana Marcela en el ERP (hoy el correo diario de entregas le llega a Oscar)
 
 ## Opcionales (Claude, si se pide)
 - [ ] Enlazar soporte de compras a crédito
