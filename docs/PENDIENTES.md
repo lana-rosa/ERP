@@ -304,3 +304,5 @@ Dos chats no deben cambiar `index.html` en la misma zona a la vez.
 - [x] Correo de Sara (19-nov): cuenta del ERP ahora `saralmunoz1301@gmail.com` (exacto); cuenta de clienta de prueba y su pedido borrados con el sí de Sara. Falta que Sara pruebe la recuperación de contraseña con ese correo.
 
 - [ ] 🟡 Parametrizar por fecha de vigencia el divisor de la hora (210) y los recargos nocturnos/dominicales (90 % → 100 % el 1-jul-2027), recomendación de Oscar 2-dic. Dueño: Chat 9 (Personal). Falta el sí de Jennifer.
+
+- [x] 3-dic: prueba real de recuperación de contraseña del ERP con correo real (Jennifer): OK de punta a punta.
