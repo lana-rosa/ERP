@@ -2551,7 +2551,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
       <div><label for="neMes" style="font-size:11px;">Mes de la nómina</label><input type="month" id="neMes" onchange="cargarNominaElectronica()" style="padding:9px 10px;"></div>
     </div>
     <div style="background:var(--tinte-azul);border-radius:var(--radius-md);padding:10px 14px;margin-bottom:14px;font-size:12.5px;line-height:1.5;">
-      ℹ️ Cada mes se transmite un documento por empleado con lo devengado y deducido en el mes, a más tardar en los primeros 10 días hábiles del mes siguiente. Por estar en el Régimen SIMPLE, la DIAN ha dicho que no es obligatoria; se hace porque la interventoría lo pide. Los datos salen de la nómina liquidada en el ERP.
+      ℹ️ Cada mes se transmite un documento por empleado con lo devengado y deducido en el mes, a más tardar en los primeros 10 días hábiles del mes siguiente. Se transmite por cada trabajadora dependiente (Sara no va: es autoempleo); la contadora confirma la obligación y la fecha. Los datos salen de la nómina liquidada en el ERP.
     </div>
     <div id="neContenido"><div class="cargando">Cargando...</div></div>
   </div>
@@ -2834,7 +2834,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
   <div id="subtabHonorarios" data-subtab-grupo="pagosPendientes" class="oculto">
     <div class="panel" style="max-width:480px;">
       <div style="background:var(--rosa-suave);border-radius:9px;padding:10px 14px;font-size:12px;margin-bottom:14px;">
-        ℹ️ Para asesores externos que reciben pago por prestación de servicios (contador, abogado, etc.) — no es nómina. Lana Rosa está en el <strong>Régimen SIMPLE</strong>, que no practica retención en la fuente sobre honorarios (art. 911 del Estatuto Tributario), así que se paga el valor completo.
+        ℹ️ Para asesores externos que reciben pago por prestación de servicios (contador, abogado, etc.) — no es nómina. El régimen tributario de Sara es el <strong>ordinario</strong>: la contadora confirma si hay que practicar retención en la fuente sobre honorarios. Por ahora el sistema paga el valor completo.
       </div>
       <label for="honProveedor">Asesor / proveedor de servicios</label>
       <select id="honProveedor"></select>
@@ -5484,7 +5484,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
       <button class="btn-secundario" style="width:auto;margin-top:0;" onclick="imprimirEstadoFinanciero('ciDecContenido', 'Información para la declaración anual')">🖨️ Imprimir / PDF</button>
     </div>
     <div style="background:var(--tinte-azul);border-radius:var(--radius-md);padding:10px 14px;margin-bottom:16px;font-size:12.5px;line-height:1.5;">
-      ℹ️ Sara está inscrita en el <strong>Régimen SIMPLE</strong>: la declaración anual consolidada del SIMPLE (formulario 260) reemplaza a la declaración de renta (formulario 210) por los ingresos del negocio. Aquí están los datos del negocio que alimentan esa declaración. Tu contador confirma si hay algo adicional que declarar (por ejemplo, ingresos por fuera del negocio) y completa los bienes y deudas personales, que no están en este sistema.
+      ℹ️ Sara está en el <strong>régimen ordinario</strong> de renta (declaración de persona natural, formulario 210). Aquí están los datos del negocio que alimentan esa declaración; algunas partes de esta pantalla fueron pensadas para el SIMPLE y la contadora debe ajustarlas. Tu contador confirma si hay algo adicional que declarar (por ejemplo, ingresos por fuera del negocio) y completa los bienes y deudas personales, que no están en este sistema.
     </div>
     <div id="ciDecContenido"><div class="cargando">Cargando...</div></div>
   </div>
@@ -20207,7 +20207,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
       c.cierre_contable_registrado ? fila('ok', 'Cierre contable del período', 'Ya hay un cierre contable que cubre este mes.', 'mostrarPantallaEstadosFinancieros()') : fila('info', 'Cierre contable del período', 'Todavía no se ha hecho el cierre contable que cubre este mes (se hace al cierre del año).', 'mostrarPantallaEstadosFinancieros()'),
       c.bloqueo_cubre_mes ? fila('ok', 'Período bloqueado', `No se pueden registrar movimientos hasta el ${c.bloqueo_hasta}.`, 'mostrarPantallaEstadosFinancieros()') : fila(mesTerminado ? 'aviso' : 'info', 'Período sin bloquear', 'Cuando el contador termine la revisión conviene bloquear el mes para que nadie cambie las cifras (pestaña "Bloqueo de período").', 'mostrarPantallaEstadosFinancieros()'),
       c.revision_contador > 0 ? fila('ok', 'Revisión del contador registrada', `${c.revision_contador} constancia(s) que cubren este mes.`, 'mostrarPantallaEstadosFinancieros()') : fila(mesTerminado ? 'aviso' : 'info', 'Revisión del contador pendiente', 'Al terminar la revisión mensual, regístrala en "Revisión del contador" (queda como constancia con su observación).', 'mostrarPantallaEstadosFinancieros()'),
-      fila('info', 'Retención en la fuente por pagar (2365)', 'Saldo a fin de mes: ' + m(c.retencion_fuente_por_pagar) + '. En régimen SIMPLE normalmente no se practica retención.', ''),
+      fila('info', 'Retención en la fuente por pagar (2365)', 'Saldo a fin de mes: ' + m(c.retencion_fuente_por_pagar) + '. La contadora confirma si Lana Rosa debe practicar retención.', ''),
     ].join('');
 
     const delta = (a, b) => { a = Number(a); b = Number(b); if (!b) return '<span style="opacity:0.55;">—</span>'; const v = (a - b) / Math.abs(b) * 100; return `${v >= 0 ? '▲' : '▼'} ${Math.abs(Math.round(v))}%`; };
@@ -29058,7 +29058,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
         ${d.otros_ingresos.length ? seccionEstadoFin('Ingresos no operacionales (42)', d.otros_ingresos, 'Total ingresos no operacionales', d.total_otros_ingresos, '') : ''}
         ${d.otros_gastos.length ? seccionEstadoFin('Gastos no operacionales (53)', d.otros_gastos, 'Total gastos no operacionales', d.total_otros_gastos, '') : ''}
         ${filaEstadoFin('= Utilidad antes de impuestos', d.utilidad_antes_impuestos, true)}
-        ${d.impuestos.length ? seccionEstadoFin('Impuesto de renta — SIMPLE (54)', d.impuestos, 'Total impuestos', d.total_impuestos, '') : ''}
+        ${d.impuestos.length ? seccionEstadoFin('Impuesto de renta (54)', d.impuestos, 'Total impuestos', d.total_impuestos, '') : ''}
 
         <div style="margin-top:16px;padding:14px;border-radius:10px;background:${d.utilidad_neta >= 0 ? 'var(--tinte-verde)' : 'var(--tinte-rojo)'};text-align:center;">
           <div style="font-size:12px;font-weight:600;opacity:0.75;">UTILIDAD NETA DEL PERÍODO</div>
@@ -31241,7 +31241,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
       ['Total gastos no operacionales', d.total_otros_gastos],
       ['= UTILIDAD ANTES DE IMPUESTOS', d.utilidad_antes_impuestos],
       [],
-      ['IMPUESTO DE RENTA (SIMPLE)', ''],
+      ['IMPUESTO DE RENTA', ''],
       ...d.impuestos.map(i => [i.nombre, i.valor]),
       ['Total impuestos', d.total_impuestos],
       [],
