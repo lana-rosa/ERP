@@ -4477,6 +4477,22 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
       <button class="btn-principal" onclick="guardarMiPerfil()">Guardar datos personales</button>
       <div class="mensaje" id="mensajeMiPerfil"></div>
     </div>
+    <div class="panel" style="max-width:420px;margin-top:16px;">
+      <h2>✍️ Mi firma para cotizaciones</h2>
+      <div class="subtitulo">Sale al final del PDF de las cotizaciones que tú creas. Es privada: solo tú la ves y la cambias. Si no cargas imagen, sale la línea de firma con tu nombre y cargo.</div>
+      <label for="miFirmaNombre">Nombre que sale en la firma</label>
+      <input type="text" id="miFirmaNombre" placeholder="Tu nombre completo">
+      <label for="miFirmaCargo">Cargo</label>
+      <input type="text" id="miFirmaCargo" placeholder="Ej: Propietaria, Administradora, Líder de Tienda">
+      <label for="miFirmaArchivo">Imagen de la firma <span style="font-size:10px;opacity:.6;">(PNG o JPG, fondo blanco o transparente)</span></label>
+      <input type="file" id="miFirmaArchivo" accept="image/png,image/jpeg" onchange="alElegirImagenFirma(this)">
+      <div id="miFirmaVista" style="margin-top:8px;"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn-principal" style="flex:1;" onclick="guardarMiFirma()">Guardar mi firma</button>
+        <button class="btn-secundario" style="flex:0 0 auto;width:auto;" onclick="quitarMiFirmaImagen()">Quitar imagen</button>
+      </div>
+      <div class="mensaje" id="mensajeMiFirma"></div>
+    </div>
   </div>
 
   <div id="subtabPerfilCuenta" data-subtab-grupo="miPerfil" class="oculto">
@@ -4761,6 +4777,22 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
     </details>
   </details>
 
+  <details id="cotTextosConfig" class="panel oculto" style="max-width:none;max-height:none;margin-bottom:16px;">
+    <summary style="cursor:pointer;font-weight:700;font-size:14px;">⚙️ Textos del PDF de cotización (solo administradora)</summary>
+    <div style="margin-top:10px;">
+      <label for="cotTxtGarantia">Garantía <span style="font-size:10.5px;opacity:.7;">(conviene que la revise la abogada: Estatuto del Consumidor, Ley 1480 de 2011)</span></label>
+      <textarea id="cotTxtGarantia" rows="3"></textarea>
+      <label for="cotTxtFormasPago">Formas de pago <span style="font-size:10px;opacity:.6;">(una por línea)</span></label>
+      <textarea id="cotTxtFormasPago" rows="5"></textarea>
+      <label for="cotTxtTiempos">Tiempos de entrega</label>
+      <textarea id="cotTxtTiempos" rows="4"></textarea>
+      <label for="cotTxtCorreo">Correo de la empresa <span style="font-size:10px;opacity:.6;">(sale en el PDF; si lo dejas vacío no se muestra)</span></label>
+      <input type="email" id="cotTxtCorreo" placeholder="correo@lanarosacrochet.com">
+      <button class="btn-principal" onclick="guardarTextosCotizacion()">Guardar textos</button>
+      <div class="mensaje" id="mensajeTextosCotizacion"></div>
+    </div>
+  </details>
+
   <div class="grilla-2">
     <div class="panel">
       <h2>+ Nueva cotización</h2>
@@ -4773,13 +4805,42 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
         <input type="tel" id="cotClienteTelefono" placeholder="300 000 0000">
       </div>
 
-      <label for="cotFechaVencimiento" style="margin-top:10px;">Válida hasta</label>
+      <div style="margin-top:12px;padding:12px;border-radius:var(--radius-md);background:var(--gris-fondo);">
+        <div style="font-weight:700;font-size:13px;">🧾 Datos de quien solicita</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <div style="flex:0 0 110px;"><label for="cotSolTipoDoc">Tipo</label>
+            <select id="cotSolTipoDoc"><option value="CC">CC</option><option value="NIT">NIT</option><option value="CE">CE</option><option value="PA">Pasaporte</option><option value="TI">TI</option></select></div>
+          <div style="flex:1;min-width:150px;"><label for="cotSolNumDoc">N.° de identificación</label><input type="text" id="cotSolNumDoc" placeholder="Cédula o NIT"></div>
+        </div>
+        <label for="cotSolDireccion">Dirección</label>
+        <input type="text" id="cotSolDireccion" placeholder="Dirección">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <div style="flex:1;min-width:140px;"><label for="cotSolCiudad">Ciudad</label><input type="text" id="cotSolCiudad" placeholder="Ciudad"></div>
+          <div style="flex:1;min-width:140px;"><label for="cotSolCorreo">Correo</label><input type="email" id="cotSolCorreo" placeholder="correo@gmail.com"></div>
+        </div>
+        <label id="cotSolAutorizaFila" style="display:flex;gap:8px;align-items:flex-start;margin-top:10px;font-weight:400;font-size:12px;cursor:pointer;">
+          <input type="checkbox" id="cotSolAcepta" style="width:auto;margin-top:3px;">
+          <span>El cliente <strong>autorizó el tratamiento de sus datos personales</strong> (identificación, dirección, ciudad y correo). Sin esta casilla solo se guardan nombre y teléfono.</span>
+        </label>
+      </div>
+
+      <label for="cotFechaVencimiento" style="margin-top:10px;">Precio válido hasta</label>
       <input type="date" id="cotFechaVencimiento">
 
       <label style="margin-top:10px;">Ítems de la cotización</label>
       <div id="listaItemsCotizacion"></div>
-      <div style="display:flex;gap:8px;margin-top:6px;align-items:flex-start;">
-        <textarea id="cotNuevoItemDesc" placeholder="Descripción" rows="1" style="flex:2;resize:vertical;min-height:38px;"></textarea>
+      <div class="filtro-tipo" style="margin:8px 0 6px;">
+        <button type="button" class="chip-filtro activo" id="cotModoInventario" onclick="cambiarModoItemCotizacion('inventario')">📦 Del inventario (disponible)</button>
+        <button type="button" class="chip-filtro" id="cotModoLibre" onclick="cambiarModoItemCotizacion('libre')">✍️ Ítem libre / bajo pedido</button>
+      </div>
+      <div id="cotBloqueBuscarProducto">
+        <input type="text" id="cotBuscarProducto" placeholder="🔍 Buscar producto por nombre o código..." oninput="buscarProductoCotizacion()" autocomplete="off">
+        <div id="cotResultadosProducto" style="margin-top:4px;"></div>
+        <div id="cotProductoElegido" class="oculto" style="margin-top:6px;font-size:12px;padding:6px 10px;border-radius:8px;background:var(--rosa-suave);"></div>
+      </div>
+      <div id="cotAyudaItemLibre" class="oculto" style="font-size:11.5px;opacity:.75;margin-bottom:4px;">Para productos personalizados o servicios. Se marcan como <strong>bajo pedido</strong> (usa la calculadora de arriba para los amigurumis).</div>
+      <div style="display:flex;gap:8px;margin-top:6px;align-items:flex-start;flex-wrap:wrap;">
+        <textarea id="cotNuevoItemDesc" placeholder="Descripción" rows="1" style="flex:2;min-width:160px;resize:vertical;min-height:38px;"></textarea>
         <input type="number" id="cotNuevoItemCant" placeholder="Cant." min="1" value="1" style="flex:1;">
         <input type="number" id="cotNuevoItemPrecio" placeholder="Precio" min="0" step="1" style="flex:1;">
         <button type="button" class="btn-mini editar" onclick="agregarItemCotizacion()">+ Agregar</button>
@@ -18538,6 +18599,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
     ocultarMensaje('mensajeMiPassword');
 
     document.getElementById('miPerfilCorreo').value = sesionActual.email || '';
+    cargarMiFirma();
     document.getElementById('miPerfilPasswordActual').value = '';
     document.getElementById('miPerfilPasswordNueva').value = '';
 
@@ -24839,9 +24901,9 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
     const cm = Number(document.getElementById('ctzTamano').value) || 0;
     const an = Number(document.getElementById('ctzAncho').value) || 0;
     const medida = cm && an ? ` (${cm} cm de alto × ${an} cm de ancho)` : cm ? ` (${cm} cm de alto)` : an ? ` (${an} cm de ancho)` : '';
-    carritoCotizacion.push({ descripcion: desc + medida, cantidad: ctzUltimo.cant, precio_unitario: ctzUltimo.precio });
-    if (ctzUltimo.bolsa) carritoCotizacion.push({ descripcion: ctzUltimo.bolsa === 2000 ? 'Bolsa de tela' : 'Bolsa de papel', cantidad: 1, precio_unitario: ctzUltimo.bolsa });
-    if (ctzUltimo.envio) carritoCotizacion.push({ descripcion: 'Envío', cantidad: 1, precio_unitario: ctzUltimo.envio });
+    empujarItemCotizacion({ descripcion: desc + medida, cantidad: ctzUltimo.cant, precio_unitario: ctzUltimo.precio }, { inventario_item_id: null, bajo_pedido: true });
+    if (ctzUltimo.bolsa) empujarItemCotizacion({ descripcion: ctzUltimo.bolsa === 2000 ? 'Bolsa de tela' : 'Bolsa de papel', cantidad: 1, precio_unitario: ctzUltimo.bolsa }, { inventario_item_id: null, bajo_pedido: false });
+    if (ctzUltimo.envio) empujarItemCotizacion({ descripcion: 'Envío', cantidad: 1, precio_unitario: ctzUltimo.envio }, { inventario_item_id: null, bajo_pedido: false });
     renderizarItemsCotizacion();
     document.getElementById('listaItemsCotizacion').scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
@@ -24908,12 +24970,38 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
   }
 
   let carritoCotizacion = [];
+  let cotItemsMeta = []; // en paralelo a carritoCotizacion: { inventario_item_id, bajo_pedido }
   let filtroCotizacionesActual = '';
+  let modoItemCotizacion = 'inventario'; // 'inventario' | 'libre'
+  let catalogoCotizacion = []; // productos DISPONIBLES (existencias > 0) del inventario de la TIENDA (nunca el del Taller)
+  let productoCotizacionElegido = null;
+  let textosCotizacion = null;
+
+  // Textos del PDF por defecto (la administradora los edita en Cotizaciones → ⚙️ Textos del PDF).
+  const TEXTOS_COTIZACION_POR_DEFECTO = {
+    garantia: 'Los productos cuentan con garantía de fábrica por defectos de fabricación.',
+    formas_pago: 'Efectivo.\nNequi o Bre-B a la llave 320 507 2801, a nombre de LANA ROSA CROCHET.\nTransferencia a la cuenta de Nequi 320 507 2801.\nTarjeta o Wompi.\nPedidos personalizados: anticipo del 50 % para iniciar.',
+    tiempos_entrega: 'Producto disponible: se despacha el siguiente día hábil.\nProducto bajo pedido o personalizado: 8 días hábiles de elaboración y se despacha el siguiente día hábil.\nA esto se suma el tiempo de la transportadora.',
+    correo_empresa: 'ventas@lanarosacrochet.com'
+  };
+  const FIRMA_POR_DEFECTO = { nombre: 'Sara Loaiza Muñoz', cargo: 'Propietaria', imagen: null };
+
+  function empujarItemCotizacion(item, meta) {
+    carritoCotizacion.push(item);
+    cotItemsMeta.push(meta || { inventario_item_id: null, bajo_pedido: true });
+  }
+
+  function limpiarSolicitanteCotizacion() {
+    ['cotSolNumDoc', 'cotSolDireccion', 'cotSolCiudad', 'cotSolCorreo'].forEach(id => { document.getElementById(id).value = ''; });
+    document.getElementById('cotSolTipoDoc').value = 'CC';
+    document.getElementById('cotSolAcepta').checked = false;
+  }
 
   async function mostrarPantallaCotizaciones() {
     cargarCotizador();
     mostrarPantalla('pantallaCotizaciones');
     carritoCotizacion = [];
+    cotItemsMeta = [];
     renderizarItemsCotizacion();
     document.getElementById('cotClienteNombre').value = '';
     document.getElementById('cotClienteTelefono').value = '';
@@ -24923,9 +25011,14 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
     document.getElementById('buscarCotizacion').value = '';
     document.getElementById('cotInformeDesde').value = '';
     document.getElementById('cotInformeHasta').value = '';
+    limpiarSolicitanteCotizacion();
+    cambiarModoItemCotizacion('inventario');
     const en15dias = new Date(Date.now() + 15 * 86400000);
     document.getElementById('cotFechaVencimiento').value = en15dias.toISOString().slice(0, 10);
     ocultarMensaje('mensajeCotizacion');
+    document.getElementById('cotTextosConfig').classList.toggle('oculto', rolActual !== 'administrador');
+    cargarCatalogoCotizacion();
+    cargarTextosCotizacion();
 
     const respClientes = await fetch(WORKER_URL + '/api/pos/terceros?tipo=cliente', { headers: { Authorization: 'Bearer ' + sesionActual.token } });
     if (respClientes.ok) {
@@ -24937,45 +25030,261 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
     await cargarCotizaciones();
   }
 
-  function alSeleccionarClienteCotizacion() {
+  // Cliente registrado: se llenan solos los datos de quien solicita. Prospecto nuevo: se escriben (con la casilla de autorización).
+  async function alSeleccionarClienteCotizacion() {
     const select = document.getElementById('cotClienteExistente');
     const esExistente = !!select.value;
     document.getElementById('bloqueClienteLibreCotizacion').classList.toggle('oculto', esExistente);
-    if (esExistente) {
-      const telefono = select.options[select.selectedIndex].getAttribute('data-telefono');
-      document.getElementById('cotClienteTelefono').value = telefono || '';
-    }
+    limpiarSolicitanteCotizacion();
+    if (!esExistente) return;
+    const telefono = select.options[select.selectedIndex].getAttribute('data-telefono');
+    document.getElementById('cotClienteTelefono').value = telefono || '';
+    try {
+      const { data } = await supabaseClient.from('terceros')
+        .select('tipo_documento, numero_documento, direccion, ciudad, email, acepta_tratamiento_datos')
+        .eq('id', select.value).single();
+      if (data && select.value) {
+        document.getElementById('cotSolTipoDoc').value = ['CC', 'NIT', 'CE', 'PA', 'TI'].includes(data.tipo_documento) ? data.tipo_documento : 'CC';
+        document.getElementById('cotSolNumDoc').value = data.numero_documento || '';
+        document.getElementById('cotSolDireccion').value = data.direccion || '';
+        document.getElementById('cotSolCiudad').value = data.ciudad || '';
+        document.getElementById('cotSolCorreo').value = data.email || '';
+        document.getElementById('cotSolAcepta').checked = !!data.acepta_tratamiento_datos;
+      }
+    } catch { /* sin conexión: se escriben a mano */ }
+  }
+
+  // ---- Productos del inventario de la TIENDA (solo disponibles) ----
+  async function cargarCatalogoCotizacion() {
+    try {
+      let tiendaId = centroCostoTiendaId;
+      if (!tiendaId) {
+        const { data: cc } = await supabaseClient.from('centros_costo').select('id').eq('codigo', '01').single();
+        tiendaId = cc ? cc.id : null;
+      }
+      if (!tiendaId) { catalogoCotizacion = []; return; }
+      const { data, error } = await supabaseClient.from('inventario_items')
+        .select('id, nombre, sku, stock_actual, precio_venta')
+        .eq('activo', true).eq('centro_costo_id', tiendaId).gt('stock_actual', 0)
+        .order('nombre', { ascending: true });
+      catalogoCotizacion = error ? [] : (data || []).map(i => ({ id: i.id, nombre: i.nombre, sku: i.sku || '', stock: Number(i.stock_actual), precio: Number(i.precio_venta) || 0 }));
+    } catch { catalogoCotizacion = []; }
+  }
+
+  function cambiarModoItemCotizacion(modo) {
+    modoItemCotizacion = modo;
+    productoCotizacionElegido = null;
+    document.getElementById('cotModoInventario').classList.toggle('activo', modo === 'inventario');
+    document.getElementById('cotModoLibre').classList.toggle('activo', modo === 'libre');
+    document.getElementById('cotBloqueBuscarProducto').classList.toggle('oculto', modo !== 'inventario');
+    document.getElementById('cotAyudaItemLibre').classList.toggle('oculto', modo !== 'libre');
+    document.getElementById('cotBuscarProducto').value = '';
+    document.getElementById('cotResultadosProducto').innerHTML = '';
+    document.getElementById('cotProductoElegido').classList.add('oculto');
+    document.getElementById('cotNuevoItemDesc').value = '';
+    document.getElementById('cotNuevoItemCant').value = '1';
+    document.getElementById('cotNuevoItemCant').removeAttribute('max');
+    document.getElementById('cotNuevoItemPrecio').value = '';
+  }
+
+  function buscarProductoCotizacion() {
+    const t = document.getElementById('cotBuscarProducto').value.trim().toLowerCase();
+    const cont = document.getElementById('cotResultadosProducto');
+    if (!t) { cont.innerHTML = ''; return; }
+    const res = catalogoCotizacion.filter(p => p.nombre.toLowerCase().includes(t) || p.sku.toLowerCase().includes(t)).slice(0, 8);
+    cont.innerHTML = res.length
+      ? res.map(p => `
+          <div onclick="elegirProductoCotizacion('${p.id}')" style="display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 10px;border:1px solid var(--gris-borde);border-radius:8px;margin-bottom:4px;cursor:pointer;font-size:12.5px;">
+            <span style="min-width:0;"><strong>${escaparHtml(p.nombre)}</strong>${p.sku ? ` <span style="opacity:.6;">· ${escaparHtml(p.sku)}</span>` : ''}</span>
+            <span style="text-align:right;white-space:nowrap;">${p.precio ? formatearMoneda(p.precio) : 'sin precio'}<br><span style="font-size:11px;opacity:.7;">${p.stock} disponible${p.stock === 1 ? '' : 's'}</span></span>
+          </div>`).join('')
+      : '<div style="font-size:12px;opacity:.7;">No hay productos <strong>disponibles</strong> con ese nombre o código. Si es personalizado o bajo pedido, usa «Ítem libre».</div>';
+  }
+
+  function elegirProductoCotizacion(id) {
+    const p = catalogoCotizacion.find(x => x.id === id);
+    if (!p) return;
+    productoCotizacionElegido = p;
+    document.getElementById('cotNuevoItemDesc').value = p.nombre;
+    document.getElementById('cotNuevoItemPrecio').value = p.precio || '';
+    document.getElementById('cotNuevoItemCant').value = '1';
+    document.getElementById('cotNuevoItemCant').max = String(p.stock);
+    document.getElementById('cotResultadosProducto').innerHTML = '';
+    document.getElementById('cotBuscarProducto').value = '';
+    const el = document.getElementById('cotProductoElegido');
+    el.classList.remove('oculto');
+    el.innerHTML = `📦 Elegido: <strong>${escaparHtml(p.nombre)}</strong> · ${p.stock} disponible${p.stock === 1 ? '' : 's'}${p.precio ? '' : ' · <strong style="color:var(--rojo-error);">sin precio de venta: escríbelo</strong>'}`;
   }
 
   function agregarItemCotizacion() {
     const desc = document.getElementById('cotNuevoItemDesc').value.trim();
-    const cant = Number(document.getElementById('cotNuevoItemCant').value) || 1;
+    const cant = Math.max(1, Math.round(Number(document.getElementById('cotNuevoItemCant').value) || 1));
     const precio = Number(document.getElementById('cotNuevoItemPrecio').value);
+    let meta = { inventario_item_id: null, bajo_pedido: true };
+
+    if (modoItemCotizacion === 'inventario') {
+      const p = productoCotizacionElegido;
+      if (!p) { mostrarMensaje('mensajeCotizacion', 'Busca y elige un producto disponible de la lista, o usa «Ítem libre / bajo pedido».', 'error'); return; }
+      const yaCotizado = carritoCotizacion.reduce((a, i, idx) => a + (cotItemsMeta[idx] && cotItemsMeta[idx].inventario_item_id === p.id ? i.cantidad : 0), 0);
+      if (cant + yaCotizado > p.stock) {
+        mostrarMensaje('mensajeCotizacion', `Solo hay ${p.stock} disponible${p.stock === 1 ? '' : 's'} de «${p.nombre}»${yaCotizado ? ` (ya cotizaste ${yaCotizado})` : ''}. Para más unidades usa «Ítem libre / bajo pedido».`, 'error');
+        return;
+      }
+      meta = { inventario_item_id: p.id, bajo_pedido: false };
+    }
     if (!desc) { mostrarMensaje('mensajeCotizacion', 'Escribe la descripción del ítem.', 'error'); return; }
     if (!precio || precio <= 0) { mostrarMensaje('mensajeCotizacion', 'Escribe un precio válido.', 'error'); return; }
 
-    carritoCotizacion.push({ descripcion: desc, cantidad: cant, precio_unitario: precio });
-    document.getElementById('cotNuevoItemDesc').value = '';
-    document.getElementById('cotNuevoItemCant').value = '1';
-    document.getElementById('cotNuevoItemPrecio').value = '';
+    ocultarMensaje('mensajeCotizacion');
+    empujarItemCotizacion({ descripcion: desc, cantidad: cant, precio_unitario: precio }, meta);
+    cambiarModoItemCotizacion(modoItemCotizacion);
     renderizarItemsCotizacion();
   }
 
   function quitarItemCotizacion(indice) {
     carritoCotizacion.splice(indice, 1);
+    cotItemsMeta.splice(indice, 1);
     renderizarItemsCotizacion();
   }
 
   function renderizarItemsCotizacion() {
     const cont = document.getElementById('listaItemsCotizacion');
     cont.innerHTML = carritoCotizacion.length === 0 ? '<div style="font-size:12px;opacity:0.6;">Sin ítems todavía.</div>' :
-      carritoCotizacion.map((i, idx) => `
-        <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #f4eef2;font-size:12.5px;">
-          <span>${i.cantidad} × ${escaparHtml(i.descripcion)}</span>
-          <span>${formatearMoneda(i.cantidad * i.precio_unitario)} <button type="button" class="btn-mini desactivar" onclick="quitarItemCotizacion(${idx})">✕</button></span>
-        </div>
-      `).join('');
+      carritoCotizacion.map((i, idx) => {
+        const m = cotItemsMeta[idx] || {};
+        const etiqueta = m.inventario_item_id ? '<span style="font-size:10.5px;background:#e6f4ea;color:#1e7e34;border-radius:6px;padding:1px 6px;margin-left:4px;">disponible</span>'
+          : m.bajo_pedido ? '<span style="font-size:10.5px;background:#fdf1de;color:#a05a00;border-radius:6px;padding:1px 6px;margin-left:4px;">bajo pedido</span>' : '';
+        return `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #f4eef2;font-size:12.5px;">
+          <span>${i.cantidad} × ${escaparHtml(i.descripcion)}${etiqueta}</span>
+          <span style="white-space:nowrap;">${formatearMoneda(i.cantidad * i.precio_unitario)} <button type="button" class="btn-mini desactivar" onclick="quitarItemCotizacion(${idx})">✕</button></span>
+        </div>`;
+      }).join('');
     actualizarTotalCotizacion();
+  }
+
+  // ---- Textos del PDF (garantía, formas de pago, tiempos de entrega, correo) ----
+  async function cargarTextosCotizacion() {
+    let t = null;
+    try {
+      const { data, error } = await supabaseClient.from('cotizacion_textos').select('garantia, formas_pago, tiempos_entrega, correo_empresa').eq('id', 1).maybeSingle();
+      if (!error && data) t = data;
+    } catch { /* sin conexión o tabla aún no instalada: se usan los textos por defecto */ }
+    textosCotizacion = { ...TEXTOS_COTIZACION_POR_DEFECTO, ...(t || {}) };
+    const poner = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
+    poner('cotTxtGarantia', textosCotizacion.garantia);
+    poner('cotTxtFormasPago', textosCotizacion.formas_pago);
+    poner('cotTxtTiempos', textosCotizacion.tiempos_entrega);
+    poner('cotTxtCorreo', textosCotizacion.correo_empresa);
+    return textosCotizacion;
+  }
+
+  async function guardarTextosCotizacion() {
+    ocultarMensaje('mensajeTextosCotizacion');
+    const garantia = document.getElementById('cotTxtGarantia').value.trim();
+    const formas = document.getElementById('cotTxtFormasPago').value.trim();
+    const tiempos = document.getElementById('cotTxtTiempos').value.trim();
+    const correo = document.getElementById('cotTxtCorreo').value.trim();
+    if (!garantia || !formas || !tiempos) { mostrarMensaje('mensajeTextosCotizacion', 'La garantía, las formas de pago y los tiempos de entrega no pueden quedar vacíos.', 'error'); return; }
+    if (correo && !/^\S+@\S+\.\S+$/.test(correo)) { mostrarMensaje('mensajeTextosCotizacion', 'El correo no parece válido.', 'error'); return; }
+    const { error } = await supabaseClient.from('cotizacion_textos').upsert({ id: 1, garantia, formas_pago: formas, tiempos_entrega: tiempos, correo_empresa: correo || null, updated_at: new Date().toISOString(), updated_por: sesionActual.userId });
+    if (error) { mostrarMensaje('mensajeTextosCotizacion', 'No se pudo guardar: ' + error.message, 'error'); return; }
+    textosCotizacion = { garantia, formas_pago: formas, tiempos_entrega: tiempos, correo_empresa: correo };
+    mostrarMensaje('mensajeTextosCotizacion', '✅ Guardado. Las cotizaciones que imprimas desde ahora usan estos textos.', 'exito');
+  }
+
+  // ---- Firma de cada usuaria (Mi perfil) ----
+  let miFirmaImagen = null;
+  const FIRMA_IMAGEN_VALIDA = /^data:image\/(png|jpeg|jpg);base64,[A-Za-z0-9+\/=]+$/;
+
+  function pintarVistaFirma() {
+    const cont = document.getElementById('miFirmaVista');
+    if (!cont) return;
+    cont.innerHTML = miFirmaImagen && FIRMA_IMAGEN_VALIDA.test(miFirmaImagen)
+      ? `<img src="${miFirmaImagen}" alt="Mi firma" style="max-width:100%;max-height:90px;border:1px dashed #ccc;border-radius:6px;padding:4px;background:#fff;">`
+      : '<div style="font-size:12px;opacity:.6;">Sin imagen: saldrá la línea de firma con tu nombre y cargo.</div>';
+  }
+
+  async function cargarMiFirma() {
+    miFirmaImagen = null;
+    document.getElementById('miFirmaNombre').value = '';
+    document.getElementById('miFirmaCargo').value = '';
+    ocultarMensaje('mensajeMiFirma');
+    try {
+      const { data } = await supabaseClient.from('usuarios_firma').select('nombre, cargo, firma_imagen').eq('user_id', sesionActual.userId).maybeSingle();
+      if (data) {
+        document.getElementById('miFirmaNombre').value = data.nombre || '';
+        document.getElementById('miFirmaCargo').value = data.cargo || '';
+        miFirmaImagen = data.firma_imagen || null;
+      }
+    } catch { /* sin conexión */ }
+    pintarVistaFirma();
+  }
+
+  function alElegirImagenFirma(input) {
+    const archivo = input.files && input.files[0];
+    if (!archivo) return;
+    if (!/^image\/(png|jpeg)$/.test(archivo.type)) { mostrarMensaje('mensajeMiFirma', 'Usa una imagen PNG o JPG.', 'error'); input.value = ''; return; }
+    const lector = new FileReader();
+    lector.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        // Se reduce (máx. 500×180) para que pese poco y se vea nítida en el PDF.
+        const escala = Math.min(1, 500 / img.width, 180 / img.height);
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(img.width * escala));
+        canvas.height = Math.max(1, Math.round(img.height * escala));
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        let url = canvas.toDataURL('image/png');
+        if (url.length > 300000) url = canvas.toDataURL('image/jpeg', 0.85);
+        if (url.length > 390000) { mostrarMensaje('mensajeMiFirma', 'La imagen es muy pesada. Usa una más sencilla.', 'error'); return; }
+        miFirmaImagen = url;
+        ocultarMensaje('mensajeMiFirma');
+        pintarVistaFirma();
+      };
+      img.onerror = () => mostrarMensaje('mensajeMiFirma', 'No se pudo leer la imagen.', 'error');
+      img.src = lector.result;
+    };
+    lector.readAsDataURL(archivo);
+  }
+
+  function quitarMiFirmaImagen() {
+    miFirmaImagen = null;
+    document.getElementById('miFirmaArchivo').value = '';
+    pintarVistaFirma();
+  }
+
+  async function guardarMiFirma() {
+    ocultarMensaje('mensajeMiFirma');
+    const nombre = document.getElementById('miFirmaNombre').value.trim();
+    const cargo = document.getElementById('miFirmaCargo').value.trim();
+    const { error } = await supabaseClient.from('usuarios_firma').upsert({ user_id: sesionActual.userId, nombre: nombre || null, cargo: cargo || null, firma_imagen: miFirmaImagen, updated_at: new Date().toISOString() });
+    if (error) { mostrarMensaje('mensajeMiFirma', 'No se pudo guardar: ' + error.message, 'error'); return; }
+    mostrarMensaje('mensajeMiFirma', '✅ Firma guardada. Saldrá en las cotizaciones que crees desde ahora.', 'exito');
+  }
+
+  // Firma de quien crea la cotización: SU nombre, cargo e imagen (Mi perfil → Mi firma). Si no ha configurado su firma,
+  // se usa su nombre del perfil y su cargo según su rol; solo si no hay nada se usa Sara Loaiza Muñoz, propietaria.
+  async function obtenerFirmaParaCotizar() {
+    let guardada = null, persona = null;
+    try {
+      const { data } = await supabaseClient.from('usuarios_firma').select('nombre, cargo, firma_imagen').eq('user_id', sesionActual.userId).maybeSingle();
+      guardada = data || null;
+    } catch { /* sin conexión */ }
+    try {
+      const { data } = await supabaseClient.from('usuarios_roles').select('nombre_completo, rol, es_jefe_departamento, centros_costo(nombre), roles_personalizados(nombre)').eq('user_id', sesionActual.userId).maybeSingle();
+      persona = data || null;
+    } catch { /* sin conexión */ }
+    const nombrePerfil = (persona && persona.nombre_completo) || (typeof miPropiaIdentidad !== 'undefined' && miPropiaIdentidad && miPropiaIdentidad.nombre) || '';
+    let cargoPerfil = '';
+    if (persona) {
+      cargoPerfil = (persona.roles_personalizados && persona.roles_personalizados.nombre)
+        || (persona.es_jefe_departamento && persona.centros_costo ? 'Líder de ' + persona.centros_costo.nombre : '')
+        || (persona.rol === 'administrador' ? 'Administradora' : persona.rol === 'cajero' ? 'Asistente de Tienda' : '');
+    }
+    const nombre = (guardada && guardada.nombre) || nombrePerfil;
+    if (!nombre) return { ...FIRMA_POR_DEFECTO, imagen: (guardada && guardada.firma_imagen) || null };
+    return { nombre, cargo: (guardada && guardada.cargo) || cargoPerfil || '', imagen: (guardada && guardada.firma_imagen) || null };
   }
 
   function cambiarTipoDescuentoCotizacion() {
@@ -25012,7 +25321,29 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
 
     if (!terceroId && !nombreLibre) { mostrarMensaje('mensajeCotizacion', 'Selecciona un cliente o escribe el nombre del prospecto.', 'error'); return; }
     if (carritoCotizacion.length === 0) { mostrarMensaje('mensajeCotizacion', 'Agrega al menos un ítem.', 'error'); return; }
-    if (!fechaVencimiento) { mostrarMensaje('mensajeCotizacion', 'Escribe hasta cuándo es válida.', 'error'); return; }
+    if (!fechaVencimiento) { mostrarMensaje('mensajeCotizacion', 'Escribe hasta cuándo es válido el precio.', 'error'); return; }
+
+    // Datos de quien solicita (los personales solo se guardan con la autorización de tratamiento de datos).
+    const selectCliente = document.getElementById('cotClienteExistente');
+    const solicitante = {
+      nombre: terceroId ? selectCliente.options[selectCliente.selectedIndex].textContent.trim() : nombreLibre,
+      telefono: telefonoLibre,
+      tipo_documento: document.getElementById('cotSolTipoDoc').value,
+      numero_documento: document.getElementById('cotSolNumDoc').value.trim(),
+      direccion: document.getElementById('cotSolDireccion').value.trim(),
+      ciudad: document.getElementById('cotSolCiudad').value.trim(),
+      correo: document.getElementById('cotSolCorreo').value.trim(),
+      acepta_tratamiento_datos: document.getElementById('cotSolAcepta').checked
+    };
+    const hayDatosPersonales = [solicitante.numero_documento, solicitante.direccion, solicitante.ciudad, solicitante.correo].some(Boolean);
+    if (hayDatosPersonales && !solicitante.acepta_tratamiento_datos) {
+      mostrarMensaje('mensajeCotizacion', 'Para guardar la identificación, dirección, ciudad o correo del cliente, marca la casilla de autorización de datos. Si no la autoriza, borra esos campos (se guardan solo nombre y teléfono).', 'error');
+      return;
+    }
+    if (solicitante.correo && !/^\S+@\S+\.\S+$/.test(solicitante.correo)) { mostrarMensaje('mensajeCotizacion', 'El correo del cliente no parece válido.', 'error'); return; }
+
+    const itemsMeta = carritoCotizacion.map((_, idx) => ({ indice: idx, inventario_item_id: (cotItemsMeta[idx] && cotItemsMeta[idx].inventario_item_id) || null, bajo_pedido: !!(cotItemsMeta[idx] && cotItemsMeta[idx].bajo_pedido) }));
+    const firma = await obtenerFirmaParaCotizar();
 
     const resp = await fetch(WORKER_URL + '/api/pos/cotizaciones', {
       method: 'POST',
@@ -25026,12 +25357,29 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
     const datos = await resp.json();
     if (!resp.ok) { mostrarMensaje('mensajeCotizacion', datos.error || 'No se pudo crear.', 'error'); return; }
 
-    mostrarMensaje('mensajeCotizacion', `✅ Cotización ${datos.cotizacion.consecutivo} creada.`, 'exito');
+    // Datos extra (quien solicita, firma, ítems del inventario / bajo pedido): se guardan aparte, porque el Worker no los conoce.
+    let avisoExtra = '';
+    try {
+      let cotizacionId = datos.cotizacion.id;
+      if (!cotizacionId) {
+        const { data: fila } = await supabaseClient.from('cotizaciones').select('id').eq('consecutivo', datos.cotizacion.consecutivo).single();
+        cotizacionId = fila ? fila.id : null;
+      }
+      if (!cotizacionId) throw new Error('no se encontró la cotización');
+      const { error: errorExtra } = await supabaseClient.rpc('fn_cotizacion_guardar_extra', { p_cotizacion_id: cotizacionId, p_solicitante: solicitante, p_firma: firma, p_items_meta: itemsMeta });
+      if (errorExtra) throw new Error(errorExtra.message);
+    } catch (e) {
+      avisoExtra = ` ⚠️ No se pudieron guardar los datos de quien solicita ni la firma (${e.message}); el PDF saldrá sin ellos.`;
+    }
+
+    mostrarMensaje('mensajeCotizacion', `✅ Cotización ${datos.cotizacion.consecutivo} creada.${avisoExtra}`, avisoExtra ? 'error' : 'exito');
     carritoCotizacion = [];
+    cotItemsMeta = [];
     renderizarItemsCotizacion();
     document.getElementById('cotClienteNombre').value = '';
     document.getElementById('cotClienteTelefono').value = '';
     document.getElementById('cotNotas').value = '';
+    limpiarSolicitanteCotizacion();
     await cargarCotizaciones();
   }
 
@@ -25123,7 +25471,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
     const nombreCliente = c.tercero ? c.tercero.nombre_completo : (c.cliente_nombre_libre || 'Cliente');
     const cuerpoItems = (c.items || []).map(i => `- ${i.descripcion} (x${i.cantidad}): ${formatearMoneda(i.cantidad * i.precio_unitario)}`).join('%0D%0A');
     const asunto = encodeURIComponent(`Cotización ${c.consecutivo} — Lana Rosa Crochet`);
-    const cuerpo = `Hola ${nombreCliente},%0D%0A%0D%0AAquí está el detalle de tu cotización ${c.consecutivo}:%0D%0A%0D%0A${cuerpoItems}%0D%0A%0D%0ATotal: ${encodeURIComponent(formatearMoneda(c.total))}%0D%0AVálida hasta: ${new Date(c.fecha_vencimiento + 'T00:00:00').toLocaleDateString('es-CO')}%0D%0A%0D%0A¡Gracias por tu interés! 🐑💕%0D%0ALana Rosa Crochet`;
+    const cuerpo = `Hola ${nombreCliente},%0D%0A%0D%0AAquí está el detalle de tu cotización ${c.consecutivo}:%0D%0A%0D%0A${cuerpoItems}%0D%0A%0D%0ATotal: ${encodeURIComponent(formatearMoneda(c.total))}%0D%0APrecio válido hasta: ${new Date(c.fecha_vencimiento + 'T00:00:00').toLocaleDateString('es-CO')}%0D%0A%0D%0A¡Gracias por tu interés! 🐑💕%0D%0ALana Rosa Crochet`;
     window.open(`mailto:${correo}?subject=${asunto}&body=${cuerpo}`, '_blank');
   }
 
@@ -25163,38 +25511,95 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
     const c = cotizacionesCache.find(x => x.id === id);
     if (!c) { mostrarMensaje('mensajeCotizaciones', 'No se encontró la cotización.', 'error'); return; }
 
-    const respEmpresa = await fetch(WORKER_URL + '/api/pos/config-empresa', { headers: { Authorization: 'Bearer ' + sesionActual.token } });
-    const empresa = respEmpresa.ok ? await respEmpresa.json() : {};
+    const obtenerEmpresa = async () => {
+      try {
+        const { data } = await supabaseClient.from('configuracion_empresa').select('razon_social, nit, telefono, direccion, responsable_iva').limit(1).maybeSingle();
+        if (data) return data;
+      } catch { /* se intenta por el Worker */ }
+      try {
+        const r = await fetch(WORKER_URL + '/api/pos/config-empresa', { headers: { Authorization: 'Bearer ' + sesionActual.token } });
+        if (r.ok) return await r.json();
+      } catch { /* sin conexión */ }
+      return {};
+    };
+    const obtenerExtra = async () => {
+      try {
+        const { data } = await supabaseClient.from('cotizaciones_extra').select('*').eq('cotizacion_id', id).maybeSingle();
+        return data || null;
+      } catch { return null; }
+    };
+    const [empresa, textos, extra] = await Promise.all([obtenerEmpresa(), textosCotizacion ? Promise.resolve(textosCotizacion) : cargarTextosCotizacion(), obtenerExtra()]);
 
-    const nombreCliente = c.tercero ? c.tercero.nombre_completo : (c.cliente_nombre_libre || 'Cliente');
-    const fechaHoy = new Date().toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' });
-    const filasItems = (c.items || []).map(i => `
+    // Quien solicita: lo guardado con la cotización; si es una cotización anterior, lo del cliente registrado.
+    const t = c.tercero || {};
+    const docTercero = t.numero_documento ? `${t.tipo_documento || ''} ${t.numero_documento}`.trim() : '';
+    const sol = {
+      nombre: (extra && extra.solicitante_nombre) || t.nombre_completo || c.cliente_nombre_libre || 'Cliente',
+      documento: extra && extra.solicitante_numero_documento ? `${extra.solicitante_tipo_documento || ''} ${extra.solicitante_numero_documento}`.trim() : docTercero,
+      direccion: (extra && extra.solicitante_direccion) || '',
+      ciudad: (extra && extra.solicitante_ciudad) || '',
+      telefono: (extra && extra.solicitante_telefono) || t.telefono || c.cliente_telefono_libre || '',
+      correo: (extra && extra.solicitante_correo) || t.email || ''
+    };
+    const filaSol = (etiqueta, valor) => valor ? `<div><strong>${etiqueta}:</strong> ${escaparHtml(valor)}</div>` : '';
+
+    const metas = (extra && Array.isArray(extra.items_meta)) ? extra.items_meta : [];
+    const filasItems = (c.items || []).map((i, idx) => {
+      const m = metas.find(x => x.indice === idx) || {};
+      const marca = m.bajo_pedido ? ' <span style="font-size:10px;color:#a05a00;border:1px solid #e8c48a;border-radius:6px;padding:0 5px;">bajo pedido</span>' : '';
+      return `
       <tr>
-        <td style="padding:6px 0;">${escaparHtml(i.descripcion)}</td>
+        <td style="padding:6px 0;">${escaparHtml(i.descripcion)}${marca}</td>
         <td style="padding:6px 0;text-align:center;">${i.cantidad}</td>
         <td style="padding:6px 0;text-align:right;">${formatearMoneda(i.precio_unitario)}</td>
         <td style="padding:6px 0;text-align:right;">${formatearMoneda(i.cantidad * i.precio_unitario)}</td>
-      </tr>
-    `).join('');
+      </tr>`;
+    }).join('');
+
+    const lineas = (txt) => String(txt || '').split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+    const formasPago = lineas(textos.formas_pago).map(l => `<li>${escaparHtml(l)}</li>`).join('');
+    const tiempos = lineas(textos.tiempos_entrega).map(l => `<div>${escaparHtml(l)}</div>`).join('');
+    const garantia = lineas(textos.garantia).map(l => `<div>${escaparHtml(l)}</div>`).join('');
+
+    const contactoEmpresa = [empresa.direccion, empresa.telefono ? 'Tel. ' + empresa.telefono : '', textos.correo_empresa].filter(Boolean).map(escaparHtml).join(' · ');
+    const fechaCot = c.fecha_cotizacion ? new Date(c.fecha_cotizacion + 'T00:00:00') : new Date();
+    const firmaNombre = (extra && extra.firma_nombre) || FIRMA_POR_DEFECTO.nombre;
+    const firmaCargo = extra && extra.firma_nombre ? (extra.firma_cargo || '') : FIRMA_POR_DEFECTO.cargo;
+    const firmaImagen = extra && extra.firma_imagen && FIRMA_IMAGEN_VALIDA.test(extra.firma_imagen) ? extra.firma_imagen : null;
+    const noResponsableIva = empresa.responsable_iva !== true;
 
     const ventana = window.open('', '_blank');
     ventana.document.write(`
-      <html><head><title>Cotización ${escaparHtml(c.consecutivo)}</title><meta charset="utf-8">
+      <html><head><title>Cotización ${escaparHtml(c.consecutivo)}</title><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
       <style>
         body{font-family:Arial,sans-serif;padding:30px 40px;max-width:650px;margin:0 auto;color:#222;font-size:13px;}
         h1{font-size:20px;color:#d8017c;margin-bottom:2px;}
+        h2{font-size:13px;color:#d8017c;margin:18px 0 4px;text-transform:uppercase;letter-spacing:.3px;}
         table{width:100%;border-collapse:collapse;margin-top:14px;}
         th{text-align:left;border-bottom:2px solid #d8017c;padding-bottom:6px;font-size:11px;color:#666;}
         td{border-bottom:1px dashed #eee;}
         .total-cot{display:flex;justify-content:space-between;font-weight:bold;font-size:16px;border-top:2px solid #d8017c;margin-top:10px;padding-top:10px;}
         .fila-resumen{display:flex;justify-content:space-between;padding:2px 0;font-size:12.5px;}
+        .caja{background:#faf5f8;border-radius:8px;padding:10px 12px;margin-top:12px;line-height:1.6;}
+        ul{margin:4px 0 0 18px;padding:0;} li{margin:2px 0;}
+        .seccion{font-size:12px;line-height:1.55;}
+        .firma{margin-top:36px;text-align:center;width:260px;}
+        .firma img{max-height:70px;max-width:240px;display:block;margin:0 auto 2px;}
+        .firma .linea{border-top:1px solid #444;padding-top:4px;font-size:12px;}
         @media print { button{display:none;} }
+        @media (max-width:520px){ body{padding:18px 14px;} }
       </style></head>
       <body>
         <h1>Cotización ${escaparHtml(c.consecutivo)}</h1>
-        <div style="opacity:0.75;">${escaparHtml(empresa.razon_social || 'Lana Rosa Crochet')}${empresa.nit ? ' — NIT/Cédula ' + escaparHtml(empresa.nit) : ''}</div>
-        <div style="margin-top:14px;"><strong>Cliente:</strong> ${escaparHtml(nombreCliente)}</div>
-        <div><strong>Fecha:</strong> ${fechaHoy} &nbsp;·&nbsp; <strong>Válida hasta:</strong> ${new Date(c.fecha_vencimiento + 'T00:00:00').toLocaleDateString('es-CO')}</div>
+        <div style="opacity:0.85;"><strong>${escaparHtml(empresa.razon_social || 'Lana Rosa Crochet')}</strong>${empresa.nit ? ' — NIT/Cédula ' + escaparHtml(empresa.nit) : ''}</div>
+        ${contactoEmpresa ? `<div style="opacity:0.7;font-size:12px;">${contactoEmpresa}</div>` : ''}
+
+        <div class="caja">
+          <div style="font-weight:700;font-size:12px;color:#666;margin-bottom:2px;">DATOS DE QUIEN SOLICITA</div>
+          ${filaSol('Nombre', sol.nombre)}${filaSol('Identificación', sol.documento)}${filaSol('Dirección', sol.direccion)}${filaSol('Ciudad', sol.ciudad)}${filaSol('Teléfono', sol.telefono)}${filaSol('Correo', sol.correo)}
+        </div>
+
+        <div style="margin-top:12px;"><strong>Fecha:</strong> ${fechaCot.toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' })} &nbsp;·&nbsp; <strong>Precio válido hasta:</strong> ${new Date(c.fecha_vencimiento + 'T00:00:00').toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' })}</div>
         <table>
           <tr><th>Producto</th><th style="text-align:center;">Cant.</th><th style="text-align:right;">Precio</th><th style="text-align:right;">Subtotal</th></tr>
           ${filasItems}
@@ -25204,7 +25609,20 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
           ${c.descuento > 0 ? `<div class="fila-resumen"><span>Descuento${c.descuento_porcentaje ? ' (' + c.descuento_porcentaje + '%)' : ''}</span><span>-${formatearMoneda(c.descuento)}</span></div>` : ''}
         </div>
         <div class="total-cot"><span>TOTAL</span><span>${formatearMoneda(c.total)}</span></div>
-        ${c.notas ? `<div style="margin-top:16px;font-size:12px;"><strong>Notas:</strong> ${escaparHtml(c.notas)}</div>` : ''}
+        ${noResponsableIva ? '<div style="margin-top:6px;font-size:11.5px;opacity:.8;">Precios sin IVA: Lana Rosa Crochet no es responsable de IVA.</div>' : ''}
+        ${c.notas ? `<div style="margin-top:14px;font-size:12px;"><strong>Notas:</strong> ${escaparHtml(c.notas)}</div>` : ''}
+
+        <h2>Formas de pago</h2>
+        <div class="seccion"><ul>${formasPago}</ul></div>
+        <h2>Tiempos de entrega</h2>
+        <div class="seccion">${tiempos}</div>
+        <h2>Garantía</h2>
+        <div class="seccion">${garantia}</div>
+
+        <div class="firma">
+          ${firmaImagen ? `<img src="${firmaImagen}" alt="Firma">` : '<div style="height:46px;"></div>'}
+          <div class="linea"><strong>${escaparHtml(firmaNombre)}</strong><br>${firmaCargo ? escaparHtml(firmaCargo) + '<br>' : ''}Lana Rosa Crochet</div>
+        </div>
         <button onclick="window.print()" style="margin-top:24px;width:100%;padding:10px;background:#d8017c;color:white;border:none;border-radius:8px;font-weight:600;cursor:pointer;">🖨️ Imprimir / guardar como PDF</button>
       </body></html>
     `);
@@ -25241,7 +25659,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
     let mensaje = `Hola ${nombreCliente}, aquí tienes tu cotización de Lana Rosa Crochet (${c.consecutivo}):\n\n`;
     c.items.forEach(i => { mensaje += `• ${i.cantidad} × ${i.descripcion} — ${formatearMoneda(i.cantidad * i.precio_unitario)}\n`; });
     if (Number(c.descuento) > 0) mensaje += `\nDescuento: -${formatearMoneda(c.descuento)}\n`;
-    mensaje += `\n*Total: ${formatearMoneda(c.total)}*\n\nVálida hasta el ${new Date(c.fecha_vencimiento + 'T00:00:00').toLocaleDateString('es-CO')}.`;
+    mensaje += `\n*Total: ${formatearMoneda(c.total)}*\n\nPrecio válido hasta el ${new Date(c.fecha_vencimiento + 'T00:00:00').toLocaleDateString('es-CO')}.`;
     if (c.notas) mensaje += `\n\n${c.notas}`;
     mensaje += '\n\n¿La confirmamos? 🐑💕';
 
