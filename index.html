@@ -9260,7 +9260,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
       </div>
 
       ${v.esPedido && politicaAnticiposCache ? `<div style="margin-top:8px;padding-top:8px;border-top:1px dashed #ccc;font-size:10.5px;color:#888;text-align:left;white-space:pre-line;"><strong>Anticipos y cancelación de pedidos personalizados</strong>\n${escaparHtml(politicaAnticiposCache)}</div>` : ''}
-      ${politicaCambiosCache ? `
+      ${/* La política de cambios NO va en el recibo de anticipo de un pedido (solo acompaña la factura / la venta final) */ politicaCambiosCache && !v.esPedido ? `
         <div style="margin-top:8px;padding-top:8px;border-top:1px dashed #ccc;font-size:10.5px;color:#888;text-align:left;white-space:pre-line;">
           🔄 ${escaparHtml(politicaCambiosCache)}
         </div>
@@ -22413,7 +22413,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
         Este documento es un comprobante de pago. La factura electrónica la envía la DIAN por separado.
       </div>
       ${recibo.tipo_pago === 'anticipo' && politicaAnticiposCache ? `<div style="margin-top:8px;padding-top:8px;border-top:1px dashed #ccc;font-size:10.5px;color:#888;text-align:left;white-space:pre-line;"><strong>Anticipos y cancelación de pedidos personalizados</strong>\n${escaparHtml(politicaAnticiposCache)}</div>` : ''}
-      ${politicaCambiosCache ? `<div style="margin-top:8px;padding-top:8px;border-top:1px dashed #ccc;font-size:10.5px;color:#888;text-align:left;white-space:pre-line;">🔄 ${escaparHtml(politicaCambiosCache)}</div>` : ''}
+      ${/* La política de cambios NO va en el recibo de anticipo (solo en el de saldo/pago completo) */ politicaCambiosCache && recibo.tipo_pago !== 'anticipo' ? `<div style="margin-top:8px;padding-top:8px;border-top:1px dashed #ccc;font-size:10.5px;color:#888;text-align:left;white-space:pre-line;">🔄 ${escaparHtml(politicaCambiosCache)}</div>` : ''}
     `;
   }
 
