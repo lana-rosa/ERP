@@ -4481,9 +4481,9 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
       <h2>✍️ Mi firma para cotizaciones</h2>
       <div class="subtitulo">Sale al final del PDF de las cotizaciones que tú creas. Es privada: solo tú la ves y la cambias. Si no cargas imagen, sale la línea de firma con tu nombre y cargo.</div>
       <label for="miFirmaNombre">Nombre que sale en la firma</label>
-      <input type="text" id="miFirmaNombre" placeholder="Sara Loaiza Muñoz">
+      <input type="text" id="miFirmaNombre" placeholder="Tu nombre completo">
       <label for="miFirmaCargo">Cargo</label>
-      <input type="text" id="miFirmaCargo" placeholder="Propietaria">
+      <input type="text" id="miFirmaCargo" placeholder="Ej: Propietaria, Administradora, Líder de Tienda">
       <label for="miFirmaArchivo">Imagen de la firma <span style="font-size:10px;opacity:.6;">(PNG o JPG, fondo blanco o transparente)</span></label>
       <input type="file" id="miFirmaArchivo" accept="image/png,image/jpeg" onchange="alElegirImagenFirma(this)">
       <div id="miFirmaVista" style="margin-top:8px;"></div>
@@ -4780,7 +4780,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
   <details id="cotTextosConfig" class="panel oculto" style="max-width:none;max-height:none;margin-bottom:16px;">
     <summary style="cursor:pointer;font-weight:700;font-size:14px;">⚙️ Textos del PDF de cotización (solo administradora)</summary>
     <div style="margin-top:10px;">
-      <label for="cotTxtGarantia">Garantía <span style="font-size:10.5px;color:var(--rojo-error);">⚠️ Pendiente de revisión de la abogada (Estatuto del Consumidor, Ley 1480 de 2011: puede exigir garantía legal del vendedor)</span></label>
+      <label for="cotTxtGarantia">Garantía <span style="font-size:10.5px;opacity:.7;">(conviene que la revise la abogada: Estatuto del Consumidor, Ley 1480 de 2011)</span></label>
       <textarea id="cotTxtGarantia" rows="3"></textarea>
       <label for="cotTxtFormasPago">Formas de pago <span style="font-size:10px;opacity:.6;">(una por línea)</span></label>
       <textarea id="cotTxtFormasPago" rows="5"></textarea>
@@ -24979,10 +24979,10 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
 
   // Textos del PDF por defecto (la administradora los edita en Cotizaciones → ⚙️ Textos del PDF).
   const TEXTOS_COTIZACION_POR_DEFECTO = {
-    garantia: 'La garantía de los productos es la que ofrece el fabricante o proveedor; Lana Rosa Crochet no otorga una garantía adicional directa.',
-    formas_pago: 'Efectivo.\nNequi o Bre-B a la llave 320 507 2801, a nombre de LANA ROSA CROCHET.\nTransferencia.\nTarjeta o Wompi.\nPedidos personalizados: anticipo del 50 % para iniciar.',
+    garantia: 'Los productos cuentan con garantía de fábrica por defectos de fabricación.',
+    formas_pago: 'Efectivo.\nNequi o Bre-B a la llave 320 507 2801, a nombre de LANA ROSA CROCHET.\nTransferencia a la cuenta de Nequi 320 507 2801.\nTarjeta o Wompi.\nPedidos personalizados: anticipo del 50 % para iniciar.',
     tiempos_entrega: 'Producto disponible: se despacha el siguiente día hábil.\nProducto bajo pedido o personalizado: 8 días hábiles de elaboración y se despacha el siguiente día hábil.\nA esto se suma el tiempo de la transportadora.',
-    correo_empresa: ''
+    correo_empresa: 'ventas@lanarosacrochet.com'
   };
   const FIRMA_POR_DEFECTO = { nombre: 'Sara Loaiza Muñoz', cargo: 'Propietaria', imagen: null };
 
@@ -25263,13 +25263,28 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
     mostrarMensaje('mensajeMiFirma', '✅ Firma guardada. Saldrá en las cotizaciones que crees desde ahora.', 'exito');
   }
 
-  // Firma de quien crea la cotización: la suya, o (por defecto) Sara Loaiza Muñoz, propietaria.
+  // Firma de quien crea la cotización: SU nombre, cargo e imagen (Mi perfil → Mi firma). Si no ha configurado su firma,
+  // se usa su nombre del perfil y su cargo según su rol; solo si no hay nada se usa Sara Loaiza Muñoz, propietaria.
   async function obtenerFirmaParaCotizar() {
+    let guardada = null, persona = null;
     try {
       const { data } = await supabaseClient.from('usuarios_firma').select('nombre, cargo, firma_imagen').eq('user_id', sesionActual.userId).maybeSingle();
-      if (data) return { nombre: data.nombre || FIRMA_POR_DEFECTO.nombre, cargo: data.cargo || FIRMA_POR_DEFECTO.cargo, imagen: data.firma_imagen || null };
+      guardada = data || null;
     } catch { /* sin conexión */ }
-    return { ...FIRMA_POR_DEFECTO };
+    try {
+      const { data } = await supabaseClient.from('usuarios_roles').select('nombre_completo, rol, es_jefe_departamento, centros_costo(nombre), roles_personalizados(nombre)').eq('user_id', sesionActual.userId).maybeSingle();
+      persona = data || null;
+    } catch { /* sin conexión */ }
+    const nombrePerfil = (persona && persona.nombre_completo) || (typeof miPropiaIdentidad !== 'undefined' && miPropiaIdentidad && miPropiaIdentidad.nombre) || '';
+    let cargoPerfil = '';
+    if (persona) {
+      cargoPerfil = (persona.roles_personalizados && persona.roles_personalizados.nombre)
+        || (persona.es_jefe_departamento && persona.centros_costo ? 'Líder de ' + persona.centros_costo.nombre : '')
+        || (persona.rol === 'administrador' ? 'Administradora' : persona.rol === 'cajero' ? 'Asistente de Tienda' : '');
+    }
+    const nombre = (guardada && guardada.nombre) || nombrePerfil;
+    if (!nombre) return { ...FIRMA_POR_DEFECTO, imagen: (guardada && guardada.firma_imagen) || null };
+    return { nombre, cargo: (guardada && guardada.cargo) || cargoPerfil || '', imagen: (guardada && guardada.firma_imagen) || null };
   }
 
   function cambiarTipoDescuentoCotizacion() {
@@ -25549,7 +25564,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
     const contactoEmpresa = [empresa.direccion, empresa.telefono ? 'Tel. ' + empresa.telefono : '', textos.correo_empresa].filter(Boolean).map(escaparHtml).join(' · ');
     const fechaCot = c.fecha_cotizacion ? new Date(c.fecha_cotizacion + 'T00:00:00') : new Date();
     const firmaNombre = (extra && extra.firma_nombre) || FIRMA_POR_DEFECTO.nombre;
-    const firmaCargo = (extra && extra.firma_cargo) || FIRMA_POR_DEFECTO.cargo;
+    const firmaCargo = extra && extra.firma_nombre ? (extra.firma_cargo || '') : FIRMA_POR_DEFECTO.cargo;
     const firmaImagen = extra && extra.firma_imagen && FIRMA_IMAGEN_VALIDA.test(extra.firma_imagen) ? extra.firma_imagen : null;
     const noResponsableIva = empresa.responsable_iva !== true;
 
@@ -25606,7 +25621,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
 
         <div class="firma">
           ${firmaImagen ? `<img src="${firmaImagen}" alt="Firma">` : '<div style="height:46px;"></div>'}
-          <div class="linea"><strong>${escaparHtml(firmaNombre)}</strong><br>${escaparHtml(firmaCargo)}<br>Lana Rosa Crochet</div>
+          <div class="linea"><strong>${escaparHtml(firmaNombre)}</strong><br>${firmaCargo ? escaparHtml(firmaCargo) + '<br>' : ''}Lana Rosa Crochet</div>
         </div>
         <button onclick="window.print()" style="margin-top:24px;width:100%;padding:10px;background:#d8017c;color:white;border:none;border-radius:8px;font-weight:600;cursor:pointer;">🖨️ Imprimir / guardar como PDF</button>
       </body></html>

@@ -11,11 +11,12 @@ create table if not exists public.cotizacion_textos (
     updated_at timestamptz not null default now(),
     updated_por uuid
 );
-insert into public.cotizacion_textos (id, garantia, formas_pago, tiempos_entrega) values (
+insert into public.cotizacion_textos (id, garantia, formas_pago, tiempos_entrega, correo_empresa) values (
     1,
-    'La garantía de los productos es la que ofrece el fabricante o proveedor; Lana Rosa Crochet no otorga una garantía adicional directa.',
-    E'Efectivo.\nNequi o Bre-B a la llave 320 507 2801, a nombre de LANA ROSA CROCHET.\nTransferencia.\nTarjeta o Wompi.\nPedidos personalizados: anticipo del 50 % para iniciar.',
-    E'Producto disponible: se despacha el siguiente día hábil.\nProducto bajo pedido o personalizado: 8 días hábiles de elaboración y se despacha el siguiente día hábil.\nA esto se suma el tiempo de la transportadora.'
+    'Los productos cuentan con garantía de fábrica por defectos de fabricación.',
+    E'Efectivo.\nNequi o Bre-B a la llave 320 507 2801, a nombre de LANA ROSA CROCHET.\nTransferencia a la cuenta de Nequi 320 507 2801.\nTarjeta o Wompi.\nPedidos personalizados: anticipo del 50 % para iniciar.',
+    E'Producto disponible: se despacha el siguiente día hábil.\nProducto bajo pedido o personalizado: 8 días hábiles de elaboración y se despacha el siguiente día hábil.\nA esto se suma el tiempo de la transportadora.',
+    'ventas@lanarosacrochet.com'
 ) on conflict (id) do nothing;
 alter table public.cotizacion_textos enable row level security;
 create policy "Personal ve textos de cotización" on public.cotizacion_textos for select
