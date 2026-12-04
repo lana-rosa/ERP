@@ -1,0 +1,4 @@
+-- Auxiliares de 3130 (definición de la contadora, 3-dic-2026; aprobado por Jennifer el 4-dic): 313001 Aportes de Sara (crédito), 313002 Retiros personales,
+-- 313003 Retiros por autoempleo, 313004 Retiros por seguridad social personal (débito). Código visible «3130.0X» en el nombre.
+-- Funciones: fn_registrar_aporte_propietaria (ahora al 313001) y fn_registrar_retiro_aux(cuenta, tipo personal|autoempleo|seguridad_social, monto, fecha, descripcion):
+-- débito al auxiliar de retiros / crédito a la cuenta bancaria; la cuenta del Fondo solo admite autoempleo y seguridad social. Solo administradora. Origen «tesoreria».
