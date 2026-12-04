@@ -1495,7 +1495,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
       </div>
     </div>
     <div class="subtitulo">Usa el menú lateral para navegar entre los módulos disponibles.</div>
-    <button class="btn-secundario" id="btnIrCerrar" onclick="mostrarCierreTurno()">Cerrar turno (hacer arqueo)</button>
+    <button class="btn-secundario" id="btnIrCerrar" onclick="mostrarCierreTurno()">🧾 Cierre de caja (cuadrar y entregar)</button>
   </div>
 </div>
 
@@ -2811,6 +2811,10 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
     <div style="flex:1;"></div>
     <button class="btn-mini guardar" onclick="exportarReportesTurnoExcel()" style="margin-bottom:1px;">📊 Exportar a Excel</button>
     <button class="btn-mini editar" onclick="imprimirReportesTurno()" style="margin-bottom:1px;">🖨️ Imprimir / PDF</button>
+  </div>
+  <div class="panel" style="max-height:none;margin-bottom:14px;">
+    <h2 style="margin-top:0;">🧾 Cierres de caja (con entrega y quien recibe)</h2>
+    <div id="listaCierresCaja"><div class="cargando">Cargando...</div></div>
   </div>
   <div class="panel" style="max-height:none;">
     <div class="mensaje" id="mensajeReportesTurno"></div>
@@ -6473,15 +6477,39 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
 
 <div id="pantallaCerrarTurno" class="oculto contenido">
   <div class="page-header">
-    <h1>Cerrar turno — Arqueo de caja</h1>
-    <div class="subtitulo">Cuenta físicamente el efectivo que tienes en caja ahora y escribe el monto exacto.</div>
+    <h1>Cierre de caja</h1>
+    <div class="subtitulo">Cuadra la caja del día: revisa el informe, cuenta el efectivo, entrega el dinero y deja solo la base. Quien recibe lo confirma con su código.</div>
   </div>
   <div class="tarjeta">
+    <h2 style="margin-top:0;">1. Informe del día</h2>
+    <div id="cierreInforme"><div class="cargando">Cargando...</div></div>
+    <button class="btn-secundario" onclick="imprimirInformeCierreActual()">🖨️ Imprimir / guardar el informe en PDF</button>
+  </div>
+  <div class="tarjeta">
+    <h2 style="margin-top:0;">2. Cuenta el efectivo</h2>
+    <div id="cierreDebeTener" style="margin-bottom:6px;"></div>
     <label for="inputMontoDeclarado">Efectivo contado físicamente (COP)</label>
-    <input type="number" id="inputMontoDeclarado" placeholder="0" min="0" step="1">
-    <label for="inputObservaciones">Observaciones (opcional)</label>
-    <input type="text" id="inputObservaciones" placeholder="Ej: faltaron $2.000 de cambio">
-    <button class="btn-principal" id="btnCerrarTurno" onclick="cerrarTurno()">Confirmar cierre</button>
+    <input type="number" id="inputMontoDeclarado" placeholder="0" min="0" step="1" oninput="actualizarCuadreCierre()">
+    <div id="cierreCuadreEstado" style="margin-top:6px;"></div>
+    <div id="cierrePasoEntrega">
+      <h2>3. Entrega y base</h2>
+      <div style="font-size:12px;opacity:.75;margin-bottom:4px;">Retira el dinero de las ventas en efectivo y entrégalo: en la caja debe quedar <strong>solo la base</strong>.</div>
+      <label for="cierreBaseDejada">Base que queda en la caja (COP)</label>
+      <input type="number" id="cierreBaseDejada" min="0" step="1" oninput="actualizarCuadreCierre()">
+      <label for="cierreEntregado">Efectivo que entregas (COP)</label>
+      <input type="number" id="cierreEntregado" min="0" step="1" oninput="alEditarEntregadoCierre()">
+      <div id="cierreEntregaEstado" style="margin-top:6px;"></div>
+    </div>
+    <label for="inputObservaciones" id="cierreEtiquetaObs">Observaciones <span style="font-size:10px;opacity:.6;">(opcional)</span></label>
+    <input type="text" id="inputObservaciones" placeholder="Ej: faltaron $2.000 de cambio" oninput="actualizarCuadreCierre()">
+  </div>
+  <div class="tarjeta" id="cierrePasoRecibe">
+    <h2 style="margin-top:0;">4. Quien recibe confirma</h2>
+    <div id="cierreRecibeEstado"></div>
+    <button class="btn-secundario" style="margin-top:8px;" onclick="confirmarRecibeCierre()">🔐 Confirmar con el código de quien recibe</button>
+  </div>
+  <div class="tarjeta">
+    <button class="btn-principal" id="btnCerrarTurno" onclick="cerrarTurno()" disabled>Confirmar cierre de caja</button>
     <button class="btn-secundario" onclick="irATurnoActivo()">Cancelar</button>
     <div id="resumenCierre" class="resumen-cierre oculto"></div>
     <div id="arqueoDetallado" style="margin-top:14px;"></div>
@@ -7558,6 +7586,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
     document.getElementById('inputObservaciones').value = '';
     ocultarMensaje('mensajeCerrarTurno');
     mostrarPantalla('pantallaCerrarTurno');
+    prepararCierreCaja();
   }
 
   function volverATurnoActivo() {
@@ -7567,6 +7596,267 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
   // ============================================================================
   // CERRAR TURNO (ARQUEO)
   // ============================================================================
+  // ============================================================================
+  // CIERRE DE CAJA (informe del día · cuadre de efectivo · entrega y base · confirma quien recibe)
+  // ============================================================================
+  let cierreInforme = null;      // informe del turno (fn_cierre_caja_informe)
+  let cierreSinInforme = false;  // si el informe no se pudo cargar, se permite el cierre de siempre
+  let cierreRecibe = null;       // { nombre, en, valores:{ contado, base, entregado } }
+  let cierreEntregadoEditado = false;
+  let cierreGuardadoParaImprimir = null; // informe final del cierre recién hecho (para imprimirlo con firmas)
+
+  const ETIQUETAS_MEDIO_CIERRE = {
+    efectivo: 'Efectivo', nequi: 'Nequi / Bre-B', transferencia: 'Transferencia (Nequi)', daviplata: 'Daviplata',
+    tarjeta_debito: 'Tarjeta débito', tarjeta_credito: 'Tarjeta crédito', credito_financiera: 'Crédito (CrediLondon)', credito_directo: 'Crédito directo'
+  };
+  const etiquetaMedioCierre = (m) => ETIQUETAS_MEDIO_CIERRE[m] || m;
+
+  function horaCierre(iso) { return new Date(iso).toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Bogota' }); }
+
+  async function prepararCierreCaja() {
+    cierreInforme = null; cierreSinInforme = false; cierreRecibe = null; cierreEntregadoEditado = false;
+    document.getElementById('cierreBaseDejada').value = '';
+    document.getElementById('cierreEntregado').value = '';
+    document.getElementById('cierreInforme').innerHTML = '<div class="cargando">Cargando el informe del día...</div>';
+    document.getElementById('cierreCuadreEstado').innerHTML = '';
+    document.getElementById('cierreEntregaEstado').innerHTML = '';
+    pintarRecibeCierre();
+    actualizarBotonCierre();
+    try {
+      const { data, error } = await supabaseClient.rpc('fn_cierre_caja_informe', { p_turno_id: turnoActivoActual.id });
+      if (error) throw new Error(error.message);
+      cierreInforme = data;
+    } catch (e) {
+      // Sin el informe no se puede hacer la entrega firmada, pero NO se deja la tienda sin poder cerrar el turno.
+      cierreSinInforme = true;
+      document.getElementById('cierreInforme').innerHTML = `<div style="padding:10px;border-radius:8px;background:#fdecea;color:var(--rojo-error);font-size:12.5px;">⚠️ No se pudo cargar el informe del día (${escaparHtml(e.message)}). Puedes cerrar el turno como siempre, escribiendo el efectivo contado; avisa a la administradora.</div>`;
+      document.getElementById('cierreDebeTener').innerHTML = '';
+      document.getElementById('cierrePasoEntrega').classList.add('oculto');
+      document.getElementById('cierrePasoRecibe').classList.add('oculto');
+      actualizarBotonCierre();
+      return;
+    }
+    document.getElementById('cierrePasoEntrega').classList.remove('oculto');
+    document.getElementById('cierrePasoRecibe').classList.remove('oculto');
+    document.getElementById('cierreBaseDejada').value = Number(cierreInforme.efectivo.base) || 0;
+    renderizarInformeCierre();
+    actualizarCuadreCierre();
+  }
+
+  function renderizarInformeCierre() {
+    const inf = cierreInforme;
+    const ventas = inf.ventas || [];
+    const e = inf.efectivo;
+    const sinFactura = inf.ventas_sin_factura || 0;
+    const filas = ventas.length === 0 ? '<tr><td colspan="6" style="padding:10px;opacity:.6;text-align:center;">No hay ventas en este turno.</td></tr>' : ventas.map(v => `
+      <tr>
+        <td style="padding:5px 4px;white-space:nowrap;">${horaCierre(v.hora)}</td>
+        <td style="padding:5px 4px;">${escaparHtml(v.numero)}<div style="font-size:10.5px;opacity:.6;">${escaparHtml(v.tipo)}</div></td>
+        <td style="padding:5px 4px;">${escaparHtml(v.cliente)}</td>
+        <td style="padding:5px 4px;text-align:right;white-space:nowrap;">${formatearMoneda(v.total)}</td>
+        <td style="padding:5px 4px;">${(v.medios || []).map(m => escaparHtml(etiquetaMedioCierre(m.metodo))).join(' + ')}</td>
+        <td style="padding:5px 4px;white-space:nowrap;">${v.factura ? '🧾 ' + escaparHtml(v.factura) : '<span style="color:var(--rojo-error);font-weight:700;">⚠️ sin factura</span>'}</td>
+      </tr>`).join('');
+    const otros = (inf.bancos.otros_medios || []).map(m => `<div class="resumen-fila"><span>${escaparHtml(etiquetaMedioCierre(m.metodo))}</span><strong>${formatearMoneda(m.total)}</strong></div>`).join('');
+    document.getElementById('cierreInforme').innerHTML = `
+      <div style="font-size:12.5px;margin-bottom:8px;"><strong>${escaparHtml(inf.turno.cajera)}</strong> · Turno abierto el ${new Date(inf.turno.fecha_apertura).toLocaleString('es-CO', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/Bogota' })}</div>
+      ${sinFactura ? `<div style="padding:8px 10px;border-radius:8px;background:#fdecea;color:var(--rojo-error);font-size:12.5px;font-weight:600;margin-bottom:8px;">⚠️ ${sinFactura} de ${ventas.length} venta(s) todavía sin factura electrónica. Todas las ventas deben tener factura.</div>` : (ventas.length ? '<div style="padding:8px 10px;border-radius:8px;background:#e6f4ea;color:#1e7e34;font-size:12.5px;font-weight:600;margin-bottom:8px;">✅ Todas las ventas tienen factura electrónica.</div>' : '')}
+      <div style="overflow-x:auto;">
+        <table style="width:100%;border-collapse:collapse;font-size:12px;min-width:560px;">
+          <tr style="text-align:left;border-bottom:2px solid var(--rosa-principal);font-size:11px;opacity:.75;"><th style="padding:4px;">Hora</th><th style="padding:4px;">N.° venta</th><th style="padding:4px;">Cliente</th><th style="padding:4px;text-align:right;">Total</th><th style="padding:4px;">Medio de pago</th><th style="padding:4px;">Factura</th></tr>
+          ${filas}
+        </table>
+      </div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:14px;">
+        <div style="flex:1;min-width:230px;background:var(--rosa-suave);border-radius:12px;padding:12px;">
+          <div style="font-size:11px;font-weight:700;opacity:.65;">💵 EFECTIVO</div>
+          <div class="resumen-fila"><span>Base de apertura</span><strong>${formatearMoneda(e.base)}</strong></div>
+          <div class="resumen-fila"><span>+ Recibido en efectivo</span><strong>${formatearMoneda(e.recibido_ventas)}</strong></div>
+          ${Number(e.devoluciones) ? `<div class="resumen-fila"><span>− Devoluciones</span><strong>${formatearMoneda(e.devoluciones)}</strong></div>` : ''}
+          ${Number(e.pagos_proveedores) ? `<div class="resumen-fila"><span>− Salidas (proveedores)</span><strong>${formatearMoneda(e.pagos_proveedores)}</strong></div>` : ''}
+          ${Number(e.consignaciones) ? `<div class="resumen-fila"><span>− Consignaciones</span><strong>${formatearMoneda(e.consignaciones)}</strong></div>` : ''}
+          <div class="resumen-fila total"><span>Debe tener en efectivo</span><strong>${formatearMoneda(e.debe_tener)}</strong></div>
+        </div>
+        <div style="flex:1;min-width:230px;background:#eef4fb;border-radius:12px;padding:12px;">
+          <div style="font-size:11px;font-weight:700;opacity:.65;">🏦 BANCOS (NEQUI)</div>
+          <div class="resumen-fila total"><span>Recibido por bancos (Nequi)</span><strong>${formatearMoneda(inf.bancos.nequi_total)}</strong></div>
+          <div style="font-size:11px;opacity:.65;margin-top:2px;">Nequi / Bre-B y transferencias: van a la cuenta Nequi, no a la caja.</div>
+          ${otros ? `<div style="margin-top:8px;padding-top:6px;border-top:1px dashed rgba(0,0,0,.15);font-size:11px;opacity:.75;font-weight:700;">OTROS MEDIOS</div>${otros}` : ''}
+        </div>
+      </div>`;
+    document.getElementById('cierreDebeTener').innerHTML = `Debe haber en efectivo: <strong style="font-size:18px;">${formatearMoneda(e.debe_tener)}</strong>`;
+  }
+
+  function valoresCierre() {
+    return {
+      contado: Number(document.getElementById('inputMontoDeclarado').value),
+      base: Number(document.getElementById('cierreBaseDejada').value),
+      entregado: Number(document.getElementById('cierreEntregado').value)
+    };
+  }
+
+  function alEditarEntregadoCierre() { cierreEntregadoEditado = true; actualizarCuadreCierre(); }
+
+  function actualizarCuadreCierre() {
+    const campoContado = document.getElementById('inputMontoDeclarado').value;
+    const estado = document.getElementById('cierreCuadreEstado');
+    const entregaEstado = document.getElementById('cierreEntregaEstado');
+    if (cierreSinInforme || !cierreInforme) { actualizarBotonCierre(); return; }
+    const contado = campoContado === '' ? null : Number(campoContado);
+    const esperado = Number(cierreInforme.efectivo.debe_tener);
+    if (contado === null || isNaN(contado)) { estado.innerHTML = ''; entregaEstado.innerHTML = ''; actualizarBotonCierre(); return; }
+
+    const dif = contado - esperado;
+    estado.innerHTML = dif === 0 ? '<div style="padding:8px 10px;border-radius:8px;background:#e6f4ea;color:#1e7e34;font-weight:700;">✅ La caja cuadra</div>'
+      : dif > 0 ? `<div style="padding:8px 10px;border-radius:8px;background:#fff4e0;color:#a05a00;font-weight:700;">🔺 Sobra ${formatearMoneda(dif)} en caja</div>`
+      : `<div style="padding:8px 10px;border-radius:8px;background:#fdecea;color:var(--rojo-error);font-weight:700;">🔻 Faltan ${formatearMoneda(-dif)} en caja</div>`;
+
+    // Entrega: lo que se saca de la caja = lo contado − la base que queda (se puede corregir a mano).
+    const base = Number(document.getElementById('cierreBaseDejada').value) || 0;
+    if (!cierreEntregadoEditado) document.getElementById('cierreEntregado').value = Math.max(0, contado - base);
+    const entregado = Number(document.getElementById('cierreEntregado').value) || 0;
+    const difEnt = contado - (entregado + base);
+    entregaEstado.innerHTML = difEnt === 0
+      ? `<div style="font-size:12.5px;color:#1e7e34;">✅ Entregas ${formatearMoneda(entregado)} y queda la base de ${formatearMoneda(base)} (suman lo contado).</div>`
+      : `<div style="padding:8px 10px;border-radius:8px;background:#fdecea;color:var(--rojo-error);font-size:12.5px;font-weight:600;">⚠️ Lo entregado (${formatearMoneda(entregado)}) más la base (${formatearMoneda(base)}) no suma lo contado (${formatearMoneda(contado)}): diferencia de ${formatearMoneda(Math.abs(difEnt))}. Escribe la observación.</div>`;
+
+    const hayDif = dif !== 0 || difEnt !== 0;
+    const etiquetaObs = document.getElementById('cierreEtiquetaObs');
+    etiquetaObs.innerHTML = hayDif ? 'Observaciones <strong style="color:var(--rojo-error);">(obligatoria: hay diferencia)</strong>' : 'Observaciones <span style="font-size:10px;opacity:.6;">(opcional)</span>';
+
+    // Si cambian los valores después de que quien recibe confirmó, debe confirmar otra vez.
+    if (cierreRecibe && JSON.stringify(cierreRecibe.valores) !== JSON.stringify(valoresCierre())) {
+      cierreRecibe = null;
+      mostrarMensaje('mensajeCerrarTurno', 'Cambiaste los valores: quien recibe debe confirmar otra vez.', 'error');
+    }
+    pintarRecibeCierre();
+    actualizarBotonCierre();
+  }
+
+  function pintarRecibeCierre() {
+    const el = document.getElementById('cierreRecibeEstado');
+    if (!el) return;
+    el.innerHTML = cierreRecibe
+      ? `<div style="padding:8px 10px;border-radius:8px;background:#e6f4ea;color:#1e7e34;font-size:12.5px;font-weight:600;">✅ Recibe <strong>${escaparHtml(cierreRecibe.nombre)}</strong> · ${cierreRecibe.en.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' })}: contó el efectivo y la base quedó completa.</div>`
+      : '<div style="font-size:12.5px;opacity:.75;">Falta que quien recibe (líder de tienda o administradora) confirme con su código.</div>';
+  }
+
+  function actualizarBotonCierre() {
+    const btn = document.getElementById('btnCerrarTurno');
+    if (!btn) return;
+    const hayContado = document.getElementById('inputMontoDeclarado').value !== '';
+    btn.disabled = !(hayContado && (cierreSinInforme || (cierreInforme && cierreRecibe)));
+  }
+
+  async function confirmarRecibeCierre() {
+    ocultarMensaje('mensajeCerrarTurno');
+    const v = valoresCierre();
+    if (document.getElementById('inputMontoDeclarado').value === '' || isNaN(v.contado) || v.contado < 0) { mostrarMensaje('mensajeCerrarTurno', 'Primero cuenta el efectivo y escribe el monto exacto.', 'error'); return; }
+    if (isNaN(v.base) || v.base < 0 || isNaN(v.entregado) || v.entregado < 0) { mostrarMensaje('mensajeCerrarTurno', 'Escribe la base que queda y el efectivo que entregas.', 'error'); return; }
+    let nombre = null;
+    if (rolActual === 'administrador') {
+      const ok = await pedirConfirmacionModal(`¿Confirmas que recibiste ${formatearMoneda(v.entregado)} y que en la caja queda la base de ${formatearMoneda(v.base)}?`, 'Sí, recibí');
+      if (!ok) return;
+      nombre = (typeof miPropiaIdentidad !== 'undefined' && miPropiaIdentidad && miPropiaIdentidad.nombre) || sesionActual.email;
+    } else {
+      const codigo = await pedirCodigoAutorizacion(`Quien recibe el dinero (líder de tienda o administradora): escribe tu código para confirmar que recibiste ${formatearMoneda(v.entregado)} y que la base de ${formatearMoneda(v.base)} quedó completa en la caja.`);
+      if (!codigo) return;
+      let datos = {};
+      try {
+        const resp = await fetch(WORKER_URL + '/api/pos/autorizaciones/verificar', {
+          method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + sesionActual.token },
+          body: JSON.stringify({ codigo, tipo_accion: 'cierre_caja', referencia_id: turnoActivoActual.id })
+        });
+        datos = await resp.json();
+      } catch { mostrarMensaje('mensajeCerrarTurno', 'No se pudo verificar el código (¿sin internet?). Intenta de nuevo.', 'error'); return; }
+      if (!datos.valido) { mostrarMensaje('mensajeCerrarTurno', 'Código inválido. El cierre no se confirmó.', 'error'); return; }
+      nombre = datos.autorizado_por_nombre || datos.nombre_autorizador || datos.nombre || null;
+      if (!nombre) { try { const { data } = await supabaseClient.rpc('fn_cierre_caja_quien_autorizo', { p_turno_id: turnoActivoActual.id }); nombre = data || null; } catch { /* se pregunta abajo */ } }
+      if (!nombre) nombre = await pedirTexto('El código es válido. Escribe el nombre de quien recibe el dinero:', 'Nombre de quien recibe', 'Ej: Sara Loaiza Muñoz');
+      if (!nombre) return;
+    }
+    cierreRecibe = { nombre: String(nombre).trim(), en: new Date(), valores: v };
+    pintarRecibeCierre();
+    actualizarBotonCierre();
+  }
+
+  function imprimirInformeCierre(datos) {
+    // datos: { informe, acta? } — sin acta es un borrador (antes de cerrar); con acta incluye entrega, quien recibe y firmas.
+    const inf = datos.informe; const a = datos.acta || null; const e = inf.efectivo;
+    const filas = (inf.ventas || []).map(v => `<tr><td>${horaCierre(v.hora)}</td><td>${escaparHtml(v.numero)}</td><td>${escaparHtml(v.cliente)}</td><td style="text-align:right;">${formatearMoneda(v.total)}</td><td>${(v.medios || []).map(m => escaparHtml(etiquetaMedioCierre(m.metodo))).join(' + ')}</td><td>${v.factura ? escaparHtml(v.factura) : '⚠️ SIN FACTURA'}</td></tr>`).join('');
+    const porMedio = (inf.por_medio || []).map(m => `<div class="fila"><span>${escaparHtml(etiquetaMedioCierre(m.metodo))}</span><span>${formatearMoneda(m.total)}</span></div>`).join('');
+    const fechaTurno = new Date(inf.turno.fecha_apertura).toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'America/Bogota' });
+    const ventana = window.open('', '_blank');
+    ventana.document.write(`
+      <html><head><title>Cierre de caja ${fechaTurno}</title><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+      <style>
+        body{font-family:Arial,sans-serif;padding:26px 34px;max-width:760px;margin:0 auto;color:#222;font-size:12.5px;}
+        h1{font-size:20px;color:#d8017c;margin:0 0 2px;} h2{font-size:12.5px;color:#d8017c;margin:16px 0 4px;text-transform:uppercase;}
+        table{width:100%;border-collapse:collapse;margin-top:6px;font-size:11.5px;} th{text-align:left;border-bottom:2px solid #d8017c;padding:4px;font-size:10.5px;color:#666;} td{padding:4px;border-bottom:1px dashed #ddd;}
+        .fila{display:flex;justify-content:space-between;padding:2px 0;} .grande{font-size:15px;font-weight:bold;border-top:2px solid #333;margin-top:6px;padding-top:6px;}
+        .caja{background:#faf5f8;border-radius:8px;padding:10px 12px;margin-top:8px;}
+        .firmas{display:flex;gap:40px;margin-top:46px;} .firma{flex:1;text-align:center;border-top:1px solid #444;padding-top:4px;font-size:12px;}
+        @media print { button{display:none;} } @media (max-width:520px){ body{padding:16px 12px;} table{font-size:10.5px;} }
+      </style></head><body>
+        <h1>Cierre de caja${a ? '' : ' (borrador)'}</h1>
+        <div>Lana Rosa Crochet · ${fechaTurno}</div>
+        <div><strong>Cajera:</strong> ${escaparHtml(inf.turno.cajera)} · <strong>Base de apertura:</strong> ${formatearMoneda(e.base)}</div>
+        <h2>Ventas del día</h2>
+        <table><tr><th>Hora</th><th>N.° venta</th><th>Cliente</th><th style="text-align:right;">Total</th><th>Medio de pago</th><th>Factura electrónica</th></tr>${filas || '<tr><td colspan="6">Sin ventas.</td></tr>'}</table>
+        ${inf.ventas_sin_factura ? `<div style="color:#c0392b;font-weight:bold;margin-top:6px;">⚠️ ${inf.ventas_sin_factura} venta(s) sin factura electrónica.</div>` : ''}
+        <h2>Totales por medio de pago</h2>${porMedio || '<div>—</div>'}
+        <div class="caja">
+          <div class="fila"><span>Base de apertura</span><span>${formatearMoneda(e.base)}</span></div>
+          <div class="fila"><span>+ Recibido en efectivo</span><span>${formatearMoneda(e.recibido_ventas)}</span></div>
+          ${Number(e.devoluciones) ? `<div class="fila"><span>− Devoluciones</span><span>${formatearMoneda(e.devoluciones)}</span></div>` : ''}
+          ${Number(e.pagos_proveedores) ? `<div class="fila"><span>− Salidas (proveedores)</span><span>${formatearMoneda(e.pagos_proveedores)}</span></div>` : ''}
+          <div class="fila grande"><span>Debe tener en efectivo</span><span>${formatearMoneda(e.debe_tener)}</span></div>
+          <div class="fila grande" style="border-top:1px solid #999;"><span>Recibido por bancos (Nequi)</span><span>${formatearMoneda(inf.bancos.nequi_total)}</span></div>
+          ${(inf.bancos.otros_medios || []).map(m => `<div class="fila" style="font-size:11.5px;opacity:.8;"><span>Otros: ${escaparHtml(etiquetaMedioCierre(m.metodo))}</span><span>${formatearMoneda(m.total)}</span></div>`).join('')}
+        </div>
+        ${a ? `
+        <h2>Conteo, entrega y base</h2>
+        <div class="fila"><span>Efectivo contado</span><span>${formatearMoneda(a.efectivo_contado)}</span></div>
+        <div class="fila"><span>Diferencia contra lo esperado</span><span>${Number(a.diferencia) === 0 ? 'Cuadra' : (Number(a.diferencia) > 0 ? 'Sobra ' : 'Falta ') + formatearMoneda(Math.abs(a.diferencia))}</span></div>
+        <div class="fila"><span>Efectivo entregado</span><span>${formatearMoneda(a.efectivo_entregado)}</span></div>
+        <div class="fila"><span>Base que queda en la caja</span><span>${formatearMoneda(a.base_dejada)}</span></div>
+        ${Number(a.diferencia_entrega) !== 0 ? `<div class="fila" style="color:#c0392b;"><span>Diferencia entre lo contado y lo entregado + base</span><span>${formatearMoneda(a.diferencia_entrega)}</span></div>` : ''}
+        <div class="fila"><span>Recibe</span><span><strong>${escaparHtml(a.recibido_por_nombre)}</strong> · ${new Date(a.recibido_en).toLocaleString('es-CO', { dateStyle: 'short', timeStyle: 'short', timeZone: 'America/Bogota' })}</span></div>
+        ${a.observacion ? `<div style="margin-top:6px;"><strong>Observaciones:</strong> ${escaparHtml(a.observacion)}</div>` : ''}
+        ` : ''}
+        <div class="firmas"><div class="firma">${escaparHtml(inf.turno.cajera)}<br><span style="font-size:11px;opacity:.7;">Cajera</span></div><div class="firma">${a ? escaparHtml(a.recibido_por_nombre) : '&nbsp;'}<br><span style="font-size:11px;opacity:.7;">Recibe (líder de tienda o administradora)</span></div></div>
+        <button onclick="window.print()" style="margin-top:26px;width:100%;padding:10px;background:#d8017c;color:white;border:none;border-radius:8px;font-weight:600;cursor:pointer;">🖨️ Imprimir / guardar como PDF</button>
+      </body></html>`);
+    ventana.document.close();
+  }
+
+  function imprimirInformeCierreActual() {
+    if (!cierreInforme) { mostrarMensaje('mensajeCerrarTurno', 'El informe aún no está listo.', 'error'); return; }
+    imprimirInformeCierre({ informe: cierreInforme });
+  }
+
+  async function verInformeCierreGuardado(turnoId) {
+    const { data, error } = await supabaseClient.rpc('fn_cierre_caja_obtener', { p_turno_id: turnoId });
+    if (error || !data) { mostrarMensaje('mensajeReportesTurno', 'No se encontró el informe de ese cierre.', 'error'); return; }
+    imprimirInformeCierre({ informe: data.informe, acta: data });
+  }
+
+  async function cargarCierresCaja() {
+    const cont = document.getElementById('listaCierresCaja');
+    if (!cont) return;
+    try {
+      const { data, error } = await supabaseClient.rpc('fn_cierre_caja_historial', { p_desde: null, p_hasta: null });
+      if (error) throw new Error(error.message);
+      const lista = data || [];
+      cont.innerHTML = lista.length === 0 ? '<div class="cargando">Todavía no hay cierres de caja con acta.</div>' : lista.map(c => `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;border-top:1px solid #f1e6ee;font-size:12.5px;">
+          <div><strong>${new Date(c.fecha).toLocaleDateString('es-CO', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'America/Bogota' })}</strong> · ${escaparHtml(c.cajera || '')}
+            <div style="font-size:11.5px;opacity:.75;">Efectivo ${formatearMoneda(c.efectivo_contado)} (${Number(c.diferencia) === 0 ? 'cuadra' : (Number(c.diferencia) > 0 ? 'sobra ' : 'falta ') + formatearMoneda(Math.abs(c.diferencia))}) · Entregó ${formatearMoneda(c.entregado)} · Base ${formatearMoneda(c.base_dejada)} · Nequi ${formatearMoneda(c.bancos_nequi)}<br>Recibió ${escaparHtml(c.recibido_por)}${Number(c.ventas_sin_factura) ? ` · <span style="color:var(--rojo-error);">⚠️ ${c.ventas_sin_factura} sin factura</span>` : ''}</div></div>
+          <button class="btn-mini editar" onclick="verInformeCierreGuardado('${c.turno_id}')">🖨️ Ver informe</button>
+        </div>`).join('');
+    } catch { cont.innerHTML = '<div class="cargando">No se pudo cargar el historial de cierres.</div>'; }
+  }
+
   async function cerrarTurno() {
     if (!turnoActivoActual || !turnoActivoActual.id) {
       mostrarMensaje('mensajeCerrarTurno', 'No se encontró un turno activo. Vuelve a la pantalla de turno e intenta de nuevo.', 'error');
@@ -7578,9 +7868,21 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
     const observaciones = document.getElementById('inputObservaciones').value.trim();
     ocultarMensaje('mensajeCerrarTurno');
 
-    if (isNaN(montoDeclarado) || montoDeclarado < 0) {
+    if (document.getElementById('inputMontoDeclarado').value === '' || isNaN(montoDeclarado) || montoDeclarado < 0) {
       mostrarMensaje('mensajeCerrarTurno', 'Escribe el monto exacto que contaste en efectivo.', 'error');
       return;
+    }
+
+    let acta = null;
+    if (!cierreSinInforme) {
+      const v = valoresCierre();
+      if (isNaN(v.base) || v.base < 0 || isNaN(v.entregado) || v.entregado < 0) { mostrarMensaje('mensajeCerrarTurno', 'Escribe la base que queda y el efectivo que entregas.', 'error'); return; }
+      if (!cierreRecibe) { mostrarMensaje('mensajeCerrarTurno', 'Falta que quien recibe el dinero confirme con su código.', 'error'); return; }
+      if (JSON.stringify(cierreRecibe.valores) !== JSON.stringify(v)) { cierreRecibe = null; pintarRecibeCierre(); actualizarBotonCierre(); mostrarMensaje('mensajeCerrarTurno', 'Cambiaste los valores: quien recibe debe confirmar otra vez.', 'error'); return; }
+      const dif = montoDeclarado - Number(cierreInforme.efectivo.debe_tener);
+      const difEnt = montoDeclarado - (v.entregado + v.base);
+      if ((dif !== 0 || difEnt !== 0) && !observaciones) { mostrarMensaje('mensajeCerrarTurno', 'Hay una diferencia: escribe en Observaciones por qué.', 'error'); return; }
+      acta = { contado: montoDeclarado, base: v.base, entregado: v.entregado, nombre: cierreRecibe.nombre };
     }
 
     try {
@@ -7593,13 +7895,25 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
     btn.textContent = 'Cerrando turno...';
 
     try {
+      // 1) Se guarda el ACTA (entrega, base y quien recibe) ANTES de cerrar: si algo falla, el turno sigue abierto y se repite sin perder nada.
+      if (acta) {
+        const { error: errorActa } = await supabaseClient.rpc('fn_cierre_caja_registrar', {
+          p_turno_id: turnoActivoActual.id, p_efectivo_contado: acta.contado, p_base_dejada: acta.base,
+          p_efectivo_entregado: acta.entregado, p_recibido_por: acta.nombre, p_observacion: observaciones || null
+        });
+        if (errorActa) throw new Error('No se pudo guardar el acta del cierre: ' + errorActa.message);
+      }
+      const notaEntrega = acta ? `Entregó ${formatearMoneda(acta.entregado)}; base ${formatearMoneda(acta.base)}; recibe ${acta.nombre}.` : '';
+      const observacionesCierre = [observaciones, notaEntrega].filter(Boolean).join(' | ') || null;
+
+      // 2) El Worker cierra el turno.
       const resp = await fetch(WORKER_URL + '/api/pos/turnos/cerrar', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + sesionActual.token },
         body: JSON.stringify({
           turno_id: turnoActivoActual.id,
           monto_declarado_cierre: montoDeclarado,
-          observaciones: observaciones || null
+          observaciones: observacionesCierre
         })
       });
 
@@ -7613,6 +7927,18 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
       mostrarResumenCierre(datos);
       turnoActivoActual = null;
 
+      // 3) Informe final (con firmas) y aviso para el cierre de sesión automático (lo escucha el módulo de inactividad).
+      if (acta) {
+        try {
+          const { data: guardado } = await supabaseClient.rpc('fn_cierre_caja_obtener', { p_turno_id: turnoIdCerrado });
+          if (guardado) {
+            cierreGuardadoParaImprimir = { informe: guardado.informe, acta: guardado };
+            document.getElementById('arqueoDetallado').innerHTML = '<button class="btn-principal" onclick="imprimirInformeCierre(cierreGuardadoParaImprimir)">🖨️ Imprimir el informe del cierre (con firmas)</button>';
+          }
+        } catch { /* el informe se puede reimprimir luego desde Reportes de turno */ }
+      }
+      window.dispatchEvent(new CustomEvent('lanarosa:turno-cerrado', { detail: { turno_id: turnoIdCerrado, recibido_por: acta ? acta.nombre : null } }));
+
       // Arqueo detallado (Tienda física vs. WhatsApp/redes, efectivo vs. otros
       // medios, base) — solo lo ve la administradora.
       if (rolActual === 'administrador') {
@@ -7621,8 +7947,8 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
     } catch (err) {
       mostrarMensaje('mensajeCerrarTurno', err.message, 'error');
     } finally {
-      btn.disabled = false;
-      btn.textContent = 'Confirmar cierre';
+      btn.textContent = 'Confirmar cierre de caja';
+      if (turnoActivoActual) actualizarBotonCierre(); else btn.disabled = true; // ya cerrado: no se puede cerrar dos veces
     }
   }
 
@@ -15042,6 +15368,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
   const etiquetaNovedadTurno = { cuadrado: '✅ Cuadrada', sobrante: '🔺 Sobrante', faltante: '🔻 Faltante' };
 
   async function cargarReportesTurno() {
+    cargarCierresCaja();
     const contenedor = document.getElementById('listaReportesTurno');
     contenedor.innerHTML = '<div class="cargando">Cargando reportes...</div>';
 

@@ -41,8 +41,8 @@ Quién lo hace: **Manuela** con **su propia cuenta** (rol cajero + Líder de Tie
    Debe pasar: aviso "📴 Sin conexión — la venta quedó guardada…" y el aviso rojo de ventas sin guardar. **No sale recibo del ERP** (usar el talonario). **No cerrar ni recargar.**
    **Volver el internet:** esperar hasta 1 minuto (o tocar el aviso rojo). Debe pasar: el aviso rojo desaparece y la venta aparece **UNA sola vez** en el Historial.
 
-☐ **8. Cerrar el turno.** Contar el **efectivo físico** y escribirlo en "Cerrar turno".
-   Debe pasar: esperado = $50.000 (base) + $8.000 (venta 4) = **$58.000**, diferencia **$0**. (La venta 1 anulada no cuenta; Nequi y tarjeta no son efectivo.)
+☐ **8. Cierre de caja** (botón "🧾 Cierre de caja" en Turno de caja). Revisa el **informe del día** (ventas, medio de pago y factura de cada una), cuenta el **efectivo físico** y escríbelo; deja la **base** en la caja y entrega el resto; **quien recibe (Sara/Jennifer o la líder) confirma con su código**; imprime el informe con las firmas.
+   Debe pasar: "Debe tener en efectivo" = $50.000 (base) + $8.000 (venta 4) = **$58.000**, la caja **cuadra**, entregas $8.000 y queda la base de $50.000; en el informe salen ⚠️ las ventas sin factura (hasta emitirlas). Si quien recibe es otra persona, necesita su código de autorización (no existe ninguno todavía). (La venta 1 anulada no cuenta; Nequi y tarjeta no son efectivo.)
 
 **Si algo falla:** no repetir la venta. Copiar el mensaje exacto (o captura) y avisar a Jennifer/Sara.
 
