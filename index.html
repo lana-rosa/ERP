@@ -6088,10 +6088,11 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
       <select id="chkActividad" onchange="chkCambioActividad()"></select>
       <div id="chkBloqueRubro" class="oculto">
         <label for="chkRubro">¿Qué vas a pedir?</label>
-        <select id="chkRubro" onchange="chkVerLista(false)">
+        <select id="chkRubro" onchange="chkCambioActividad(); chkVerLista(false)">
           <option value="nomina">Nómina de empleados</option>
           <option value="contador">Honorarios del contador</option>
           <option value="prestacion_servicios">Otra prestación de servicios</option>
+          <option value="autoempleo">Remuneración autoempleo Sara</option>
         </select>
       </div>
       <label for="chkMes">Mes del plan</label>
@@ -34000,7 +34001,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
   // ---- Lista de chequeo de avances (Fondo Emprender): requisitos en datos (fe_requisitos_avance), avances guardados en fe_avance_checklist ----
   let chkContexto = null, chkActual = null, chkTimer = null;
   const ESTADOS_CHK = { en_preparacion: 'En preparación', listo_para_subir: 'Listo para subir', subido: 'Subido', aprobado: 'Aprobado', con_observaciones: 'Con observaciones' };
-  const RUBROS_CHK = { arrendamiento: 'Arrendamiento', adecuaciones: 'Adecuaciones', maquinaria: 'Maquinaria y equipo', computo: 'Equipos de cómputo', muebles: 'Muebles y enseres', materia_prima: 'Materia prima', empaques: 'Empaques', publicidad: 'Publicidad / estrategia comercial', software: 'Software y licencias', permisos: 'Permisos, licencias y registro', nomina: 'Nómina', prestacion_servicios: 'Prestación de servicios', contador: 'Contador' };
+  const RUBROS_CHK = { arrendamiento: 'Arrendamiento', adecuaciones: 'Adecuaciones', maquinaria: 'Maquinaria y equipo', computo: 'Equipos de cómputo', muebles: 'Muebles y enseres', materia_prima: 'Materia prima', empaques: 'Empaques', publicidad: 'Publicidad / estrategia comercial', software: 'Software y licencias', permisos: 'Permisos, licencias y registro', nomina: 'Nómina', prestacion_servicios: 'Prestación de servicios', contador: 'Contador', autoempleo: 'Remuneración autoempleo Sara' };
 
   async function mostrarPantallaFeChecklist() {
     mostrarPantalla('pantallaFeChecklist');
@@ -34025,7 +34026,9 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
     document.getElementById('chkBloqueRubro').classList.toggle('oculto', a.rubro !== 'nomina');
     const plan = a.meses && a.meses[mes - 1] != null ? Number(a.meses[mes - 1]) : 0;
     const sug = a.sugerido && a.sugerido[String(mes)] ? a.sugerido[String(mes)] : null;
-    document.getElementById('chkMonto').value = (sug ? Number(sug.monto) : plan) || '';
+    const esAuto = a.rubro === 'nomina' && document.getElementById('chkRubro').value === 'autoempleo';
+    document.getElementById('chkMonto').value = esAuto ? 1750905 : ((sug ? Number(sug.monto) : plan) || '');
+    if (esAuto) { document.getElementById('chkMontoPlan').textContent = 'Remuneración de autoempleo de Sara: $1.750.905 al mes (1 SMMLV). La seguridad social va según la PILA y la aprobación de la interventoría.'; return; }
     document.getElementById('chkMontoPlan').textContent = sug ? `Monto sugerido: ${formatearMoneda(sug.monto)}. ${sug.nota} (El plan operativo dice ${formatearMoneda(plan)}.)` : `Plan operativo, mes ${mes}: ${formatearMoneda(plan)}. Puedes escribir otro monto si pides menos.`;
   }
 
