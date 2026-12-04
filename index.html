@@ -429,6 +429,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
     grid-template-columns: 1fr 1fr;
     gap: 20px;
   }
+  .grilla-2 > * { min-width: 0; } /* evita que un gráfico ancho estire su columna y se salga de la pantalla */
 
   .grilla-3 {
     display: grid;
@@ -4589,12 +4590,12 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
     <div class="db-panel">
       <h2>📊 Ingresos, gastos y utilidad</h2>
       <div class="db-panel-sub">Últimos 30 días vs. 30 anteriores</div>
-      <canvas id="graficaComparativoDashboard" height="220"></canvas>
+      <div style="position:relative;height:300px;"><canvas id="graficaComparativoDashboard"></canvas></div>
     </div>
     <div class="db-panel">
       <h2>🍰 En qué se va cada peso que vendes</h2>
       <div class="db-panel-sub">Últimos 30 días</div>
-      <canvas id="graficaComposicionDashboard" height="220"></canvas>
+      <div style="position:relative;height:300px;"><canvas id="graficaComposicionDashboard"></canvas></div>
     </div>
   </div>
 
@@ -24637,6 +24638,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
       },
       options: {
         responsive: true,
+        maintainAspectRatio: false, // el alto lo manda el recuadro de 300 px, no el ancho de la pantalla
         plugins: { legend: { position: 'bottom', labels: { font: { family: 'Poppins', size: 11 } } } },
         scales: { y: { ticks: { callback: (v) => '$' + (v / 1000).toLocaleString('es-CO') + 'k' } } },
       },
@@ -24682,6 +24684,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
       },
       options: {
         responsive: true,
+        maintainAspectRatio: false,
         plugins: { legend: { position: 'bottom', labels: { font: { family: 'Poppins', size: 11 } } } },
       },
     });
