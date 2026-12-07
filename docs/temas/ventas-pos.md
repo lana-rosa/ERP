@@ -44,3 +44,8 @@ Reemplaza el cierre de turno de solo «efectivo contado». Pantalla `pantallaCer
 - **Base (migración aditiva `docs/migraciones/2026-12-05-cierre-caja.sql`, APLICADA 7-dic con el sí de Sara, probada antes con rollback):** tabla `cierres_caja` (RLS: administradora/contador y la cajera de ese turno; estados `pendiente` / `aprobado` / `aprobado_con_diferencia`) + `fn_cierre_caja_informe`, `fn_cierre_caja_enviar`, `fn_cierre_caja_aprobar`, `fn_cierre_caja_obtener`, `fn_cierre_caja_historial`, `fn_cierre_caja_pendientes_cuenta`. Sin acceso anónimo. Hoy 0 cierres guardados.
 - Probado: informe del turno real 19-oct→12-nov = $2.035.500 (igual al cierre de entonces); 21 ventas sin factura electrónica emitida. Playwright simulado: cajera con y sin diferencia, administradora (aviso, aprobar con y sin observación), informes pendiente y aprobado, falla del informe; pantallas e informe a 390 y 1280 px.
 - **Pendiente:** publicar la pantalla (necesita el sí de Jennifer/Sara, y que se resuelva el PR #337 de recibos que comparte rama); ERP Menú escucha `lanarosa:turno-cerrado` para cerrar la sesión; probar en el ensayo de caja de Manuela.
+
+## Cierre de caja: "Recibido por bancos (Nequi)" (8-dic-2026)
+- Decisión de Sara: todo lo que no es efectivo ni crédito (Nequi, Bre-B, transferencia, tarjeta débito/crédito, Daviplata, Wompi) entra a la cuenta Nequi (111010).
+- El informe suma todos esos medios en "Recibido por bancos (Nequi)" y muestra el desglose por medio; los créditos (financiera/directo) salen aparte en "Otros medios".
+- Migración: `docs/migraciones/2026-12-08-cierre-bancos-nequi.sql` (reemplaza `fn_cierre_caja_informe`; probada con rollback: tarjeta 30.000 + nequi 10.000 → nequi_total +40.000, efectivo sin cambio).
