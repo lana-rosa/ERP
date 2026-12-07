@@ -1347,7 +1347,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
     </div>
   </div>
 
-  <div class="sidebar-pie"><button type="button" class="sidebar-salir-abajo" onclick="cerrarSesion()" title="Cerrar sesión" aria-label="Cerrar sesión"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4M16 8l4 4-4 4M20 12H9"/></svg> Salir</button></div>
+  <div class="sidebar-pie"><button type="button" class="sidebar-salir-abajo btn-bloquear-pantalla" onclick="bloquearPantalla()" style="display:none;" title="Tapa la pantalla (por ejemplo, para ir a almorzar). No cierra el turno."><span aria-hidden="true">🔒</span> Bloquear</button><button type="button" class="sidebar-salir-abajo" onclick="cerrarSesion()" title="Cerrar sesión" aria-label="Cerrar sesión"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4M16 8l4 4-4 4M20 12H9"/></svg> Salir</button></div>
 
   <div class="sidebar-footer">
     <div id="indicadorVentasOffline" class="oculto" style="margin:0 16px 10px 16px;padding:8px 10px;background:#c0392b;color:white;border-radius:8px;font-size:11px;font-weight:600;text-align:center;cursor:pointer;" onclick="sincronizarVentasOfflinePendientes()" title="Clic para intentar sincronizar ahora"></div>
@@ -1433,6 +1433,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
       <a class="hub-enlace" href="./larova.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg> Volver a LAROVA</a>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;" class="hub-barra-der">
         <div class="hub-reloj" id="hubRelojContenedor"></div>
+        <button type="button" class="hub-enlace btn-bloquear-pantalla" onclick="bloquearPantalla()" style="display:none;" title="Tapa la pantalla (por ejemplo, para ir a almorzar). No cierra el turno.">🔒 Bloquear</button>
         <button type="button" class="hub-enlace solo-pc" onclick="cerrarSesion()">Cerrar sesión</button>
       </div>
       <div class="hub-marca"><img src="./icon-192.png?v=4" alt="Lana Rosa" width="72" height="72"><h1>Lana Rosa ERP</h1><p>Elige un módulo para empezar</p></div>
@@ -1456,6 +1457,22 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
     <div id="hubModuloCabecera" class="hub-cabecera-modulo"></div>
     <div class="hub-titulo-seccion">Opciones</div>
     <div class="hub-opciones" id="hubOpciones"></div>
+  </div>
+</div>
+
+<div id="bloqueoPantalla" role="dialog" aria-modal="true" aria-labelledby="bloqueoTitulo" style="display:none;position:fixed;inset:0;z-index:2147483100;background:linear-gradient(160deg,#3b2a35,#6a1b4d);align-items:center;justify-content:center;padding:16px;">
+  <div style="background:#fff;border-radius:18px;max-width:380px;width:100%;padding:26px 24px 20px;text-align:center;box-shadow:0 14px 50px rgba(0,0,0,.4);">
+    <div style="font-size:38px;" aria-hidden="true">🔒</div>
+    <h2 id="bloqueoTitulo" style="margin:6px 0 4px;font-size:19px;">Pantalla bloqueada</h2>
+    <p id="bloqueoQuien" style="margin:0 0 4px;font-size:13.5px;font-weight:600;"></p>
+    <p style="margin:0 0 14px;font-size:12.5px;opacity:.75;">Tu turno de caja sigue abierto y tus ventas y carrito no se pierden. Escribe tu contraseña para continuar.</p>
+    <form onsubmit="event.preventDefault(); desbloquearPantalla(); return false;">
+      <input type="text" name="username" autocomplete="username" tabindex="-1" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;" id="bloqueoUsuarioOculto">
+      <input type="password" id="bloqueoClave" name="password" autocomplete="current-password" placeholder="Tu contraseña" aria-label="Tu contraseña" style="text-align:center;">
+      <button type="submit" id="bloqueoBoton" class="btn-principal" style="margin-top:10px;">Desbloquear</button>
+    </form>
+    <div id="bloqueoMensaje" role="alert" style="min-height:18px;margin-top:8px;font-size:12.5px;color:#c0392b;"></div>
+    <button type="button" onclick="cerrarSesionDeQuienBloqueo()" style="margin-top:6px;background:none;border:none;font-size:12px;text-decoration:underline;cursor:pointer;color:#555;">¿Eres otra persona? Cerrar la sesión de quien bloqueó</button>
   </div>
 </div>
 
@@ -5834,7 +5851,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
         <div><label for="actPersona" style="margin-top:0;">Persona</label><select id="actPersona"><option value="">Todas</option></select></div>
         <div><label for="actModulo" style="margin-top:0;">Módulo</label><select id="actModulo"><option value="">Todos</option></select></div>
         <div><label for="actAccion" style="margin-top:0;">Acción</label>
-          <select id="actAccion"><option value="">Todas</option><option value="ingresar">Ingresó</option><option value="salir">Salió</option><option value="crear">Creó</option><option value="editar">Editó</option><option value="anular">Anuló</option><option value="borrar">Borró</option><option value="aprobar">Aprobó</option><option value="exportar">Exportó</option></select></div>
+          <select id="actAccion"><option value="">Todas</option><option value="ingresar">Ingresó</option><option value="salir">Salió</option><option value="crear">Creó</option><option value="editar">Editó</option><option value="anular">Anuló</option><option value="borrar">Borró</option><option value="aprobar">Aprobó</option><option value="exportar">Exportó</option><option value="bloquear">Bloqueó la pantalla</option><option value="desbloquear">Desbloqueó la pantalla</option></select></div>
         <div><label for="actDesde" style="margin-top:0;">Desde (fecha)</label><input type="date" id="actDesde"></div>
         <div><label for="actDesdeHora" style="margin-top:0;">Hora</label><input type="time" id="actDesdeHora" value="00:00"></div>
         <div><label for="actHasta" style="margin-top:0;">Hasta (fecha)</label><input type="date" id="actHasta"></div>
@@ -7074,6 +7091,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
       return;
     }
 
+    try { localStorage.removeItem('larova_pantalla_bloqueada'); } catch (e) { } // entrar con la contraseña equivale a desbloquear
     // Refuerzo para que Chrome ofrezca «¿Guardar contraseña?» aunque la pantalla no recargue.
     try { if (window.PasswordCredential && navigator.credentials && navigator.credentials.store) await navigator.credentials.store(new PasswordCredential({ id: correo, password: clave, name: correo })); } catch (e) { /* el navegador no lo permite: no pasa nada */ }
     sesionActual = { token: data.session.access_token, userId: data.user.id, email: data.user.email };
@@ -7265,6 +7283,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
   }
 
   async function cerrarSesion() {
+    try { localStorage.removeItem('larova_pantalla_bloqueada'); const ob = document.getElementById('bloqueoPantalla'); if (ob && ob.style.display !== 'none') aplicarBloqueoVisual(false); } catch (e) { }
     await supabaseClient.auth.signOut();
     sesionActual = null;
     rolActual = null;
@@ -7277,10 +7296,112 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
     mostrarPantalla('pantallaLogin');
   }
 
+  // ============================================================
+  // BLOQUEO DE PANTALLA (caja) y reglas que impiden el cierre por inactividad
+  // ============================================================
+  const CLAVE_BLOQUEO = 'larova_pantalla_bloqueada';
+  const turnoAbiertoAhora = () => !!(turnoActivoActual && turnoActivoActual.id);
+  // Cronómetro de «Mi producción» corriendo (y con menos de 12 h): la tejedora no toca la pantalla mientras teje.
+  function cronometroProduccionCorriendo() {
+    try {
+      return ['tejido', 'detalles'].some(c => corriendo(c) && (Date.now() - crono[c].desde) < 12 * 3600 * 1000);
+    } catch (e) { return false; }
+  }
+  const registrarActividadApp = (accion, detalle) => { try { supabaseClient.rpc('fn_registrar_actividad', { p_accion: accion, p_detalle: detalle, p_modulo: 'Sesión' }); } catch (e) { /* el registro nunca estorba */ } };
+  const pantallaBloqueadaAhora = () => { const o = document.getElementById('bloqueoPantalla'); return !!o && o.style.display !== 'none'; };
+  function refrescarBotonesBloquear() {
+    const ver = !!sesionActual && turnoAbiertoAhora() && !pantallaBloqueadaAhora();
+    document.querySelectorAll('.btn-bloquear-pantalla').forEach(b => { b.style.display = ver ? '' : 'none'; });
+  }
+  function aplicarBloqueoVisual(bloquear) {
+    const o = document.getElementById('bloqueoPantalla');
+    if (o.parentElement !== document.body) document.body.appendChild(o); // debe colgar directo del body para no quedar inerte con el resto
+    o.style.display = bloquear ? 'flex' : 'none';
+    // Todo lo demás queda inerte (ni se ve con Tab ni se puede tocar) mientras está bloqueado.
+    [...document.body.children].forEach(el => { if (el !== o && el.tagName !== 'SCRIPT') { if (bloquear) el.setAttribute('inert', ''); else el.removeAttribute('inert'); } });
+    if (bloquear) {
+      document.getElementById('bloqueoQuien').textContent = (miPropiaIdentidad && miPropiaIdentidad.nombre) || (sesionActual && sesionActual.email) || '';
+      document.getElementById('bloqueoUsuarioOculto').value = (sesionActual && sesionActual.email) || '';
+      document.getElementById('bloqueoClave').value = ''; document.getElementById('bloqueoMensaje').textContent = '';
+      setTimeout(() => document.getElementById('bloqueoClave').focus(), 60);
+    }
+    refrescarBotonesBloquear();
+  }
+  function bloquearPantalla(restaurando) {
+    if (!sesionActual || !turnoAbiertoAhora() && !restaurando) return;
+    try { localStorage.setItem(CLAVE_BLOQUEO, sesionActual.userId); } catch (e) { }
+    aplicarBloqueoVisual(true);
+    if (!restaurando) registrarActividadApp('bloquear', 'Pantalla bloqueada');
+  }
+  let intentosDesbloqueo = 0, bloqueoHasta = 0;
+  async function desbloquearPantalla() {
+    const msg = document.getElementById('bloqueoMensaje'), btn = document.getElementById('bloqueoBoton');
+    const clave = document.getElementById('bloqueoClave').value;
+    if (Date.now() < bloqueoHasta) { msg.textContent = 'Demasiados intentos. Espera ' + Math.ceil((bloqueoHasta - Date.now()) / 1000) + ' s.'; return; }
+    if (!clave) { msg.textContent = 'Escribe tu contraseña.'; return; }
+    btn.disabled = true; msg.textContent = '';
+    const { error } = await supabaseClient.auth.signInWithPassword({ email: sesionActual.email, password: clave });
+    btn.disabled = false;
+    if (error) {
+      intentosDesbloqueo++;
+      if (intentosDesbloqueo >= 5) { intentosDesbloqueo = 0; bloqueoHasta = Date.now() + 30000; msg.textContent = 'Demasiados intentos. Espera 30 segundos.'; }
+      else msg.textContent = 'La contraseña no es correcta.';
+      document.getElementById('bloqueoClave').value = '';
+      return;
+    }
+    intentosDesbloqueo = 0;
+    try { localStorage.removeItem(CLAVE_BLOQUEO); } catch (e) { }
+    aplicarBloqueoVisual(false);
+    if (window.LarovaInactividad) window.LarovaInactividad.marcar();
+    registrarActividadApp('desbloquear', 'Pantalla desbloqueada');
+  }
+  async function cerrarSesionDeQuienBloqueo() {
+    const quien = (miPropiaIdentidad && miPropiaIdentidad.nombre) || (sesionActual && sesionActual.email) || 'esta persona';
+    if (!confirm('Se cerrará la sesión de ' + quien + '.\n\nSu turno de caja seguirá abierto y sus ventas pendientes no se borran: las verá y se enviarán cuando vuelva a entrar.\n\n¿Continuar?')) return;
+    try { await supabaseClient.rpc('fn_registrar_actividad', { p_accion: 'salir', p_detalle: 'Sesión cerrada por otra persona desde la pantalla bloqueada', p_modulo: 'Sesión' }); } catch (e) { }
+    try { localStorage.removeItem(CLAVE_BLOQUEO); } catch (e) { }
+    aplicarBloqueoVisual(false);
+    await cerrarSesion();
+  }
+  // Si se recarga la página con la pantalla bloqueada, vuelve a quedar bloqueada (no se salta con F5).
+  function restaurarBloqueoSiCorresponde() {
+    try { if (sesionActual && localStorage.getItem(CLAVE_BLOQUEO) === sesionActual.userId) { aplicarBloqueoVisual(true); return true; } } catch (e) { }
+    return false;
+  }
+  window.addEventListener('storage', (e) => {
+    if (e.key !== CLAVE_BLOQUEO || !sesionActual) return;
+    if (e.newValue === sesionActual.userId) aplicarBloqueoVisual(true); else if (!e.newValue) aplicarBloqueoVisual(false);
+  });
+
+  // Al cerrar el turno (ya visto el arqueo) la sesión se cierra sola, con aviso de 60 s.
+  let cuentaCierreTurno = null;
+  function programarCierreSesionTrasTurno() {
+    if (cuentaCierreTurno) return;
+    const caja = document.createElement('div');
+    caja.id = 'avisoCierreTurno'; caja.setAttribute('role', 'alertdialog');
+    caja.style.cssText = 'position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:2147483000;background:#fff;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.3);padding:14px 18px;max-width:92vw;text-align:center;font-size:13.5px;';
+    let faltan = 60;
+    const pintar = () => { caja.innerHTML = `✅ Turno cerrado. Por seguridad tu sesión se cerrará en <strong>${faltan} s</strong>.<br><button type="button" id="btnCerrarYa" class="btn-principal" style="margin:8px 6px 0;width:auto;padding:8px 16px;">Cerrar sesión ahora</button><button type="button" id="btnQuedarme" class="btn-secundario" style="margin:8px 6px 0;width:auto;padding:8px 16px;">Quedarme 2 min más</button>`; caja.querySelector('#btnCerrarYa').onclick = cerrarYa; caja.querySelector('#btnQuedarme').onclick = quedarme; };
+    const cerrarYa = async () => { clearInterval(cuentaCierreTurno); cuentaCierreTurno = null; caja.remove(); registrarActividadApp('salir', 'Sesión cerrada al cerrar el turno'); await new Promise(r => setTimeout(r, 400)); await cerrarSesion(); };
+    const quedarme = () => { faltan = 120; pintar(); };
+    document.body.appendChild(caja); pintar();
+    cuentaCierreTurno = setInterval(() => { faltan--; if (faltan <= 0) { cerrarYa(); } else pintar(); }, 1000);
+  }
+
+  // El chat de Ventas avisa con este evento cuando la cajera ENVÍA el cierre de turno: se quita la excepción de «turno abierto» y se cierra la sesión.
+  window.addEventListener('lanarosa:turno-cerrado', () => {
+    if (!sesionActual) return;
+    turnoActivoActual = null;
+    refrescarBotonesBloquear();
+    programarCierreSesionTrasTurno();
+  });
+
   // Cierre por inactividad (15 min). Compartido con Marketing y Gestión Colaboradores (inactividad.js).
   if (window.LarovaInactividad) {
     window.LarovaInactividad.iniciar({
       haySesion: () => !!sesionActual,
+      bloqueaCierre: () => turnoAbiertoAhora() || cronometroProduccionCorriendo(),
+      cadaSegundo: refrescarBotonesBloquear,
       cerrar: () => cerrarSesion(),
       pendientes: () => obtenerColaOffline().length,
       enviarPendientes: () => sincronizarVentasOfflinePendientes(),
@@ -7618,6 +7739,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
       if (rolActual === 'administrador') {
         await mostrarArqueoDetallado(turnoIdCerrado);
       }
+      programarCierreSesionTrasTurno();
     } catch (err) {
       mostrarMensaje('mensajeCerrarTurno', err.message, 'error');
     } finally {
@@ -7952,6 +8074,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
       sesionActual = { token: data.session.access_token, userId: data.session.user.id, email: data.session.user.email };
       if (venia) mostrarPantalla('pantallaCargando'); // se quita «Ingresando…» sin que se vea la entrada
       document.documentElement.classList.remove('regreso-google');
+      restaurarBloqueoSiCorresponde(); // si estaba bloqueada, vuelve a quedar tapada desde el primer instante
       await obtenerRolUsuario();
       await despuesDeLogin();
     } else if (venia) {
@@ -17360,7 +17483,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
   // ============================================================
   const ACT_TAM = 25;
   let actPagina = 0, actTotal = 0;
-  const ACT_ACCION = { ingresar: ['🔓', 'Ingresó'], salir: ['🚪', 'Salió'], crear: ['➕', 'Creó'], editar: ['✏️', 'Editó'], anular: ['🚫', 'Anuló'], borrar: ['🗑️', 'Borró'], aprobar: ['✅', 'Aprobó'], exportar: ['📥', 'Exportó'] };
+  const ACT_ACCION = { ingresar: ['🔓', 'Ingresó'], salir: ['🚪', 'Salió'], crear: ['➕', 'Creó'], editar: ['✏️', 'Editó'], anular: ['🚫', 'Anuló'], borrar: ['🗑️', 'Borró'], aprobar: ['✅', 'Aprobó'], exportar: ['📥', 'Exportó'], bloquear: ['🔒', 'Bloqueó la pantalla'], desbloquear: ['🔓', 'Desbloqueó la pantalla'] };
   const fechaHoraBogota = (iso) => new Date(iso).toLocaleString('es-CO', { timeZone: 'America/Bogota', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit' });
   const diaHoyBogota = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Bogota' });
 
