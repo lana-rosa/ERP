@@ -7815,7 +7815,8 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
         <div style="flex:1;min-width:230px;background:#eef4fb;border-radius:12px;padding:12px;">
           <div style="font-size:11px;font-weight:700;opacity:.65;">🏦 BANCOS (NEQUI)</div>
           <div class="resumen-fila total"><span>Recibido por bancos (Nequi)</span><strong>${formatearMoneda(inf.bancos.nequi_total)}</strong></div>
-          <div style="font-size:11px;opacity:.65;margin-top:2px;">Nequi / Bre-B y transferencias: van a la cuenta Nequi, no a la caja.</div>
+          ${(inf.bancos.desglose || []).map(m => `<div class="resumen-fila" style="font-size:12px;opacity:.8;"><span>· ${escaparHtml(etiquetaMedioCierre(m.metodo))}</span><span>${formatearMoneda(m.total)}</span></div>`).join('')}
+          <div style="font-size:11px;opacity:.65;margin-top:2px;">Nequi / Bre-B, transferencias, tarjetas y Daviplata: van a la cuenta Nequi, no a la caja.</div>
           ${otros ? `<div style="margin-top:8px;padding-top:6px;border-top:1px dashed rgba(0,0,0,.15);font-size:11px;opacity:.75;font-weight:700;">OTROS MEDIOS</div>${otros}` : ''}
         </div>
       </div>`;
@@ -7910,6 +7911,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
           ${Number(e.pagos_proveedores) ? `<div class="fila"><span>− Salidas (proveedores)</span><span>${formatearMoneda(e.pagos_proveedores)}</span></div>` : ''}
           <div class="fila grande"><span>Debe tener en efectivo</span><span>${formatearMoneda(e.debe_tener)}</span></div>
           <div class="fila grande" style="border-top:1px solid #999;"><span>Recibido por bancos (Nequi)</span><span>${formatearMoneda(inf.bancos.nequi_total)}</span></div>
+          ${(inf.bancos.desglose || []).map(m => `<div class="fila" style="font-size:11.5px;opacity:.8;"><span>· ${escaparHtml(etiquetaMedioCierre(m.metodo))}</span><span>${formatearMoneda(m.total)}</span></div>`).join('')}
           ${(inf.bancos.otros_medios || []).map(m => `<div class="fila" style="font-size:11.5px;opacity:.8;"><span>Otros: ${escaparHtml(etiquetaMedioCierre(m.metodo))}</span><span>${formatearMoneda(m.total)}</span></div>`).join('')}
         </div>
         ${a ? `
