@@ -66,8 +66,14 @@
     try { await cfg.cerrar(); } catch (e) { /* aunque falle, la pantalla vuelve a la entrada */ }
   }
 
+  var estabaProtegida = false;
   function revisar() {
     if (!cfg || !cfg.haySesion()) { ocultarAviso(); return; }
+    try { if (cfg.cadaSegundo) cfg.cadaSegundo(); } catch (e) { }
+    // Mientras haya un turno de caja abierto o un cronómetro de producción corriendo, no se cierra por inactividad.
+    var protegida = false; try { protegida = !!(cfg.bloqueaCierre && cfg.bloqueaCierre()); } catch (e) { protegida = false; }
+    if (protegida) { estabaProtegida = true; if (avisoVisible()) ocultarAviso(); return; }
+    if (estabaProtegida) { estabaProtegida = false; marcarActividad(true); } // al terminar la protección, el reloj de 15 min empieza de cero
     var inactivo = ahora() - ultima();
     if (avisoVisible()) {
       if (inactivo < T.inactivo) { ocultarAviso(); return; }   // otra pestaña estuvo activa
