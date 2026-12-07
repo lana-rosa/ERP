@@ -1237,6 +1237,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
       <button class="sidebar-depto-header" id="headerDeptoVentas" onclick="toggleSidebarDepto('deptoVentasSubmenu', 'headerDeptoVentas')"><span class="depto-ico" style="--c:#d8017c"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M3 4h2.5l2.4 11h10.2l2-8H7"/></svg></span><span class="depto-nombre">Punto de Venta</span> <span class="chevron">▾</span></button>
       <div class="sidebar-depto-submenu" id="deptoVentasSubmenu">
         <button class="nav-btn" id="nav-turno" onclick="irATurnoActivo()"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 9v.01M18 15v.01"/></svg></span> Turno de caja</button>
+        <button class="nav-btn" id="nav-cierres-caja" onclick="mostrarPantallaReportes()" style="display:none;"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg></span> Cierres de caja <span id="badgeCierresPendientes2" style="display:none;margin-left:auto;background:#d8017c;color:#fff;border-radius:999px;font-size:10.5px;font-weight:700;padding:1px 8px;"></span></button>
         <button class="nav-btn" id="nav-ventas" onclick="mostrarPantallaVentas()"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M3 4h2.5l2.4 11h10.2l2-8H7"/></svg></span> Registrar venta</button>
         <button class="nav-btn" id="nav-historial" onclick="mostrarPantallaHistorial('01')"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg></span> Historial ventas</button>
         <button class="nav-btn" id="nav-clientes-dir" onclick="mostrarPantallaClientes()"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-7 8-7s8 3 8 7"/></svg></span> Clientes</button>
@@ -7627,6 +7628,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
     mostrar('nav-etiquetas', esAdmin || esCajero);
     mostrar('nav-transferir-stock', esAdmin || esCajero);
     mostrar('nav-reportes', esAdmin);
+    mostrar('nav-cierres-caja', esAdmin);
     mostrar('nav-pedidos-canal', esAdmin || esCajero);
     mostrar('nav-solicitudes-tienda', false); // reemplazada por Trasladar entre Tienda y Taller
     mostrar('nav-consumotaller', false); // reemplazada por Órdenes de producción
@@ -16726,6 +16728,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
     { clave: 'nav-clientes-dir', etiqueta: '　　Clientes' },
     { clave: 'nav-cotizaciones', etiqueta: '　　Cotizaciones' },
     { clave: 'nav-turno', etiqueta: '　　Turno de caja' },
+    { clave: 'nav-cierres-caja', etiqueta: '　　Cierres de caja' },
     { clave: 'nav-ventas', etiqueta: '　　Registrar venta' },
     { clave: 'nav-historial', etiqueta: '　　Historial de ventas' },
     { clave: 'nav-pedidos-canal', etiqueta: '　　Pedidos Web/Redes' },
@@ -26549,6 +26552,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
       try { const { data: nCierres } = await supabaseClient.rpc('fn_cierre_caja_pendientes_cuenta'); cierresPendientes = Number(nCierres) || 0; } catch (e) { /* aún no instalada: sin aviso */ }
       pendientesAdmin = { autorizaciones: a.count || 0, ordenes: o.count || 0, ausencias: v.count || 0, cierres: cierresPendientes };
       pintarBadgePendiente('badgeCierresPendientes', pendientesAdmin.cierres);
+      pintarBadgePendiente('badgeCierresPendientes2', pendientesAdmin.cierres);
       pintarBadgePendiente('badgeAutorizacionesPendientes', pendientesAdmin.autorizaciones);
       pintarBadgePendiente('badgeOrdenesPorAprobar', pendientesAdmin.ordenes);
       pintarBadgePendiente('badgeAusenciasPendientes', pendientesAdmin.ausencias);

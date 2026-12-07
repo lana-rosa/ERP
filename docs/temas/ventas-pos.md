@@ -49,3 +49,7 @@ Reemplaza el cierre de turno de solo «efectivo contado». Pantalla `pantallaCer
 - Decisión de Sara: todo lo que no es efectivo ni crédito (Nequi, Bre-B, transferencia, tarjeta débito/crédito, Daviplata, Wompi) entra a la cuenta Nequi (111010).
 - El informe suma todos esos medios en "Recibido por bancos (Nequi)" y muestra el desglose por medio; los créditos (financiera/directo) salen aparte en "Otros medios".
 - Migración: `docs/migraciones/2026-12-08-cierre-bancos-nequi.sql` (reemplaza `fn_cierre_caja_informe`; probada con rollback: tarjeta 30.000 + nequi 10.000 → nequi_total +40.000, efectivo sin cambio).
+
+## Acceso directo "Cierres de caja" en Ventas (7-dic-2026, sw v145)
+- Botón `#nav-cierres-caja` en el menú del módulo Ventas (solo administradora), con numerito de pendientes (`badgeCierresPendientes2`); abre la misma pantalla que Contabilidad → Bancos y tesorería → Reportes de turno.
+- Contabilidad de las diferencias de caja: sobrante/faltante solo queda en `reportes_turno` (tipo_novedad); no genera asiento contable.
