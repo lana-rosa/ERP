@@ -9,7 +9,7 @@ Quién lo hace: **Manuela** con **su propia cuenta** (rol cajero + Líder de Tie
 | A1 | Cuenta de Manuela (Laura Manuela Hoyos Correa): rol **cajero** + **Líder de Tienda** (Tienda/Mercería) | ✅ Existe y tiene los roles. ⚠️ **Nunca ha entrado desde el 18-jun** y su correo empieza con "caje…" (parece una cuenta genérica de cajero): confirmar que es suya y que sabe su contraseña |
 | A2 | Arreglo de la sesión sin internet (PR #249) | ✅ Ya publicado (28/30-nov) |
 | A3 | Anular venta devuelve la plata a la caja | ✅ Ya arreglado (24-nov, PR #214); verificado hoy en la base |
-| A4 | **Códigos de autorización** (paso 6). **No son para las compras** (las compras usan "autorizaciones de compra" aparte): sirven para **anular una venta, devolver dinero, cambiar un artículo, cuando un cajero se vende a sí mismo y para que los líderes autoricen traslados de stock**. Deben ser **dos**: uno de **Sara** (departamento *General*) y uno de **Manuela** (*Tienda/Mercería*) | 🔴 **No existe ninguno.** Cada una lo crea en **Talento Humano → Códigos → "Crear código"** (nombre, departamento y un PIN propio de 4+ caracteres). Nunca se guardan en texto plano ni se pueden volver a ver: **no compartirlos por chat**. Los crean **Sara o Jennifer**, no Claude |
+| A4 | (Ya no hace falta para el cierre de caja: lo aprueba Sara o Jennifer desde el sistema.) **Códigos de autorización** (paso 6). **No son para las compras** (las compras usan "autorizaciones de compra" aparte): sirven para **anular una venta, devolver dinero, cambiar un artículo, cuando un cajero se vende a sí mismo y para que los líderes autoricen traslados de stock**. Deben ser **dos**: uno de **Sara** (departamento *General*) y uno de **Manuela** (*Tienda/Mercería*) | 🔴 **No existe ninguno.** Cada una lo crea en **Talento Humano → Códigos → "Crear código"** (nombre, departamento y un PIN propio de 4+ caracteres). Nunca se guardan en texto plano ni se pueden volver a ver: **no compartirlos por chat**. Los crean **Sara o Jennifer**, no Claude |
 | A5 | Turno de Sara del 13-nov sigue **abierto** | 🟡 Cerrarlo antes con efectivo contado **$0** |
 | A6 | Tarjeta / Wompi (paso 4): hoy el ERP la contabiliza en **Bancolombia**, que **no recibe pagos** | 🟡 Decidir a qué cuenta va. Si no está decidido, **saltar el paso 4** |
 | A7 | Un producto barato con stock (ej. Gato Separador de Libros, $8.000) y las **facturas de prueba**: se reversan con **nota crédito**, sin borrar nada | ✅ acordado |
@@ -41,8 +41,11 @@ Quién lo hace: **Manuela** con **su propia cuenta** (rol cajero + Líder de Tie
    Debe pasar: aviso "📴 Sin conexión — la venta quedó guardada…" y el aviso rojo de ventas sin guardar. **No sale recibo del ERP** (usar el talonario). **No cerrar ni recargar.**
    **Volver el internet:** esperar hasta 1 minuto (o tocar el aviso rojo). Debe pasar: el aviso rojo desaparece y la venta aparece **UNA sola vez** en el Historial.
 
-☐ **8. Cerrar el turno.** Contar el **efectivo físico** y escribirlo en "Cerrar turno".
-   Debe pasar: esperado = $50.000 (base) + $8.000 (venta 4) = **$58.000**, diferencia **$0**. (La venta 1 anulada no cuenta; Nequi y tarjeta no son efectivo.)
+☐ **8. Cierre de caja** (botón "🧾 Cierre de caja" en Turno de caja). Revisa el **informe del día** (ventas, medio de pago y factura de cada una), cuenta el **efectivo físico** y escríbelo, deja la **base** en la caja y pulsa **"Enviar cierre de caja"**: queda firmado en el sistema con tu nombre.
+   Debe pasar: "Debe tener en efectivo" = $50.000 (base) + $8.000 (venta 4) = **$58.000**, la caja **cuadra**, entregas $8.000 y queda la base de $50.000; salen ⚠️ las ventas sin factura (hasta emitirlas).
+
+☐ **9. Sara o Jennifer aprueban** (con su cuenta): les aparece el aviso "1 cierre de caja por aprobar" (Reportes de turno → Cierres de caja → "Revisar y aprobar"). Cuentan el efectivo que Manuela les entregó ($8.000), lo escriben y aprueban el cuadre.
+   Debe pasar: el cierre queda "✅ Aprobado" con el nombre de quien aprobó y la hora, y el informe se puede imprimir con las dos firmas del sistema.
 
 **Si algo falla:** no repetir la venta. Copiar el mensaje exacto (o captura) y avisar a Jennifer/Sara.
 
