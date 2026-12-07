@@ -20,3 +20,5 @@ Principio de Sara: el programa debe ahorrar el mayor tiempo posible al registrar
 
 
 - 4-dic-2026 (en rama, sin publicar; pedido de Jennifer): el recibo de ANTICIPO ya no muestra la política de cambios (solo la de anticipos); en el recibo de saldo, pago completo y venta de tienda sigue saliendo hasta que Jennifer decida. La política de cambios debe acompañar la factura (propuesta: observaciones de la factura en el portal de la DIAN o el mensaje del correo/WhatsApp con la factura). sw v140.
+- 7-dic-2026: **publicado** (PR #338, sw v142). Decisión de Jennifer: la política de cambios NO sale en el recibo de anticipo; **sí sigue saliendo en el recibo del saldo final, del pago completo y de la venta de la tienda**.
+
