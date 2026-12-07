@@ -26943,8 +26943,26 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
     lineas.push('', 'Productos (sin IVA — no responsable de IVA):');
     v.items.forEach(i => lineas.push(`- ${i.descripcion} | Cantidad ${formatearCantidad(i.cantidad)} | Valor unitario ${Math.round(Number(i.valor_unitario))} | Total ${Math.round(Number(i.total))}`));
     lineas.push('', `Forma de pago: Contado`, `Medio de pago: ${(v.medio_pago || '').split(', ').map(m => MEDIO_PAGO_DIAN[m] || m).join(' / ')}`, `Total: ${Math.round(Number(v.total))}`);
+    const obsFactura = observacionesFacturaDian();
+    if (obsFactura) lineas.push('', 'Observaciones de la factura (pégalas en el campo de observaciones o notas del portal):', obsFactura, '');
     lineas.push(`Referencia interna: ${v.consecutivo}`);
     return lineas.join('\n');
+  }
+
+  // La política de cambios, adaptada a la FACTURA (en los recibos dice «recibo»): va en las observaciones de la factura del portal de la DIAN.
+  function observacionesFacturaDian() {
+    const texto = String(politicaCambiosCache || '').trim();
+    if (!texto) return '';
+    const igualaMayuscula = (original, nuevo) => original[0] === original[0].toUpperCase() ? nuevo[0].toUpperCase() + nuevo.slice(1) : nuevo;
+    return texto
+      .replace(/\blos recibos\b/gi, m => igualaMayuscula(m, 'las facturas'))
+      .replace(/\bdel recibo\b/gi, m => igualaMayuscula(m, 'de la factura'))
+      .replace(/\bal recibo\b/gi, m => igualaMayuscula(m, 'a la factura'))
+      .replace(/\b(este|ese) recibo\b/gi, m => igualaMayuscula(m, m.toLowerCase().startsWith('este') ? 'esta factura' : 'esa factura'))
+      .replace(/\bel recibo\b/gi, m => igualaMayuscula(m, 'la factura'))
+      .replace(/\bun recibo\b/gi, m => igualaMayuscula(m, 'una factura'))
+      .replace(/\brecibos\b/gi, m => igualaMayuscula(m, 'facturas'))
+      .replace(/\brecibo\b/gi, m => igualaMayuscula(m, 'factura'));
   }
 
   // ---- Contingencia: control del plazo de 48 h para emitir la factura -------------------------------
@@ -27072,6 +27090,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
                 <button class="btn-mini editar" style="flex:0 0 auto;padding:6px 12px;" onclick="copiarTexto(textoDatosDianVenta(cacheFePendientes.find(x => x.origen_id === '${v.origen_id}')), this)">Copiar todo</button>
                 <button class="btn-mini editar" style="flex:0 0 auto;padding:6px 12px;" onclick="copiarTexto('${escaparHtml(cli.numero_documento)}', this)">Copiar documento</button>
                 <button class="btn-mini editar" style="flex:0 0 auto;padding:6px 12px;" onclick="copiarTexto('${Math.round(Number(v.total))}', this)">Copiar total</button>
+                ${observacionesFacturaDian() ? `<button class="btn-mini editar" style="flex:0 0 auto;padding:6px 12px;" title="La política de cambios, lista para pegar en las observaciones de la factura del portal de la DIAN" onclick="copiarTexto(observacionesFacturaDian(), this)">Copiar observaciones</button>` : ''}
               </div>
               ${cli.consumidor_final && cli.nombre_real ? '<div style="font-size:11.5px;opacity:0.75;margin-top:6px;">El cliente no tiene cédula registrada: sale a nombre de consumidor final. Si pide factura a su nombre, pídele la cédula y regístrala en Clientes.</div>' : ''}
             </div>` : ''}
