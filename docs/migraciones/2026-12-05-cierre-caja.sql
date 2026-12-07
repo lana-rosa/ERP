@@ -1,12 +1,13 @@
--- 5-dic-2026 · Cierre de caja: informe del día, entrega del efectivo y acta firmada por quien recibe.
--- ADITIVA: 1 tabla nueva (`cierres_caja`) + 4 funciones. No toca `turnos_caja` ni el Worker (que sigue abriendo/cerrando el turno).
--- Flujo: la cajera cuenta el efectivo → deja la BASE y entrega el resto → quien recibe (líder o administradora) confirma
--- con su código → se guarda el ACTA aquí (con una copia del informe) → luego el Worker cierra el turno.
+-- 5/7-dic-2026 · Cierre de caja: informe del día, entrega del efectivo y APROBACIÓN en el sistema.
+-- ADITIVA: 1 tabla nueva (`cierres_caja`) + 5 funciones. No toca `turnos_caja` ni el Worker (que sigue abriendo/cerrando el turno).
+-- Flujo (decisión de Sara, 7-dic): la CAJERA cuenta, deja la base y ENVÍA el cierre (queda firmado en el sistema con su nombre y hora);
+-- el Worker cierra el turno. A Sara o Jennifer les llega el informe: cuentan el efectivo entregado y APRUEBAN el cuadre desde el sistema
+-- (queda quién aprobó, cuánto recibió y a qué hora). Sin códigos de autorización y sin firmas en papel.
 
 create table if not exists public.cierres_caja (
     turno_id uuid primary key references public.turnos_caja(id) on delete cascade,
     cajera_user_id uuid,
-    cajera_nombre text,
+    cajera_nombre text not null,
     base_apertura numeric(14,2) not null default 0,
     efectivo_esperado numeric(14,2) not null,
     efectivo_contado numeric(14,2) not null,
@@ -15,10 +16,17 @@ create table if not exists public.cierres_caja (
     efectivo_entregado numeric(14,2) not null,
     diferencia_entrega numeric(14,2) not null,
     total_bancos_nequi numeric(14,2) not null default 0,
-    informe jsonb not null,                       -- copia del informe al momento del cierre (ventas, medios, facturas)
-    recibido_por_nombre text not null,
-    recibido_en timestamptz not null default now(),
+    informe jsonb not null,                        -- copia del informe al momento del cierre (ventas, medios, facturas)
     observacion text,
+    enviado_en timestamptz not null default now(), -- firma de la cajera en el sistema
+    estado text not null default 'pendiente' check (estado in ('pendiente', 'aprobado', 'aprobado_con_diferencia')),
+    aprobado_por_user uuid,
+    aprobado_por_nombre text,
+    aprobado_en timestamptz,
+    efectivo_recibido numeric(14,2),
+    diferencia_recibido numeric(14,2),
+    observacion_aprobacion text,
+    aprobado_por_la_misma_persona boolean not null default false,
     registrado_por uuid,
     created_at timestamptz not null default now(),
     check (efectivo_contado >= 0 and base_dejada >= 0 and efectivo_entregado >= 0)
@@ -28,7 +36,7 @@ create policy "Administradora y contador ven cierres de caja" on public.cierres_
     using (public.fn_rol_actual() = any (array['administrador'::rol_usuario, 'contador'::rol_usuario]));
 create policy "La cajera ve el cierre de su turno" on public.cierres_caja for select
     using (cajera_user_id = auth.uid());
--- Sin políticas de escritura: se guarda solo con fn_cierre_caja_registrar.
+-- Sin políticas de escritura: se guarda solo con las funciones de abajo.
 
 -- Informe del turno: ventas del día con su medio de pago y su factura, totales por medio y efectivo que debe haber.
 create or replace function public.fn_cierre_caja_informe(p_turno_id uuid)
@@ -107,10 +115,9 @@ begin
     'bancos', jsonb_build_object('nequi_total', v_nequi, 'otros_medios', v_otros));
 end $function$;
 
--- Guarda el ACTA del cierre (antes de que el Worker cierre el turno). Repetible mientras el turno siga abierto.
-create or replace function public.fn_cierre_caja_registrar(
-    p_turno_id uuid, p_efectivo_contado numeric, p_base_dejada numeric, p_efectivo_entregado numeric,
-    p_recibido_por text, p_observacion text)
+-- LA CAJERA ENVÍA el cierre (firma en el sistema). Se guarda ANTES de que el Worker cierre el turno; repetible mientras el turno siga abierto.
+create or replace function public.fn_cierre_caja_enviar(
+    p_turno_id uuid, p_efectivo_contado numeric, p_base_dejada numeric, p_efectivo_entregado numeric, p_observacion text)
 returns jsonb
 language plpgsql
 security definer
@@ -132,31 +139,63 @@ begin
   if p_efectivo_contado is null or p_efectivo_contado < 0 or p_base_dejada is null or p_base_dejada < 0 or p_efectivo_entregado is null or p_efectivo_entregado < 0 then
     raise exception 'Los valores del cierre no pueden ser negativos ni quedar vacíos.';
   end if;
-  if nullif(trim(p_recibido_por), '') is null then raise exception 'Falta quién recibe el efectivo.'; end if;
 
+  if exists (select 1 from public.cierres_caja where turno_id = p_turno_id and estado <> 'pendiente') then
+    raise exception 'Este cierre ya fue aprobado.';
+  end if;
   v_inf := public.fn_cierre_caja_informe(p_turno_id);
   v_esperado := (v_inf->'efectivo'->>'debe_tener')::numeric;
-  v_dif := p_efectivo_contado - v_esperado;                                     -- sobra (+) / falta (−) contra lo que dice el ERP
-  v_dif_ent := p_efectivo_contado - (p_efectivo_entregado + p_base_dejada);      -- lo contado vs. lo entregado + la base que queda
+  v_dif := p_efectivo_contado - v_esperado;                                    -- sobra (+) / falta (−) contra lo que dice el ERP
+  v_dif_ent := p_efectivo_contado - (p_efectivo_entregado + p_base_dejada);     -- lo contado vs. lo entregado + la base que queda
   v_obs := nullif(trim(p_observacion), '');
   if (v_dif <> 0 or v_dif_ent <> 0) and v_obs is null then
     raise exception 'Hay una diferencia: escribe la observación de por qué.';
   end if;
 
   insert into public.cierres_caja (turno_id, cajera_user_id, cajera_nombre, base_apertura, efectivo_esperado, efectivo_contado, diferencia,
-      base_dejada, efectivo_entregado, diferencia_entrega, total_bancos_nequi, informe, recibido_por_nombre, recibido_en, observacion, registrado_por)
+      base_dejada, efectivo_entregado, diferencia_entrega, total_bancos_nequi, informe, observacion, enviado_en, estado, registrado_por)
   values (p_turno_id, v_turno.cajero_user_id, v_inf->'turno'->>'cajera', coalesce(v_turno.monto_apertura, 0), v_esperado, p_efectivo_contado, v_dif,
-      p_base_dejada, p_efectivo_entregado, v_dif_ent, coalesce((v_inf->'bancos'->>'nequi_total')::numeric, 0), v_inf, trim(p_recibido_por), now(), v_obs, auth.uid())
+      p_base_dejada, p_efectivo_entregado, v_dif_ent, coalesce((v_inf->'bancos'->>'nequi_total')::numeric, 0), v_inf, v_obs, now(), 'pendiente', auth.uid())
   on conflict (turno_id) do update set
       efectivo_esperado = excluded.efectivo_esperado, efectivo_contado = excluded.efectivo_contado, diferencia = excluded.diferencia,
       base_dejada = excluded.base_dejada, efectivo_entregado = excluded.efectivo_entregado, diferencia_entrega = excluded.diferencia_entrega,
-      total_bancos_nequi = excluded.total_bancos_nequi, informe = excluded.informe, recibido_por_nombre = excluded.recibido_por_nombre,
-      recibido_en = excluded.recibido_en, observacion = excluded.observacion, registrado_por = excluded.registrado_por;
+      total_bancos_nequi = excluded.total_bancos_nequi, informe = excluded.informe, observacion = excluded.observacion,
+      enviado_en = excluded.enviado_en, registrado_por = excluded.registrado_por
+    where public.cierres_caja.estado = 'pendiente';
 
-  return jsonb_build_object('efectivo_esperado', v_esperado, 'diferencia', v_dif, 'diferencia_entrega', v_dif_ent, 'recibido_por', trim(p_recibido_por));
+  return jsonb_build_object('efectivo_esperado', v_esperado, 'diferencia', v_dif, 'diferencia_entrega', v_dif_ent, 'cajera', v_inf->'turno'->>'cajera');
 end $function$;
 
--- Un cierre ya guardado (para reimprimir el informe).
+-- LA ADMINISTRADORA APRUEBA el cuadre: cuenta el efectivo que le entregaron y lo registra (con observación si no coincide).
+create or replace function public.fn_cierre_caja_aprobar(p_turno_id uuid, p_efectivo_recibido numeric, p_observacion text)
+returns jsonb
+language plpgsql
+security definer
+set search_path to 'public'
+as $function$
+declare r record; v_dif numeric; v_obs text; v_nombre text;
+begin
+  if auth.uid() is not null and coalesce(public.fn_rol_actual()::text, '') <> 'administrador' then
+    raise exception 'Solo la administradora puede aprobar el cierre de caja.' using errcode = '42501';
+  end if;
+  select * into r from public.cierres_caja where turno_id = p_turno_id for update;
+  if r.turno_id is null then raise exception 'No hay un cierre enviado para ese turno.'; end if;
+  if r.estado <> 'pendiente' then raise exception 'Este cierre ya fue aprobado.'; end if;
+  if p_efectivo_recibido is null or p_efectivo_recibido < 0 then raise exception 'Escribe el efectivo que recibiste y contaste.'; end if;
+  v_dif := p_efectivo_recibido - r.efectivo_entregado;
+  v_obs := nullif(trim(p_observacion), '');
+  if v_dif <> 0 and v_obs is null then raise exception 'Lo que contaste no coincide con lo entregado: escribe la observación de por qué.'; end if;
+  v_nombre := coalesce((select ur.nombre_completo from public.usuarios_roles ur where ur.user_id = auth.uid() limit 1), 'Administradora');
+  update public.cierres_caja set
+      estado = case when v_dif = 0 then 'aprobado' else 'aprobado_con_diferencia' end,
+      aprobado_por_user = auth.uid(), aprobado_por_nombre = v_nombre, aprobado_en = now(),
+      efectivo_recibido = p_efectivo_recibido, diferencia_recibido = v_dif, observacion_aprobacion = v_obs,
+      aprobado_por_la_misma_persona = (r.cajera_user_id is not distinct from auth.uid())
+    where turno_id = p_turno_id;
+  return jsonb_build_object('estado', case when v_dif = 0 then 'aprobado' else 'aprobado_con_diferencia' end, 'diferencia_recibido', v_dif, 'aprobado_por', v_nombre);
+end $function$;
+
+-- Un cierre ya guardado (para ver / reimprimir el informe).
 create or replace function public.fn_cierre_caja_obtener(p_turno_id uuid)
 returns jsonb
 language plpgsql
@@ -175,7 +214,7 @@ begin
   return to_jsonb(r);
 end $function$;
 
--- Historial de cierres (administradora y contador).
+-- Historial de cierres (administradora y contador); los PENDIENTES de aprobar salen primero.
 create or replace function public.fn_cierre_caja_historial(p_desde date default null, p_hasta date default null)
 returns jsonb
 language plpgsql
@@ -191,35 +230,36 @@ begin
     select jsonb_agg(jsonb_build_object(
         'turno_id', c.turno_id, 'fecha', t.fecha_apertura, 'cajera', c.cajera_nombre, 'base', c.base_apertura, 'efectivo_esperado', c.efectivo_esperado,
         'efectivo_contado', c.efectivo_contado, 'diferencia', c.diferencia, 'entregado', c.efectivo_entregado, 'base_dejada', c.base_dejada,
-        'diferencia_entrega', c.diferencia_entrega, 'bancos_nequi', c.total_bancos_nequi, 'recibido_por', c.recibido_por_nombre,
-        'recibido_en', c.recibido_en, 'observacion', c.observacion, 'ventas_sin_factura', (c.informe->>'ventas_sin_factura')::int) order by t.fecha_apertura desc)
+        'diferencia_entrega', c.diferencia_entrega, 'bancos_nequi', c.total_bancos_nequi, 'enviado_en', c.enviado_en, 'observacion', c.observacion,
+        'estado', c.estado, 'aprobado_por', c.aprobado_por_nombre, 'aprobado_en', c.aprobado_en, 'efectivo_recibido', c.efectivo_recibido,
+        'diferencia_recibido', c.diferencia_recibido, 'ventas_sin_factura', (c.informe->>'ventas_sin_factura')::int)
+      order by (c.estado = 'pendiente') desc, t.fecha_apertura desc)
     from public.cierres_caja c join public.turnos_caja t on t.id = c.turno_id
     where (p_desde is null or t.fecha_apertura::date >= p_desde) and (p_hasta is null or t.fecha_apertura::date <= p_hasta)), '[]'::jsonb);
 end $function$;
 
--- ¿Quién autorizó con su código el cierre de este turno? (lo anota el Worker al verificar el código)
-create or replace function public.fn_cierre_caja_quien_autorizo(p_turno_id uuid)
-returns text
+-- Cuántos cierres esperan aprobación (para el aviso a la administradora).
+create or replace function public.fn_cierre_caja_pendientes_cuenta()
+returns integer
 language plpgsql
 stable
 security definer
 set search_path to 'public'
 as $function$
 begin
-  if auth.uid() is not null and coalesce(public.fn_rol_actual()::text, '') not in ('administrador', 'cajero') then
-    raise exception 'No autorizado' using errcode = '42501';
-  end if;
-  return (select a.autorizado_por_nombre from public.auditoria_autorizaciones a
-          where a.tipo_accion = 'cierre_caja' and a.referencia_id::text = p_turno_id::text order by a.created_at desc limit 1);
+  if auth.uid() is not null and coalesce(public.fn_rol_actual()::text, '') <> 'administrador' then return 0; end if;
+  return (select count(*)::int from public.cierres_caja where estado = 'pendiente');
 end $function$;
 
 revoke execute on function public.fn_cierre_caja_informe(uuid) from public, anon;
-revoke execute on function public.fn_cierre_caja_registrar(uuid, numeric, numeric, numeric, text, text) from public, anon;
+revoke execute on function public.fn_cierre_caja_enviar(uuid, numeric, numeric, numeric, text) from public, anon;
+revoke execute on function public.fn_cierre_caja_aprobar(uuid, numeric, text) from public, anon;
 revoke execute on function public.fn_cierre_caja_obtener(uuid) from public, anon;
 revoke execute on function public.fn_cierre_caja_historial(date, date) from public, anon;
-revoke execute on function public.fn_cierre_caja_quien_autorizo(uuid) from public, anon;
+revoke execute on function public.fn_cierre_caja_pendientes_cuenta() from public, anon;
 grant execute on function public.fn_cierre_caja_informe(uuid) to authenticated, service_role;
-grant execute on function public.fn_cierre_caja_registrar(uuid, numeric, numeric, numeric, text, text) to authenticated, service_role;
+grant execute on function public.fn_cierre_caja_enviar(uuid, numeric, numeric, numeric, text) to authenticated, service_role;
+grant execute on function public.fn_cierre_caja_aprobar(uuid, numeric, text) to authenticated, service_role;
 grant execute on function public.fn_cierre_caja_obtener(uuid) to authenticated, service_role;
 grant execute on function public.fn_cierre_caja_historial(date, date) to authenticated, service_role;
-grant execute on function public.fn_cierre_caja_quien_autorizo(uuid) to authenticated, service_role;
+grant execute on function public.fn_cierre_caja_pendientes_cuenta() to authenticated, service_role;
