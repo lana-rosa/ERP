@@ -63,3 +63,6 @@ Quién lo hace: **Manuela** con **su propia cuenta** (rol cajero + Líder de Tie
 ## D. DESPUÉS
 - Reversar las facturas de prueba con **nota crédito** (no borrar). Dejar anotado qué número de factura y de nota crédito.
 - Anotar el resultado en `docs/temas/ventas-pos.md` y en `docs/PENDIENTES.md`.
+
+> **Lista de una página para imprimir (8-dic):** `docs/temas/ensayo-caja-lista-imprimir.md`.
+
