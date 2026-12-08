@@ -31,3 +31,6 @@ Venta de prueba; revisar 2 detalles de las 7 facturas; sí a vincular 16 pedidos
 - 2-dic: Calendario del ERP en Google Calendar (suscripción iCal solo lectura): base + función de borde calendario-ics + pestaña en Mi perfil publicados (PR 294, sw v115). Falta: entregas a cargo (CRM) y prueba real con Google.
 - 7-dic Contabilidad (chat 7 renovado): bancos a Nequi/Fondo cerrados, informe del Fondo con conciliación y ejecución, importadores históricos de compras y ventas, auxiliares 3130.01–.04 y botones de aporte/retiro, repositorio contable en Drive; Sara en régimen ordinario (sin SIMPLE).
 - Pendiente: informes 2026 al Fondo el 15-dic, Bancolombia en ceros antes del 11-dic, pasivo 28XX y reclasificar 3130/3805 (esperan a Ana Marcela), costo de ventas histórico. Detalle: `docs/temas/contabilidad-decisiones.md` (Resumen al 7-dic) y `docs/PENDIENTES.md`.
+
+- **Chat 8 Menú/Interfaz (8-dic):** publicado y probado: recuperación de contraseña, Marketing por persona, iCal, Entrar con Google, contraseñas 12+, inactividad + «Bloquear» (v143), Actividad del equipo (5 fases), Dashboard con gráficos. Notas y texto de arranque en `docs/temas/menu-lateral.md`.
+- Falta: probar «Bloquear»/cierre de turno con turno real; Sara (Worker: Dashboard, código de desbloqueo); abogada + Chat 9 (textos de actividad); MFA admins desde el 14-dic; privatizar el repo; «Restaurar copia».
