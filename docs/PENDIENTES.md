@@ -101,7 +101,7 @@ Dos chats no deben cambiar `index.html` en la misma zona a la vez.
 
 ### Chat 7 · Contabilidad (estado al 7-dic-2026: chat renovado; ver «Resumen al 7-dic-2026» en `docs/temas/contabilidad-decisiones.md`)
 - [ ] 🔴 Informes contables y tributarios de todo 2026 al Fondo: plazo **15-dic-2026** (cargas históricas, estados ene–nov, revisión de Ana Marcela).
-- [ ] 🔴 Bancolombia en ceros antes del 11-dic (saldo en libros $0,94 por aclarar).
+- [x] Bancolombia $0,94: cerrado 8-dic-2026, Jennifer dice que les confirmaron que no tiene problema (se deja así).
 - [ ] 🔴 Pasivo 28XX «Recursos Fondo Emprender pendientes de ejecución»: falta el número y la respuesta de Ana Marcela (¿se mantiene hasta la condonación o se reclasifica al pagar?).
 - [ ] 🔴 Reclasificar a los auxiliares (propuesta corregida 8-dic, Jennifer pide todo en 3130.01–.04): 3130 padre $13.423.940 → 313001 (arriendo may–sep $9.000.000 + inventario inicial $4.423.940); 3805 $1.565.034 (8 pagos a Sara por tejer, 29-jul–14-oct) → 313003 retiros por autoempleo. Jennifer ya confirmó (8-dic) ambos movimientos con reversión y asiento nuevo; **no aplicar** hasta el visto bueno de Ana Marcela (Jennifer le pregunta el 8-dic).
 - [ ] 🔴 Wompi según el criterio de Jennifer (8-dic): usar una cuenta por cobrar a Wompi y la liquidación real en vez del porcentaje fijo; retenciones de Wompi a 1355. Espera el sí de Jennifer y la validación de Ana Marcela.
