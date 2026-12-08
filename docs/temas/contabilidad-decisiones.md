@@ -196,6 +196,9 @@ Los 8 apuntes de la 3805 (pagos a Sara por tejer, 29-jul a 14-oct, $1.565.034 ne
 - **3805 (reemplaza la nota anterior):** todo queda en los auxiliares 3130.01–.04: los $1.565.034 por tejer siguen siendo retiros y pasan de 3805 a 313003; los $13.423.940 de 3130 padre pasan a 313001. Jennifer confirmó 313003 y los dos movimientos (8-dic); falta solo el visto bueno de Ana Marcela; no mover nada antes.
 - **Declaraciones:** renta y exógena solo si Sara pasa los topes de persona natural con establecimiento de comercio; anticipo de renta solo si presenta renta; no presenta retención en la fuente; ICA de Villamaría anual. Ajustar alertas y calendario (aviso anual de topes según el decreto de plazos); fechas exactas por confirmar con Ana Marcela o el municipio.
 
+### Bancos (Jennifer, 8-dic-2026)
+Se mantiene Nequi = operación y Bancolombia = solo Fondo. Lo cobrado por Nequi hasta el 30-nov queda en Caja como efectivo (no se reclasifica). Conciliaciones bancarias de dic-2026 en adelante; ninguna tarea ni alerta pide conciliar Nequi antes de diciembre.
+
 ## Texto de arranque para un chat NUEVO de Contabilidad
 ```
 TEMA: Contabilidad (archivo: docs/temas/contabilidad-decisiones.md)
