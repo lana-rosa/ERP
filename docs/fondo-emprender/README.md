@@ -43,3 +43,4 @@ Datos: contrato **FE-0392-2026** suscrito el 21-ago-2026; ID plan de negocios **
 
 ## Reunión con la interventora (8-dic-2026)
 Resumen sin datos personales: `reunion-interventora-8-dic-2026.md`.
+Acta de la visita 1 (resumen y comparación con el ERP): `acta-visita-1-resumen-y-comparacion.md`.
