@@ -189,6 +189,12 @@ Alerta: la reunión dice honorarios del contador $350.000 al mes; la propuesta d
 6. Arriendo: en cada pago se suben la cuenta de cobro de la arrendadora y el documento soporte electrónico. → Los soportes del Fondo ya piden documento soporte; confirmar que el arriendo pida ambos.
 7. Falta el documento de **políticas de medición contable** que pide el acta (lo escribe Ana Marcela; Claude puede dejarle un borrador).
 
+### Cuentas de cobro (8-dic-2026; pedido de Jennifer vía Orquestador) — HECHO EN RAMA, SIN PUBLICAR
+- Rama `claude/cuentas-de-cobro`: pantalla «🧾 Cuentas de cobro» (chip en Cartera, solo administradoras y contador), crear desde cero o desde el 🧾 de una cuenta por cobrar; emisora Sara Loaiza Muñoz (Datos de la empresa + nuevo campo Correo); líneas, total en números y letras («veintiún», «un millón de pesos» corregidos); forma de pago, cuenta para consignar (sin la del Fondo), firma guardada opcional, «No responsable de IVA»; listado con búsqueda y anular con motivo. sw v149.
+- Base: `docs/migraciones/2026-12-08-cuentas-de-cobro.sql` (tabla `cuentas_cobro`, `fn_cuenta_cobro_emitir/anular/puede`, `fn_empresa_guardar_correo`, consecutivo CC-0001, no se borra ni se edita). Probada con rollback el 8-dic; **NO aplicada**.
+- Falta: respuesta de Ana Marcela (cuándo se usa y requisitos; frase de IVA), foto a Jennifer y su «¿Lo pongo?»; luego aplicar la migración, asesor de seguridad, publicar y avisar al Orquestador.
+- Pregunta para Ana Marcela: «Sara está inscrita como facturadora electrónica. ¿En qué casos podemos usar una cuenta de cobro en lugar de la factura electrónica y qué requisitos debe tener? ¿Le ponemos "No responsable de IVA"?»
+
 ## Texto de arranque para un chat NUEVO de Contabilidad
 ```
 TEMA: Contabilidad (archivo: docs/temas/contabilidad-decisiones.md)

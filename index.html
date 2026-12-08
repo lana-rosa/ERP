@@ -4434,6 +4434,8 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
     <input type="text" id="empresaDireccion" placeholder="Villamaría, Caldas">
     <label for="empresaTelefono">Teléfono</label>
     <input type="text" id="empresaTelefono" placeholder="300 000 0000">
+    <label for="empresaCorreo">Correo</label>
+    <input type="email" id="empresaCorreo" placeholder="correo@ejemplo.com">
     <button class="btn-principal" onclick="guardarDatosFiscalesEmpresa()">Guardar</button>
     <div class="mensaje" id="mensajeDatosFiscalesEmpresa"></div>
   </div>
@@ -5214,6 +5216,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
   <div class="filtro-tipo" style="margin-bottom:20px;">
     <button class="chip-filtro activo" data-filtro-cxc="por_cobrar" onclick="cambiarFiltroCxC('por_cobrar', this)">💰 Cuentas por cobrar</button>
     <button class="chip-filtro" data-filtro-cxc="por_pagar" onclick="cambiarFiltroCxC('por_pagar', this)">💸 Cuentas por pagar</button>
+    <button class="chip-filtro oculto" id="chipCuentasCobro" onclick="mostrarPantallaCuentasCobro()">🧾 Cuentas de cobro</button>
   </div>
 
   <div class="barra-busqueda" style="margin-bottom:12px;">
@@ -5262,6 +5265,74 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
       <h2>Pendientes</h2>
       <div class="mensaje" id="mensajeCuentasPendientes"></div>
       <div id="listaCuentasPendientes"><div class="cargando">Cargando...</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PANTALLA: CUENTAS DE COBRO (8-dic-2026; solo administradoras y contador) ===== -->
+<div id="pantallaCuentasCobro" class="oculto contenido">
+  <div class="page-header">
+    <h1>🧾 Cuentas de cobro</h1>
+    <div class="subtitulo">A nombre de Sara Loaiza Muñoz. Cada una queda guardada con su número; una emitida no se borra, solo se anula con motivo.</div>
+  </div>
+  <div class="filtro-tipo" style="margin-bottom:16px;">
+    <button class="chip-filtro" onclick="mostrarPantallaCuentasPendientes()">← Volver a Cartera</button>
+  </div>
+  <div id="avisoContadoraCC" style="font-size:12.5px;padding:10px 14px;border-radius:10px;border:1px dashed var(--rosa-medio, #f2a7cf);margin-bottom:16px;">
+    ⚠️ Sara factura electrónicamente: la cuenta de cobro solo se usa en los casos que confirme la contadora. Textos pendientes de su revisión.
+  </div>
+  <div class="grilla-2">
+    <div class="panel">
+      <h2>Nueva cuenta de cobro</h2>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <div style="flex:1;min-width:140px;"><label for="ccFecha">Fecha</label><input type="date" id="ccFecha"></div>
+        <div style="flex:1;min-width:140px;"><label for="ccCiudad">Ciudad</label><input type="text" id="ccCiudad" value="Villamaría, Caldas"></div>
+      </div>
+      <label for="ccTercero">Dirigida a</label>
+      <select id="ccTercero" onchange="alElegirTerceroCC()"><option value="">✏️ Escribir los datos</option></select>
+      <label for="ccDestNombre">Nombre o razón social</label>
+      <input type="text" id="ccDestNombre">
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <div style="flex:1;min-width:140px;"><label for="ccDestDocumento">NIT o cédula</label><input type="text" id="ccDestDocumento"></div>
+        <div style="flex:1;min-width:140px;"><label for="ccDestTelefono">Teléfono</label><input type="text" id="ccDestTelefono"></div>
+      </div>
+      <label for="ccDestDireccion">Dirección</label>
+      <input type="text" id="ccDestDireccion">
+      <label for="ccDestCorreo">Correo</label>
+      <input type="email" id="ccDestCorreo">
+
+      <h2 style="margin-top:18px;font-size:15px;">Conceptos</h2>
+      <div id="ccLineas"></div>
+      <button class="btn-mini editar" onclick="agregarLineaCC()">➕ Agregar línea</button>
+      <div style="margin-top:12px;font-weight:700;">Total: <span id="ccTotal">$ 0</span></div>
+      <div id="ccTotalLetras" style="font-size:12px;opacity:0.75;margin-bottom:10px;"></div>
+
+      <label for="ccFormaPago">Forma de pago</label>
+      <select id="ccFormaPago">
+        <option>Transferencia o consignación</option><option>Nequi</option><option>Efectivo</option><option>Otra</option>
+      </select>
+      <label for="ccCuentaConsignar">Cuenta para consignar</label>
+      <select id="ccCuentaConsignar"><option value="">— Sin cuenta —</option></select>
+      <label for="ccObservaciones">Observaciones <span style="font-size:10px;opacity:0.6;">(opcional)</span></label>
+      <input type="text" id="ccObservaciones" placeholder="Ej: Pago a 30 días">
+      <label style="display:flex;gap:8px;align-items:center;font-size:13px;margin-top:6px;"><input type="checkbox" id="ccNotaIva" checked style="width:auto;"> Poner «No responsable de IVA» <span style="font-size:10.5px;opacity:0.6;">(por confirmar con la contadora)</span></label>
+      <label id="ccFilaFirma" class="oculto" style="display:flex;gap:8px;align-items:center;font-size:13px;"><input type="checkbox" id="ccUsarFirma" checked style="width:auto;"> Poner mi firma guardada</label>
+      <input type="hidden" id="ccCuentaPendienteId">
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">
+        <button class="btn-secundario" style="width:auto;margin-top:0;" onclick="vistaPreviaCuentaCobro()">👁️ Vista previa</button>
+        <button class="btn-principal" style="width:auto;margin-top:0;" onclick="emitirCuentaCobro()">Emitir</button>
+      </div>
+      <div class="mensaje" id="mensajeCC"></div>
+    </div>
+    <div class="panel">
+      <h2>Emitidas</h2>
+      <input type="text" id="ccBuscar" placeholder="🔍 Número, cliente o concepto" oninput="clearTimeout(window._tCC); window._tCC = setTimeout(cargarCuentasCobro, 300);">
+      <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-bottom:12px;">
+        <div><label for="ccDesde" style="font-size:11px;">Desde</label><input type="date" id="ccDesde" onchange="cargarCuentasCobro()" style="padding:9px 10px;"></div>
+        <div><label for="ccHasta" style="font-size:11px;">Hasta</label><input type="date" id="ccHasta" onchange="cargarCuentasCobro()" style="padding:9px 10px;"></div>
+      </div>
+      <div class="mensaje" id="mensajeListaCC"></div>
+      <div id="listaCuentasCobro"><div class="cargando">Cargando...</div></div>
     </div>
   </div>
 </div>
@@ -6933,7 +7004,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
     // SEGURIDAD: sin sesión solo se puede ver el inicio de sesión (o la pantalla de "cargando").
     if (!sesionActual && idPantalla !== 'pantallaCargando') idPantalla = 'pantallaLogin';
     document.body.classList.toggle('sin-sesion', !sesionActual);
-    const pantallas = ['pantallaFeCarpetas', 'pantallaActividadEquipo', 'pantallaLogin', 'pantallaInicio', 'pantallaModulo', 'pantallaContabilidadImpuestos', 'pantallaCargando', 'pantallaAbrirTurno', 'pantallaTurnoActivo', 'pantallaVentas', 'pantallaInventario', 'pantallaConsumoTaller', 'pantallaOrdenesProduccion', 'pantallaKardexEtapas', 'pantallaInventarioGlobal', 'pantallaGuiasUsuario', 'pantallaFacturacionElectronica', 'pantallaServiciosDian', 'pantallaCorreoEmpresa', 'pantallaSolicitudes', 'pantallaAjusteStock', 'pantallaHistorial', 'pantallaReportes', 'pantallaPagosPendientes', 'pantallaReportesFinancieros', 'pantallaCosteoReal', 'pantallaIndicadores', 'pantallaPresupuestoEmpresa', 'pantallaPedidosCanal', 'pantallaPedidosCrm', 'pantallaNomina', 'pantallaTalentoHumano', 'pantallaCalendario', 'pantallaFeEstado', 'pantallaFeConfig', 'pantallaFeCalendario', 'pantallaFeDocumentos', 'pantallaFeChecklist', 'pantallaFePresupuesto', 'pantallaFeIndicadores', 'pantallaUsuarios', 'pantallaApariencia', 'pantallaMiPerfil', 'pantallaTrazabilidad', 'pantallaClientes', 'pantallaOportunidades', 'pantallaProveedores', 'pantallaCodigosDescuento', 'pantallaTarifasEnvio', 'pantallaEtiquetas', 'pantallaReinicioProduccion', 'pantallaFidelizacion', 'pantallaTransferirStock', 'pantallaCopiaSeguridad', 'pantallaDashboardContable', 'pantallaPanelContador', 'pantallaAsistenteFinanciero', 'pantallaHonorariosTejedoras', 'pantallaEstadosFinancieros', 'pantallaDashboard', 'pantallaCuentasPendientes', 'pantallaActivosFijos', 'pantallaConciliacion', 'pantallaTransferenciasInternas', 'pantallaCotizaciones', 'pantallaNotasCD', 'pantallaOrdenesCompra', 'pantallaAutorizacionesCompra', 'pantallaListasPrecios', 'pantallaConfigAlertas', 'pantallaDocumentosEmpresa', 'pantallaCerrarTurno', 'pantallaDatosEmpresa', 'pantallaPoliticasLegales', 'pantallaLogoEmpresa', 'pantallaRosinaImagenes', 'pantallaResenasWeb', 'pantallaTextosWeb', 'pantallaPaypalConfig', 'pantallaMiProduccion', 'pantallaInformeCostos', 'pantallaReglasPrecios'];
+    const pantallas = ['pantallaFeCarpetas', 'pantallaActividadEquipo', 'pantallaLogin', 'pantallaInicio', 'pantallaModulo', 'pantallaContabilidadImpuestos', 'pantallaCargando', 'pantallaAbrirTurno', 'pantallaTurnoActivo', 'pantallaVentas', 'pantallaInventario', 'pantallaConsumoTaller', 'pantallaOrdenesProduccion', 'pantallaKardexEtapas', 'pantallaInventarioGlobal', 'pantallaGuiasUsuario', 'pantallaFacturacionElectronica', 'pantallaServiciosDian', 'pantallaCorreoEmpresa', 'pantallaSolicitudes', 'pantallaAjusteStock', 'pantallaHistorial', 'pantallaReportes', 'pantallaPagosPendientes', 'pantallaReportesFinancieros', 'pantallaCosteoReal', 'pantallaIndicadores', 'pantallaPresupuestoEmpresa', 'pantallaPedidosCanal', 'pantallaPedidosCrm', 'pantallaNomina', 'pantallaTalentoHumano', 'pantallaCalendario', 'pantallaFeEstado', 'pantallaFeConfig', 'pantallaFeCalendario', 'pantallaFeDocumentos', 'pantallaFeChecklist', 'pantallaFePresupuesto', 'pantallaFeIndicadores', 'pantallaUsuarios', 'pantallaApariencia', 'pantallaMiPerfil', 'pantallaTrazabilidad', 'pantallaClientes', 'pantallaOportunidades', 'pantallaProveedores', 'pantallaCodigosDescuento', 'pantallaTarifasEnvio', 'pantallaEtiquetas', 'pantallaReinicioProduccion', 'pantallaFidelizacion', 'pantallaTransferirStock', 'pantallaCopiaSeguridad', 'pantallaDashboardContable', 'pantallaPanelContador', 'pantallaAsistenteFinanciero', 'pantallaHonorariosTejedoras', 'pantallaEstadosFinancieros', 'pantallaDashboard', 'pantallaCuentasPendientes', 'pantallaCuentasCobro', 'pantallaActivosFijos', 'pantallaConciliacion', 'pantallaTransferenciasInternas', 'pantallaCotizaciones', 'pantallaNotasCD', 'pantallaOrdenesCompra', 'pantallaAutorizacionesCompra', 'pantallaListasPrecios', 'pantallaConfigAlertas', 'pantallaDocumentosEmpresa', 'pantallaCerrarTurno', 'pantallaDatosEmpresa', 'pantallaPoliticasLegales', 'pantallaLogoEmpresa', 'pantallaRosinaImagenes', 'pantallaResenasWeb', 'pantallaTextosWeb', 'pantallaPaypalConfig', 'pantallaMiProduccion', 'pantallaInformeCostos', 'pantallaReglasPrecios'];
     pantallas.forEach(id => document.getElementById(id).classList.add('oculto'));
     document.getElementById(idPantalla).classList.remove('oculto');
     // Sidebar y margen según pantalla
@@ -18935,6 +19006,8 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
         document.getElementById('empresaDireccion').value = d.direccion || '';
         document.getElementById('empresaTelefono').value = d.telefono || '';
       });
+    supabaseClient.from('configuracion_empresa').select('correo').limit(1).maybeSingle()
+      .then(({ data }) => { document.getElementById('empresaCorreo').value = (data && data.correo) || ''; });
   }
 
   async function confirmarGuardarBloqueoFecha() {
@@ -18980,6 +19053,8 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
       })
     });
     if (!resp.ok) { mostrarMensaje('mensajeDatosFiscalesEmpresa', 'No se pudo guardar.', 'error'); return; }
+    const { error: errCorreo } = await supabaseClient.rpc('fn_empresa_guardar_correo', { p_correo: document.getElementById('empresaCorreo').value.trim() });
+    if (errCorreo) { mostrarMensaje('mensajeDatosFiscalesEmpresa', 'Se guardó todo menos el correo: ' + errCorreo.message, 'error'); return; }
     mostrarMensaje('mensajeDatosFiscalesEmpresa', '✅ Guardado.', 'exito');
   }
 
@@ -29241,6 +29316,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
 
   async function mostrarPantallaCuentasPendientes() {
     mostrarPantalla('pantallaCuentasPendientes');
+    document.getElementById('chipCuentasCobro').classList.toggle('oculto', !puedeCuentasCobro());
     document.getElementById('cxcDescripcion').value = '';
     document.getElementById('cxcNumeroFactura').value = '';
     document.getElementById('cxcFechaFactura').value = '';
@@ -29800,98 +29876,15 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
   }
 
 
+  // El botón 🧾 de Cuentas por cobrar abre la pantalla de Cuentas de cobro ya llena
+  // (así queda guardada con número propio y se puede anular, no solo imprimir).
   async function generarCuentaDeCobro(cuentaId) {
     ocultarMensaje('mensajeCuentasPendientes');
     const c = cuentasPendientesCache.find(x => x.id === cuentaId);
     if (!c) { mostrarMensaje('mensajeCuentasPendientes', 'No se encontró la cuenta.', 'error'); return; }
-
-    const respEmpresa = await fetch(WORKER_URL + '/api/pos/config-empresa', { headers: { Authorization: 'Bearer ' + sesionActual.token } });
-    const empresa = respEmpresa.ok ? await respEmpresa.json() : {};
-
-    if (!empresa.nit || !empresa.razon_social) {
-      mostrarMensaje('mensajeCuentasPendientes', 'Antes de generar la cuenta de cobro, completa los datos de tu empresa (razón social y NIT) en Configuración → Datos de la empresa.', 'error');
-      return;
-    }
-
     const saldoPendiente = Number(c.monto) - Number(c.monto_abonado || 0);
-    const fechaHoy = new Date().toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' });
-    const numeroCuenta = 'CC-' + new Date().toISOString().slice(0, 10).replace(/-/g, '') + '-' + c.id.slice(0, 4).toUpperCase();
-
-    const ventana = window.open('', '_blank');
-    ventana.document.write(`
-      <html>
-      <head>
-        <title>Cuenta de cobro ${numeroCuenta}</title>
-        <meta charset="utf-8">
-        <style>
-          body { font-family: Arial, Helvetica, sans-serif; padding: 40px; color: #2d2d2d; max-width: 750px; margin: 0 auto; }
-          h1 { color: #d8017c; font-size: 22px; text-align: center; margin-bottom: 4px; }
-          .subtitulo-cc { text-align: center; font-size: 12px; color: #666; margin-bottom: 30px; }
-          .datos-empresa { text-align: center; font-size: 12px; margin-bottom: 30px; line-height: 1.5; }
-          .numero-fecha { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 24px; border-bottom: 1px solid #ddd; padding-bottom: 10px; }
-          .destinatario { font-size: 13px; margin-bottom: 24px; line-height: 1.6; }
-          .cuerpo-cc { font-size: 14px; line-height: 1.8; margin-bottom: 30px; text-align: justify; }
-          .tabla-cc { width: 100%; border-collapse: collapse; margin-bottom: 30px; }
-          .tabla-cc th { background: #f9ddf4; padding: 8px 12px; text-align: left; font-size: 12px; }
-          .tabla-cc td { padding: 8px 12px; font-size: 13px; border-bottom: 1px solid #eee; }
-          .total-cc { text-align: right; font-size: 16px; font-weight: bold; color: #d8017c; margin-top: 10px; }
-          .firma-cc { margin-top: 70px; }
-          .firma-cc .linea { width: 280px; border-top: 1px solid #333; padding-top: 6px; font-size: 12px; }
-          @media print { body { padding: 15px; } }
-        </style>
-      </head>
-      <body>
-        <h1>CUENTA DE COBRO</h1>
-        <div class="subtitulo-cc">N° ${numeroCuenta}</div>
-        <div class="datos-empresa">
-          <strong>${escaparHtml(empresa.razon_social)}</strong><br>
-          NIT/Cédula: ${escaparHtml(empresa.nit)}<br>
-          ${empresa.direccion ? escaparHtml(empresa.direccion) + '<br>' : ''}
-          ${empresa.telefono ? 'Tel: ' + escaparHtml(empresa.telefono) : ''}
-        </div>
-        <div class="numero-fecha">
-          <span>Manizales/Villamaría, Caldas</span>
-          <span>${fechaHoy}</span>
-        </div>
-        <div class="destinatario">
-          <strong>Señores:</strong><br>
-          ${escaparHtml(c.tercero ? c.tercero.nombre_completo : '')}<br>
-          ${c.tercero && c.tercero.numero_documento ? 'NIT/Cédula: ' + escaparHtml(c.tercero.numero_documento) + '<br>' : ''}
-          ${c.tercero && c.tercero.direccion ? escaparHtml(c.tercero.direccion) + '<br>' : ''}
-        </div>
-        <div class="cuerpo-cc">
-          Debe a favor de <strong>${escaparHtml(empresa.razon_social)}</strong> y a cargo de <strong>${escaparHtml(c.tercero ? c.tercero.nombre_completo : '')}</strong>, la suma de <strong>${formatearMoneda(saldoPendiente)}</strong> (${numeroALetras(saldoPendiente)}), por concepto de:
-        </div>
-        <table class="tabla-cc">
-          <thead><tr><th>Concepto</th><th>N° Factura</th><th>Fecha</th><th style="text-align:right;">Valor</th></tr></thead>
-          <tbody>
-            <tr>
-              <td>${escaparHtml(c.descripcion)}</td>
-              <td>${escaparHtml(c.numero_factura || '—')}</td>
-              <td>${c.fecha_factura ? new Date(c.fecha_factura + 'T00:00:00').toLocaleDateString('es-CO') : '—'}</td>
-              <td style="text-align:right;">${formatearMoneda(c.monto)}</td>
-            </tr>
-            ${Number(c.monto_abonado || 0) > 0 ? `
-            <tr>
-              <td colspan="3" style="text-align:right;">Abonos ya recibidos</td>
-              <td style="text-align:right;">-${formatearMoneda(c.monto_abonado)}</td>
-            </tr>
-            ` : ''}
-          </tbody>
-        </table>
-        <div class="total-cc">Saldo pendiente: ${formatearMoneda(saldoPendiente)}</div>
-
-        <div class="firma-cc">
-          <div class="linea">
-            ${escaparHtml(empresa.razon_social)}<br>
-            NIT/Cédula: ${escaparHtml(empresa.nit)}
-          </div>
-        </div>
-      </body>
-      </html>
-    `);
-    ventana.document.close();
-    setTimeout(() => ventana.print(), 400);
+    const concepto = (c.descripcion || 'Saldo pendiente') + (c.numero_factura ? ' (factura ' + c.numero_factura + ')' : '');
+    await mostrarPantallaCuentasCobro({ tercero_id: c.tercero_id || (c.tercero && c.tercero.id) || '', tercero: c.tercero, concepto, valor: saldoPendiente, cuenta_pendiente_id: c.id });
   }
 
   // Convierte un número a su forma en letras, para la cuenta de cobro (ej:
@@ -29910,8 +29903,12 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
       if (n >= 100) { texto += centenas[Math.floor(n / 100)] + ' '; n %= 100; }
       if (n >= 10 && n < 20) { texto += especiales[n - 10]; return texto.trim(); }
       if (n >= 20) {
-        texto += decenas[Math.floor(n / 10)];
-        if (n % 10 > 0) texto += ' y ' + unidades[n % 10];
+        const veinti = ['veinte', 'veintiún', 'veintidós', 'veintitrés', 'veinticuatro', 'veinticinco', 'veintiséis', 'veintisiete', 'veintiocho', 'veintinueve'];
+        if (n < 30) texto += veinti[n - 20];
+        else {
+          texto += decenas[Math.floor(n / 10)];
+          if (n % 10 > 0) texto += ' y ' + unidades[n % 10];
+        }
       } else if (n > 0) {
         texto += unidades[n];
       }
@@ -29931,7 +29928,264 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
     if (miles > 0) partes.push((miles === 1 ? 'mil' : trescientos(miles) + ' mil'));
     if (cientos > 0) partes.push(trescientos(cientos));
 
-    return partes.join(' ').trim() + ' pesos m/cte';
+    // «un millón de pesos», «dos millones de pesos» (cifras redondas en millones).
+    return partes.join(' ').trim() + (millones > 0 && miles === 0 && cientos === 0 ? ' de' : '') + ' pesos m/cte';
+  }
+
+  // ===== Cuentas de cobro (8-dic-2026). Tabla cuentas_cobro; se emiten y anulan solo con
+  // fn_cuenta_cobro_emitir / fn_cuenta_cobro_anular (docs/migraciones/2026-12-08-cuentas-de-cobro.sql).
+  let tercerosCC = [];
+  let cuentasCobroCache = [];
+  let empresaCC = null;
+
+  function puedeCuentasCobro() {
+    const roles = [rolActual, ...(rolesAdicionalesActual || [])];
+    return roles.includes('administrador') || roles.includes('contador');
+  }
+
+  function letrasCC(valor) {
+    const t = numeroALetras(valor);
+    return t.charAt(0).toUpperCase() + t.slice(1);
+  }
+
+  async function mostrarPantallaCuentasCobro(precarga) {
+    if (!puedeCuentasCobro()) { mostrarMensaje('mensajeCuentasPendientes', 'Las cuentas de cobro son solo para administradoras y contador.', 'error'); return; }
+    mostrarPantalla('pantallaCuentasCobro');
+    ocultarMensaje('mensajeCC'); ocultarMensaje('mensajeListaCC');
+    limpiarFormularioCC();
+    try {
+      const [ter, emp, cuentas, firma] = await Promise.all([
+        fetch(WORKER_URL + '/api/pos/terceros?tipo=cliente', { headers: { Authorization: 'Bearer ' + sesionActual.token } }).then(r => r.ok ? r.json() : { terceros: [] }),
+        supabaseClient.from('configuracion_empresa').select('razon_social, nit, direccion, telefono, correo').limit(1).maybeSingle(),
+        supabaseClient.from('cuentas_bancarias').select('nombre, entidad, tipo_cuenta, numero, titular, uso, activa').eq('activa', true).order('nombre'),
+        supabaseClient.from('usuarios_firma').select('firma_imagen').eq('user_id', sesionActual.userId).maybeSingle()
+      ]);
+      tercerosCC = (ter && ter.terceros) || [];
+      document.getElementById('ccTercero').innerHTML = '<option value="">✏️ Escribir los datos</option>' +
+        tercerosCC.map(t => `<option value="${t.id}">${escaparHtml(t.nombre_completo)}${t.numero_documento ? ' — ' + escaparHtml(t.numero_documento) : ''}</option>`).join('');
+      empresaCC = emp.data || {};
+      if (!String(empresaCC.razon_social || '').trim()) empresaCC.razon_social = 'Sara Loaiza Muñoz';
+      // La cuenta del Fondo (Bancolombia) no se ofrece: es exclusiva de los recursos del Fondo.
+      const opcionesCuentas = (cuentas.data || []).filter(c => c.uso !== 'fondo_emprender').map(c => {
+        const texto = [c.entidad || c.nombre, c.tipo_cuenta, c.numero ? 'N° ' + c.numero : '', c.titular ? 'a nombre de ' + c.titular : ''].filter(Boolean).join(' · ');
+        return `<option value="${escaparHtml(texto)}">${escaparHtml(texto)}</option>`;
+      }).join('');
+      document.getElementById('ccCuentaConsignar').innerHTML = '<option value="">— Sin cuenta —</option>' + opcionesCuentas;
+      document.getElementById('ccFilaFirma').classList.toggle('oculto', !(firma.data && firma.data.firma_imagen));
+    } catch (e) { mostrarMensaje('mensajeCC', 'No se pudieron cargar los datos: ' + e.message, 'error'); }
+    if (precarga) {
+      if (precarga.tercero_id) { document.getElementById('ccTercero').value = precarga.tercero_id; alElegirTerceroCC(); }
+      if (precarga.tercero && !document.getElementById('ccDestNombre').value) {
+        document.getElementById('ccDestNombre').value = precarga.tercero.nombre_completo || '';
+        document.getElementById('ccDestDocumento').value = precarga.tercero.numero_documento || '';
+        document.getElementById('ccDestDireccion').value = precarga.tercero.direccion || '';
+      }
+      document.getElementById('ccLineas').innerHTML = '';
+      agregarLineaCC(precarga.concepto || '', 1, precarga.valor || '');
+      document.getElementById('ccCuentaPendienteId').value = precarga.cuenta_pendiente_id || '';
+      recalcularTotalCC();
+    }
+    cargarCuentasCobro();
+  }
+
+  function limpiarFormularioCC() {
+    document.getElementById('ccFecha').value = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Bogota' });
+    document.getElementById('ccCiudad').value = 'Villamaría, Caldas';
+    ['ccDestNombre', 'ccDestDocumento', 'ccDestTelefono', 'ccDestDireccion', 'ccDestCorreo', 'ccObservaciones', 'ccCuentaPendienteId'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('ccTercero').value = '';
+    document.getElementById('ccNotaIva').checked = true;
+    document.getElementById('ccLineas').innerHTML = '';
+    agregarLineaCC();
+    recalcularTotalCC();
+  }
+
+  function alElegirTerceroCC() {
+    const t = tercerosCC.find(x => x.id === document.getElementById('ccTercero').value);
+    if (!t) return;
+    document.getElementById('ccDestNombre').value = t.razon_social || t.nombre_completo || '';
+    document.getElementById('ccDestDocumento').value = (t.numero_documento || '') + (t.digito_verificacion ? '-' + t.digito_verificacion : '');
+    document.getElementById('ccDestTelefono').value = t.telefono || '';
+    document.getElementById('ccDestDireccion').value = [t.direccion, t.ciudad].filter(Boolean).join(', ');
+    document.getElementById('ccDestCorreo').value = t.email || '';
+  }
+
+  function agregarLineaCC(concepto, cantidad, valor) {
+    const fila = document.createElement('div');
+    fila.className = 'linea-cc';
+    fila.style.cssText = 'display:grid;grid-template-columns:1fr 64px 110px 32px;gap:6px;align-items:center;margin-bottom:6px;';
+    fila.innerHTML = `<input type="text" class="cc-concepto" placeholder="Concepto" style="margin:0;">
+      <input type="number" class="cc-cantidad" min="1" step="1" value="1" title="Cantidad" style="margin:0;">
+      <input type="number" class="cc-valor" min="0" step="1" placeholder="Valor unitario" style="margin:0;">
+      <button class="btn-mini desactivar" title="Quitar línea" onclick="this.parentElement.remove(); recalcularTotalCC();">✕</button>`;
+    fila.querySelector('.cc-concepto').value = concepto || '';
+    fila.querySelector('.cc-cantidad').value = cantidad || 1;
+    fila.querySelector('.cc-valor').value = valor || '';
+    fila.querySelectorAll('input').forEach(i => i.addEventListener('input', recalcularTotalCC));
+    document.getElementById('ccLineas').appendChild(fila);
+  }
+
+  function lineasCC() {
+    return [...document.querySelectorAll('#ccLineas .linea-cc')].map(f => {
+      const cantidad = Number(f.querySelector('.cc-cantidad').value) || 0;
+      const valor_unitario = Number(f.querySelector('.cc-valor').value) || 0;
+      return { concepto: f.querySelector('.cc-concepto').value.trim(), cantidad, valor_unitario, valor_total: Math.round(cantidad * valor_unitario) };
+    }).filter(l => l.concepto || l.valor_unitario);
+  }
+
+  function recalcularTotalCC() {
+    const total = lineasCC().reduce((s, l) => s + l.valor_total, 0);
+    document.getElementById('ccTotal').textContent = formatearMoneda(total);
+    document.getElementById('ccTotalLetras').textContent = total > 0 ? letrasCC(total) : '';
+    return total;
+  }
+
+  function datosFormularioCC() {
+    const lineas = lineasCC();
+    const total = lineas.reduce((s, l) => s + l.valor_total, 0);
+    return {
+      fecha: document.getElementById('ccFecha').value,
+      ciudad: document.getElementById('ccCiudad').value.trim(),
+      tercero_id: document.getElementById('ccTercero').value || null,
+      destinatario_nombre: document.getElementById('ccDestNombre').value.trim(),
+      destinatario_documento: document.getElementById('ccDestDocumento').value.trim(),
+      destinatario_direccion: document.getElementById('ccDestDireccion').value.trim(),
+      destinatario_telefono: document.getElementById('ccDestTelefono').value.trim(),
+      destinatario_correo: document.getElementById('ccDestCorreo').value.trim(),
+      lineas, total, total_letras: total > 0 ? letrasCC(total) : '',
+      forma_pago: document.getElementById('ccFormaPago').value,
+      cuenta_consignar: document.getElementById('ccCuentaConsignar').value,
+      observaciones: document.getElementById('ccObservaciones').value.trim(),
+      nota_no_iva: document.getElementById('ccNotaIva').checked,
+      usar_firma: !document.getElementById('ccFilaFirma').classList.contains('oculto') && document.getElementById('ccUsarFirma').checked,
+      cuenta_pendiente_id: document.getElementById('ccCuentaPendienteId').value || null
+    };
+  }
+
+  function validarFormularioCC(d) {
+    if (!d.destinatario_nombre) return 'Escribe a quién va dirigida.';
+    if (!d.lineas.length) return 'Agrega al menos un concepto con su valor.';
+    if (d.lineas.some(l => !l.concepto || l.cantidad <= 0 || l.valor_unitario <= 0)) return 'Cada línea necesita concepto, cantidad y valor unitario.';
+    return '';
+  }
+
+  function vistaPreviaCuentaCobro() {
+    ocultarMensaje('mensajeCC');
+    const d = datosFormularioCC();
+    const error = validarFormularioCC(d);
+    if (error) { mostrarMensaje('mensajeCC', error, 'error'); return; }
+    imprimirCuentaCobro(Object.assign({}, d, { numero_texto: 'BORRADOR', emisor: empresaCC || {}, estado: 'borrador' }), false);
+  }
+
+  async function emitirCuentaCobro() {
+    ocultarMensaje('mensajeCC');
+    const d = datosFormularioCC();
+    const error = validarFormularioCC(d);
+    if (error) { mostrarMensaje('mensajeCC', error, 'error'); return; }
+    const ok = await pedirConfirmacionModal(`¿Emitir la cuenta de cobro a ${d.destinatario_nombre} por ${formatearMoneda(d.total)}? Queda guardada con su número y ya no se puede cambiar, solo anular.`, 'Sí, emitir');
+    if (!ok) return;
+    const { data, error: err } = await supabaseClient.rpc('fn_cuenta_cobro_emitir', { p_datos: d });
+    if (err) { mostrarMensaje('mensajeCC', err.message, 'error'); return; }
+    mostrarMensaje('mensajeCC', `✅ Cuenta de cobro ${data.numero} emitida.`, 'exito');
+    limpiarFormularioCC();
+    await cargarCuentasCobro();
+    const fila = cuentasCobroCache.find(c => c.id === data.id);
+    if (fila) imprimirCuentaCobro(fila, true);
+  }
+
+  async function cargarCuentasCobro() {
+    const cont = document.getElementById('listaCuentasCobro');
+    let q = supabaseClient.from('cuentas_cobro').select('*').order('numero', { ascending: false }).limit(200);
+    const desde = document.getElementById('ccDesde').value, hasta = document.getElementById('ccHasta').value;
+    if (desde) q = q.gte('fecha', desde);
+    if (hasta) q = q.lte('fecha', hasta);
+    const texto = document.getElementById('ccBuscar').value.trim().replace(/[%,()*]/g, ' ').trim();
+    if (texto) {
+      const n = parseInt(texto.replace(/\D/g, ''), 10);
+      const filtros = [`numero_texto.ilike.%${texto}%`, `destinatario_nombre.ilike.%${texto}%`, `destinatario_documento.ilike.%${texto}%`, `conceptos.ilike.%${texto}%`];
+      if (!isNaN(n) && /^\s*(cc-?)?\s*\d+\s*$/i.test(texto)) filtros.push(`numero.eq.${n}`);
+      q = q.or(filtros.join(','));
+    }
+    const { data, error } = await q;
+    if (error) { cont.innerHTML = `<div class="vacio">No se pudo cargar: ${escaparHtml(error.message)}</div>`; return; }
+    cuentasCobroCache = data || [];
+    if (!cuentasCobroCache.length) { cont.innerHTML = '<div class="vacio">No hay cuentas de cobro con esos filtros.</div>'; return; }
+    cont.innerHTML = cuentasCobroCache.map(c => `
+      <div class="resumen-fila" style="align-items:flex-start;gap:10px;${c.estado === 'anulada' ? 'opacity:0.6;' : ''}">
+        <span><strong>${escaparHtml(c.numero_texto)}</strong> · ${new Date(c.fecha + 'T00:00:00').toLocaleDateString('es-CO')} · ${escaparHtml(c.destinatario_nombre)}<br>
+          <span style="font-size:11.5px;opacity:0.75;">${escaparHtml(c.conceptos)}</span>
+          ${c.estado === 'anulada' ? `<br><span style="font-size:11.5px;color:var(--rojo-error);">Anulada: ${escaparHtml(c.anulada_motivo || '')} (${escaparHtml(c.anulada_por_nombre || '')})</span>` : ''}</span>
+        <span style="text-align:right;white-space:nowrap;"><strong>${formatearMoneda(c.total)}</strong><br>
+          <button class="btn-mini editar" title="Imprimir o guardar en PDF" onclick="imprimirCuentaCobro(cuentasCobroCache.find(x => x.id === '${c.id}'), true)">🖨️</button>
+          ${c.estado === 'emitida' ? `<button class="btn-mini desactivar" title="Anular" onclick="anularCuentaCobro('${c.id}')">Anular</button>` : ''}</span>
+      </div>`).join('');
+  }
+
+  async function anularCuentaCobro(id) {
+    const c = cuentasCobroCache.find(x => x.id === id);
+    if (!c) return;
+    const motivo = await pedirTexto(`Anular ${c.numero_texto} (${c.destinatario_nombre}, ${formatearMoneda(c.total)}). No se borra: queda marcada como anulada con el motivo.`, 'Motivo de la anulación', 'Ej: Valor equivocado, se emitió otra');
+    if (!motivo) return;
+    const { error } = await supabaseClient.rpc('fn_cuenta_cobro_anular', { p_id: id, p_motivo: motivo });
+    if (error) { mostrarMensaje('mensajeListaCC', error.message, 'error'); return; }
+    mostrarMensaje('mensajeListaCC', `✅ ${c.numero_texto} anulada.`, 'exito');
+    cargarCuentasCobro();
+  }
+
+  function imprimirCuentaCobro(c, imprimir) {
+    if (!c) return;
+    const e = c.emisor || {};
+    const fecha = c.fecha ? new Date(c.fecha + 'T00:00:00').toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+    const lineas = (c.lineas || []).map(l => `<tr><td>${escaparHtml(l.concepto)}</td><td style="text-align:center;">${Number(l.cantidad).toLocaleString('es-CO')}</td><td style="text-align:right;">${formatearMoneda(l.valor_unitario)}</td><td style="text-align:right;">${formatearMoneda(l.valor_total)}</td></tr>`).join('');
+    const marca = c.estado === 'anulada' ? '<div class="marca">ANULADA</div>' : (c.estado === 'borrador' ? '<div class="marca">BORRADOR</div>' : '');
+    const ventana = window.open('', '_blank');
+    if (!ventana) { mostrarMensaje('mensajeCC', 'El navegador bloqueó la ventana: permite las ventanas emergentes.', 'error'); return; }
+    ventana.document.write(`<html><head><meta charset="utf-8"><title>Cuenta de cobro ${escaparHtml(c.numero_texto)}</title>
+      <style>
+        body { font-family: Arial, Helvetica, sans-serif; padding: 40px; color: #2d2d2d; max-width: 750px; margin: 0 auto; position: relative; }
+        h1 { color: #d8017c; font-size: 22px; text-align: center; margin: 0 0 4px; }
+        .num { text-align: center; font-size: 13px; color: #666; margin-bottom: 24px; }
+        .emisor { text-align: center; font-size: 12px; margin-bottom: 24px; line-height: 1.5; }
+        .lugar { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 20px; border-bottom: 1px solid #ddd; padding-bottom: 10px; }
+        .dest { font-size: 13px; margin-bottom: 20px; line-height: 1.6; }
+        .cuerpo { font-size: 14px; line-height: 1.7; margin-bottom: 18px; text-align: justify; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 14px; }
+        th { background: #f9ddf4; padding: 8px 10px; text-align: left; font-size: 12px; }
+        td { padding: 8px 10px; font-size: 13px; border-bottom: 1px solid #eee; }
+        .total { text-align: right; font-size: 16px; font-weight: bold; color: #d8017c; }
+        .letras { text-align: right; font-size: 12px; margin-bottom: 18px; }
+        .pago { font-size: 12.5px; line-height: 1.6; margin-bottom: 10px; }
+        .nota { font-size: 11.5px; color: #555; }
+        .firma { margin-top: 60px; }
+        .firma img { max-height: 70px; display: block; margin-bottom: 4px; }
+        .firma .linea { width: 280px; border-top: 1px solid #333; padding-top: 6px; font-size: 12px; }
+        .marca { position: fixed; top: 40%; left: 0; right: 0; text-align: center; font-size: 90px; color: rgba(200,0,0,0.12); transform: rotate(-25deg); font-weight: bold; }
+        @media print { body { padding: 15px; } }
+      </style></head><body>
+      ${marca}
+      <h1>CUENTA DE COBRO</h1>
+      <div class="num">N° ${escaparHtml(c.numero_texto)}</div>
+      <div class="emisor"><strong>${escaparHtml(e.razon_social || 'Sara Loaiza Muñoz')}</strong><br>
+        NIT: ${escaparHtml(e.nit || '')}<br>
+        ${e.direccion ? escaparHtml(e.direccion) + '<br>' : ''}
+        ${[e.telefono ? 'Tel: ' + escaparHtml(e.telefono) : '', e.correo ? escaparHtml(e.correo) : ''].filter(Boolean).join(' · ')}</div>
+      <div class="lugar"><span>${escaparHtml(c.ciudad || '')}</span><span>${fecha}</span></div>
+      <div class="dest"><strong>Señores:</strong><br>${escaparHtml(c.destinatario_nombre)}<br>
+        ${c.destinatario_documento ? 'NIT/Cédula: ' + escaparHtml(c.destinatario_documento) + '<br>' : ''}
+        ${c.destinatario_direccion ? escaparHtml(c.destinatario_direccion) + '<br>' : ''}
+        ${[c.destinatario_telefono ? 'Tel: ' + escaparHtml(c.destinatario_telefono) : '', c.destinatario_correo ? escaparHtml(c.destinatario_correo) : ''].filter(Boolean).join(' · ')}</div>
+      <div class="cuerpo">Debe a <strong>${escaparHtml(e.razon_social || 'Sara Loaiza Muñoz')}</strong> la suma de <strong>${formatearMoneda(c.total)}</strong> (${escaparHtml(c.total_letras || '')}), por concepto de:</div>
+      <table><thead><tr><th>Concepto</th><th style="text-align:center;">Cantidad</th><th style="text-align:right;">Valor unitario</th><th style="text-align:right;">Valor total</th></tr></thead><tbody>${lineas}</tbody></table>
+      <div class="total">Total: ${formatearMoneda(c.total)}</div>
+      <div class="letras">${escaparHtml(c.total_letras || '')}</div>
+      <div class="pago">${c.forma_pago ? '<strong>Forma de pago:</strong> ' + escaparHtml(c.forma_pago) + '<br>' : ''}
+        ${c.cuenta_consignar ? '<strong>Consignar en:</strong> ' + escaparHtml(c.cuenta_consignar) + '<br>' : ''}
+        ${c.observaciones ? '<strong>Observaciones:</strong> ' + escaparHtml(c.observaciones) : ''}</div>
+      ${c.nota_no_iva ? '<div class="nota">No responsable de IVA.</div>' : ''}
+      <div class="firma">${c.firma_imagen ? `<img src="${escaparHtml(c.firma_imagen)}" alt="Firma">` : ''}
+        <div class="linea">${escaparHtml(e.razon_social || 'Sara Loaiza Muñoz')}<br>NIT: ${escaparHtml(e.nit || '')}</div></div>
+      </body></html>`);
+    ventana.document.close();
+    if (imprimir) setTimeout(() => ventana.print(), 400);
   }
 
 
