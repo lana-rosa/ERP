@@ -42,3 +42,6 @@ Acta fechada **24-sep-2026** (esa fecha de inicio no quedó en firme; el acta de
 
 ## Hecho el 8-dic-2026 (con el sí de Sara)
 Se sembraron 12 recordatorios en el calendario (prefijo «🏦 Entrega Fondo Emprender»), con **fechas propuestas** (ajustar con el orientador): contrapartidas 18-dic, 29-ene, 26-mar, 28-may y 30-jul-2027; mercadeo: tarjetas 18-dic, volantes 29-ene, pendones 26-feb, página web y tienda 26-mar, feria 30-abr, influenciadores 28-may; evidencias de redes y pauta (actividad 96) 5-ene-2027 (repetir mensual).
+
+## Ajuste de Sara (8-dic-2026): fechas de mercadeo
+Feria: **Expoferias Manizales, enero de 2027** (informe 29-ene; confirmar fecha exacta). Página web y tienda: **ya existen** (informe 18-dic). Influenciadores: **marzo** (26-mar). Pendones, volantes y tarjetas de presentación: **marzo** (19-mar). De cada evento se presenta un **informe sencillo: imágenes y una redacción corta explicando** (actividad 96, con logos del SENA y del Fondo Emprender). Calendario actualizado.
