@@ -199,6 +199,10 @@ Los 8 apuntes de la 3805 (pagos a Sara por tejer, 29-jul a 14-oct, $1.565.034 ne
 ### Bancos (Jennifer, 8-dic-2026)
 Se mantiene Nequi = operación y Bancolombia = solo Fondo. Lo cobrado por Nequi hasta el 30-nov queda en Caja como efectivo (no se reclasifica). Conciliaciones bancarias de dic-2026 en adelante; ninguna tarea ni alerta pide conciliar Nequi antes de diciembre.
 
+### Wompi y Nequi: criterio de Jennifer (8-dic-2026, consulta propia; Ana Marcela lo valida)
+Venta: débito a una cuenta por cobrar a Wompi por el bruto y crédito al ingreso. Comisión + cargo fijo + IVA de la comisión: todo a gasto (IVA no descontable). Retenciones (1,5 % tarjeta, reteICA): a anticipo o retención a favor, guardando los certificados. Pago a Nequi 111010 contra la cuenta por cobrar a Wompi, que queda en 0. 4×1.000: 100 % gasto financiero; en renta se deduce el 50 % (art. 115 ET), llevar control. Nada de porcentajes fijos: usar la liquidación real. Cierre mensual con 5 soportes en Drive (98 Contabilidad → mes). Falta saber si Wompi está como Agregador o Gateway.
+**Revisión (solo lectura, 8-dic):** el IVA de la comisión ya va a 5305 (bien); las retenciones no van a gasto, pero `fn_wompi_conciliar_interno` las deja «revisar» y nadie las registra (falta llevarlas a 1355). Diferencia con el criterio: `fn_contabilizar_pago_pedido_canal` usa un porcentaje fijo (2,65 % + $700 + IVA) y registra directo al banco, sin cuenta por cobrar a Wompi; el ajuste llega después con la conciliación. Cambiarlo necesita el sí de Jennifer (🔴).
+
 ## Texto de arranque para un chat NUEVO de Contabilidad
 ```
 TEMA: Contabilidad (archivo: docs/temas/contabilidad-decisiones.md)
