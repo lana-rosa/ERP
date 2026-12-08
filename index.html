@@ -35026,9 +35026,15 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
     const clave = n === 1 ? 'act_1' : n === 18 ? 'nomina_total' : 'cotizaciones';
     feAbrirCarpeta(clave, 'mensajeChkFe');
   }
-  function feAbrirCarpetaMes() {
+  async function feAbrirCarpetaMes() {
     const v = (document.getElementById('pcMes') || {}).value;
-    feAbrirCarpeta(v ? 'mes_' + v : 'act_98', 'mensajePanelContador');
+    let clave = 'act_98';
+    try {
+      const lista = await feCarpetasCargar();
+      const m = v && lista.find(x => x.clave === 'mes_' + v);
+      if (m && m.url) clave = m.clave;
+    } catch (e) { /* si falla la lista, feAbrirCarpeta muestra el aviso */ }
+    feAbrirCarpeta(clave, 'mensajePanelContador');
   }
   async function mostrarPantallaFeCarpetas() {
     mostrarPantalla('pantallaFeCarpetas');
