@@ -3790,6 +3790,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
       </div>
       <div class="mensaje" id="mensajeTurnos"></div>
       <div id="gridTurnosSemana" style="overflow-x:auto;"><div class="cargando">Cargando...</div></div>
+      <div id="panelAvisosExtras" style="margin-top:14px;"></div>
       <div style="font-size:11px;opacity:0.65;margin-top:6px;">Debajo de cada nombre ves las horas programadas de la semana. El límite legal es de 42 horas por semana (Ley 2101 de 2021, desde el 15 de julio de 2026): si se pasa, sale en rojo.</div>
       <div id="formTurno" style="margin-top:14px;padding:12px;background:var(--rosa-suave);border-radius:9px;">
         <div style="font-size:12.5px;font-weight:700;" id="tituloFormTurno">Programar turno</div>
@@ -17096,7 +17097,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
   function fechaCortaISO(s) { return new Date(s + 'T00:00:00').toLocaleDateString('es-CO', { day: 'numeric', month: 'short' }); }
 
   async function cargarEmpleadosParaTurnos() {
-    const { data } = await supabaseClient.from('empleados').select('id, nombre_completo, area').eq('activo', true).order('nombre_completo');
+    const { data } = await supabaseClient.from('empleados').select('id, nombre_completo, area, horas_semana, jornada_flexible, es_propietario').eq('activo', true).order('nombre_completo');
     turnosEmpleadosCache = data || [];
     const opciones = turnosEmpleadosCache.map(e => `<option value="${e.id}">${escaparHtml(e.nombre_completo)}${e.area ? ' · ' + escaparHtml(e.area) : ''}</option>`).join('');
     ['turnoEmpleado', 'marcManualEmpleado'].forEach(id => {
@@ -17135,6 +17136,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
     festivosSemanaCache = {};
     rf.forEach(r => (r.data || []).forEach(f => { festivosSemanaCache[String(f.fecha).slice(0, 10)] = f.nombre; }));
     renderizarGridTurnos();
+    renderizarAvisosExtras();
     limpiarFormTurno();
     cargarResumenMesTurnos();
     cargarCajaVsAsistencia();
@@ -17175,6 +17177,96 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
         <div style="opacity:0.8;margin-left:22px;">${escaparHtml(f.observacion)}</div>
       </div>`;
     }).join('');
+  }
+
+  // ===== Avisos de horas extras y jornada flexible =====
+  // Reglas (Jennifer, 8-dic; Circular 0101 de 2025): máximo 2 h extras por día y 12 por semana; con jornada flexible pactada
+  // hasta 9 h por día no cuentan como extras si la semana sigue en 42 h (repartida en 5 o 6 días).
+  const LIMITES_EXTRAS_POR_DEFECTO = { max_extras_dia: 2, max_extras_semana: 12, horas_dia_flexible: 9 };
+  const r1 = n => Math.round(n * 10) / 10;
+  const horasTxt = n => String(r1(n)).replace('.', ',');
+  function calcularAvisosHoras(filas, empleados, lim, fechas) {
+    const porEmp = {};
+    (filas || []).forEach(f => { (porEmp[f.empleado_id] = porEmp[f.empleado_id] || {})[String(f.fecha).slice(0, 10)] = f; });
+    return (empleados || []).filter(e => !e.es_propietario && porEmp[e.id]).map(e => {
+      const flexible = !!e.jornada_flexible, acordada = Number(e.horas_semana) || 42;
+      const dias = fechas.map(fecha => {
+        const f = (porEmp[e.id] || {})[fecha] || {};
+        const trab = Number(f.horas_trabajadas) || 0, prog = Number(f.horas_programadas) || 0;
+        const extra = flexible ? Math.max(0, trab - lim.horas_dia_flexible) : (prog > 0 ? Math.max(0, trab - prog) : trab);
+        return { fecha, trab, extra };
+      });
+      const total = dias.reduce((a, d) => a + d.trab, 0);
+      const extrasPorDia = dias.reduce((a, d) => a + d.extra, 0);
+      const extras = Math.max(extrasPorDia, Math.max(0, total - acordada));
+      const diasTrabajados = dias.filter(d => d.trab > 0).length;
+      return {
+        empleado: e, flexible, acordada, dias, total, extras, diasTrabajados,
+        diasPasados: dias.filter(d => d.extra > lim.max_extras_dia),
+        pasaSemana: extras > lim.max_extras_semana,
+        pasaPromedio: total > acordada
+      };
+    });
+  }
+  async function leerLimitesExtras(fecha) {
+    try {
+      const { data } = await supabaseClient.from('nomina_horas_vigencia').select('max_extras_dia, max_extras_semana').lte('vigente_desde', fecha).order('vigente_desde', { ascending: false }).limit(1);
+      if (data && data[0]) return { ...LIMITES_EXTRAS_POR_DEFECTO, max_extras_dia: Number(data[0].max_extras_dia), max_extras_semana: Number(data[0].max_extras_semana) };
+    } catch (e) { /* se usan los topes por defecto */ }
+    return { ...LIMITES_EXTRAS_POR_DEFECTO };
+  }
+  async function renderizarAvisosExtras() {
+    const cont = document.getElementById('panelAvisosExtras');
+    if (!cont) return;
+    const fechas = Array.from({ length: 7 }, (_, i) => sumarDiasISO(turnosLunes, i));
+    const lim = await leerLimitesExtras(turnosLunes);
+    const lista = calcularAvisosHoras(asistenciaSemanaCache, turnosEmpleadosCache, lim, fechas);
+    const nombresDia = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+    const chip = (cls, t) => `<span style="display:inline-block;padding:2px 10px;border-radius:999px;font-size:11px;font-weight:600;background:${cls[0]};color:${cls[1]};">${t}</span>`;
+    const VERDE = ['#e3f1e6', '#2e6b3a'], AMAR = ['#fff3d6', '#8a5a00'], ROJO = ['#fde2e2', '#a12d2d'];
+    cont.innerHTML = `<h3 style="font-size:14px;margin:0 0 6px;">⏱️ Horas extras y jornada de la semana</h3>
+      <div style="font-size:11.5px;opacity:0.75;margin-bottom:8px;">Máximo ${horasTxt(lim.max_extras_dia)} h extras por día y ${horasTxt(lim.max_extras_semana)} por semana. Con jornada flexible pactada, hasta ${horasTxt(lim.horas_dia_flexible)} h en un día no cuentan como extras si la semana sigue en 42 h (repartida en 5 o 6 días). Si alguien trabaja sin turno programado, esas horas se cuentan como extras.</div>` +
+      (lista.length === 0 ? '<div class="cargando">Esta semana no hay horas marcadas.</div>' : lista.map(a => {
+        const chips = [];
+        if (a.flexible) chips.push(chip(a.pasaPromedio ? AMAR : VERDE, `Jornada flexible pactada · semana: ${horasTxt(a.total)} h${a.pasaPromedio ? '' : ' ✓'}`));
+        if (a.diasPasados.length || a.pasaSemana) chips.push(chip(ROJO, '⚠️ Se pasó el tope de extras'));
+        else if (a.extras > 0) chips.push(chip(AMAR, `Extras de la semana: ${horasTxt(a.extras)} h (dentro del tope)`));
+        else chips.push(chip(VERDE, 'Sin horas extras'));
+        if (a.pasaPromedio && !a.flexible) chips.push(chip(AMAR, `Semana: ${horasTxt(a.total)} h (acordado: ${horasTxt(a.acordada)} h)`));
+        if (a.flexible && (a.diasTrabajados > 6)) chips.push(chip(AMAR, `Trabajó ${a.diasTrabajados} días (la jornada flexible es de 5 o 6)`));
+        if (a.flexible && a.diasTrabajados > 0 && a.diasTrabajados < 5) chips.push(chip(AMAR, `${a.diasTrabajados} días trabajados (la jornada flexible es de 5 o 6)`));
+        const mensajes = [];
+        a.diasPasados.forEach(d => mensajes.push(`🔴 El ${nombresDia[fechas.indexOf(d.fecha)].toLowerCase()} ${fechaCortaISO(d.fecha)} tuvo ${horasTxt(d.extra)} h extras: el máximo es ${horasTxt(lim.max_extras_dia)} h por día.`));
+        if (a.pasaSemana) mensajes.push(`🔴 En la semana lleva ${horasTxt(a.extras)} h extras: el máximo es ${horasTxt(lim.max_extras_semana)} h.`);
+        else if (a.extras > 0) mensajes.push(`🟡 En la semana lleva ${horasTxt(a.extras)} h extras de ${horasTxt(lim.max_extras_semana)} permitidas.`);
+        return `<div style="background:#fff;border-radius:12px;padding:10px 12px;margin-bottom:8px;border:1px solid #f4eef2;">
+          <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;"><strong>${escaparHtml(a.empleado.nombre_completo)}</strong><span style="display:flex;gap:6px;flex-wrap:wrap;">${chips.join('')}</span></div>
+          <div style="overflow-x:auto;"><table style="width:100%;font-size:12px;margin-top:6px;border-collapse:collapse;text-align:center;">
+            <tr style="opacity:0.65;"><th style="text-align:left;">Día</th>${a.dias.map((d, i) => `<th>${nombresDia[i]}</th>`).join('')}<th>Total</th></tr>
+            <tr><td style="text-align:left;">Horas</td>${a.dias.map(d => `<td>${d.trab ? horasTxt(d.trab) : '—'}</td>`).join('')}<td><strong>${horasTxt(a.total)}</strong></td></tr>
+            <tr><td style="text-align:left;">Extras</td>${a.dias.map(d => `<td style="${d.extra > lim.max_extras_dia ? 'background:#fde2e2;color:#a12d2d;font-weight:700;' : d.extra > 0 ? 'background:#fff3d6;color:#8a5a00;font-weight:700;' : ''}border-radius:6px;">${d.extra ? horasTxt(d.extra) : '0'}</td>`).join('')}<td style="${a.pasaSemana ? 'background:#fde2e2;color:#a12d2d;' : a.extras > 0 ? 'background:#fff3d6;color:#8a5a00;' : ''}font-weight:700;border-radius:6px;">${horasTxt(a.extras)}</td></tr>
+          </table></div>
+          ${mensajes.length ? `<div style="font-size:12px;margin-top:6px;">${mensajes.join('<br>')}</div>` : ''}
+          <label style="display:flex;gap:6px;align-items:center;font-size:12px;margin-top:6px;font-weight:400;"><input type="checkbox" style="width:auto;" ${a.flexible ? 'checked' : ''} onchange="cambiarJornadaFlexible('${a.empleado.id}', this.checked)"> Tiene pactada la jornada flexible (hasta ${horasTxt(lim.horas_dia_flexible)} h por día, promedio de 42 h)</label>
+        </div>`;
+      }).join(''));
+  }
+  async function cambiarJornadaFlexible(empleadoId, activa) {
+    const { error } = await supabaseClient.rpc('fn_empleado_jornada_flexible', { p_empleado: empleadoId, p_activa: activa });
+    if (error) { mostrarMensaje('mensajeTurnos', error.message, 'error'); }
+    await cargarEmpleadosParaTurnos();
+    renderizarAvisosExtras();
+  }
+  // Cuántas personas pasaron un tope esta semana (para el inicio de la administradora).
+  async function contarPasaronTopeExtras() {
+    const lunes = lunesDeISO(hoyBogotaISO()), fechas = Array.from({ length: 7 }, (_, i) => sumarDiasISO(lunes, i));
+    const [ra, re, lim] = await Promise.all([
+      supabaseClient.rpc('fn_rh_resumen_asistencia', { p_desde: lunes, p_hasta: fechas[6] }),
+      supabaseClient.from('empleados').select('id, nombre_completo, horas_semana, jornada_flexible, es_propietario').eq('activo', true),
+      leerLimitesExtras(lunes)
+    ]);
+    if (ra.error || re.error) return 0;
+    return calcularAvisosHoras(ra.data, re.data, lim, fechas).filter(a => a.diasPasados.length || a.pasaSemana).length;
   }
 
   function renderizarGridTurnos() {
@@ -26548,7 +26640,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
   // ============================================================
   // PENDIENTES POR RESPONDER (administradoras): autorizaciones de compra, pedidos a proveedores y vacaciones/permisos
   // ============================================================
-  let pendientesAdmin = { autorizaciones: 0, ordenes: 0, ausencias: 0, cierres: 0 };
+  let pendientesAdmin = { autorizaciones: 0, ordenes: 0, ausencias: 0, cierres: 0, extras: 0 };
   setInterval(() => { if (sesionActual) { actualizarBadgesPendientes(); actualizarAvisosPersonales(); } }, 300000);
   function pintarBadgePendiente(id, n) {
     const b = document.getElementById(id);
@@ -26563,7 +26655,9 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
       const [a, o, v] = await Promise.all([contar('autorizaciones_compra', 'pendiente'), contar('ordenes_compra', 'por_aprobar'), contar('solicitudes_ausencia', 'pendiente')]);
       let cierresPendientes = 0;
       try { const { data: nCierres } = await supabaseClient.rpc('fn_cierre_caja_pendientes_cuenta'); cierresPendientes = Number(nCierres) || 0; } catch (e) { /* aún no instalada: sin aviso */ }
-      pendientesAdmin = { autorizaciones: a.count || 0, ordenes: o.count || 0, ausencias: v.count || 0, cierres: cierresPendientes };
+      let extrasPasadas = 0;
+      try { extrasPasadas = await contarPasaronTopeExtras(); } catch (e) { /* sin aviso de extras */ }
+      pendientesAdmin = { autorizaciones: a.count || 0, ordenes: o.count || 0, ausencias: v.count || 0, cierres: cierresPendientes, extras: extrasPasadas };
       pintarBadgePendiente('badgeCierresPendientes', pendientesAdmin.cierres);
       pintarBadgePendiente('badgeCierresPendientes2', pendientesAdmin.cierres);
       pintarBadgePendiente('badgeAutorizacionesPendientes', pendientesAdmin.autorizaciones);
@@ -26614,6 +26708,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
       if (p.autorizaciones > 0) items.push(['nav-autorizaciones-compra', `${p.autorizaciones} ${p.autorizaciones === 1 ? 'autorización' : 'autorizaciones'} de compra`]);
       if (p.ordenes > 0) items.push(['nav-ordenes-compra', `${p.ordenes} pedido${p.ordenes === 1 ? '' : 's'} a proveedor`]);
       if (p.cierres > 0) items.push(['nav-reportes', `${p.cierres} cierre${p.cierres === 1 ? '' : 's'} de caja por aprobar`]);
+      if (p.extras > 0) items.push(['nav-talento-humano', `${p.extras} ${p.extras === 1 ? 'persona pasó' : 'personas pasaron'} el tope de extras esta semana`]);
       if (p.ausencias > 0) items.push(['nav-talento-humano', `${p.ausencias} solicitud${p.ausencias === 1 ? '' : 'es'} de vacaciones o permiso`]);
     }
     const a = avisosPersonales;
