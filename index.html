@@ -12,7 +12,8 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
 <!-- PWA: permite instalar la app en el celular, con ícono propio -->
 <link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#d8017c">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=4">
+<link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=5">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=5">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=4">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -429,6 +430,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
     grid-template-columns: 1fr 1fr;
     gap: 20px;
   }
+  .grilla-2 > * { min-width: 0; } /* evita que un gráfico ancho estire su columna y se salga de la pantalla */
 
   .grilla-3 {
     display: grid;
@@ -1236,6 +1238,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
       <button class="sidebar-depto-header" id="headerDeptoVentas" onclick="toggleSidebarDepto('deptoVentasSubmenu', 'headerDeptoVentas')"><span class="depto-ico" style="--c:#d8017c"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M3 4h2.5l2.4 11h10.2l2-8H7"/></svg></span><span class="depto-nombre">Punto de Venta</span> <span class="chevron">▾</span></button>
       <div class="sidebar-depto-submenu" id="deptoVentasSubmenu">
         <button class="nav-btn" id="nav-turno" onclick="irATurnoActivo()"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 9v.01M18 15v.01"/></svg></span> Turno de caja</button>
+        <button class="nav-btn" id="nav-cierres-caja" onclick="mostrarPantallaReportes()" style="display:none;"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg></span> Cierres de caja <span id="badgeCierresPendientes2" style="display:none;margin-left:auto;background:#d8017c;color:#fff;border-radius:999px;font-size:10.5px;font-weight:700;padding:1px 8px;"></span></button>
         <button class="nav-btn" id="nav-ventas" onclick="mostrarPantallaVentas()"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M3 4h2.5l2.4 11h10.2l2-8H7"/></svg></span> Registrar venta</button>
         <button class="nav-btn" id="nav-historial" onclick="mostrarPantallaHistorial('01')"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg></span> Historial ventas</button>
         <button class="nav-btn" id="nav-clientes-dir" onclick="mostrarPantallaClientes()"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-7 8-7s8 3 8 7"/></svg></span> Clientes</button>
@@ -1301,7 +1304,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
         <button class="nav-btn" id="nav-reglas-precios" onclick="mostrarPantallaReglasPrecios()"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8L3 12Z"/><circle cx="7.5" cy="8.5" r="1.3"/></svg></span> Reglas de precios</button>
         <button class="nav-btn" id="nav-presupuesto-empresa" onclick="mostrarPantallaPresupuestoEmpresa()"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a1 1 0 0 1-1-1V7Z"/><path d="M4 7l2-3h10l1 3M15 14h3"/></svg></span> Presupuesto</button>
         <div class="sidebar-seccion">Bancos y tesorería</div>
-        <button class="nav-btn" id="nav-reportes" onclick="mostrarPantallaReportes()"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg></span> Reportes de turno</button>
+        <button class="nav-btn" id="nav-reportes" onclick="mostrarPantallaReportes()"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg></span> Reportes de turno <span id="badgeCierresPendientes" style="display:none;margin-left:auto;background:#d8017c;color:#fff;border-radius:999px;font-size:10.5px;font-weight:700;padding:1px 8px;"></span></button>
         <button class="nav-btn" id="nav-conciliacion" onclick="mostrarPantallaConciliacion()"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 4l9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/></svg></span> Conciliación bancaria</button>
         <button class="nav-btn" id="nav-transferencias-internas" onclick="mostrarPantallaTransferenciasInternas()"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h12l-3-3M17 17H5l3 3"/></svg></span> Transferencias caja/banco</button>
       </div>
@@ -1346,7 +1349,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
     </div>
   </div>
 
-  <div class="sidebar-pie"><button type="button" class="sidebar-salir-abajo" onclick="cerrarSesion()" title="Cerrar sesión" aria-label="Cerrar sesión"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4M16 8l4 4-4 4M20 12H9"/></svg> Salir</button></div>
+  <div class="sidebar-pie"><button type="button" class="sidebar-salir-abajo btn-bloquear-pantalla" onclick="bloquearPantalla()" style="display:none;" title="Tapa la pantalla (por ejemplo, para ir a almorzar). No cierra el turno."><span aria-hidden="true">🔒</span> Bloquear</button><button type="button" class="sidebar-salir-abajo" onclick="cerrarSesion()" title="Cerrar sesión" aria-label="Cerrar sesión"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4M16 8l4 4-4 4M20 12H9"/></svg> Salir</button></div>
 
   <div class="sidebar-footer">
     <div id="indicadorVentasOffline" class="oculto" style="margin:0 16px 10px 16px;padding:8px 10px;background:#c0392b;color:white;border-radius:8px;font-size:11px;font-weight:600;text-align:center;cursor:pointer;" onclick="sincronizarVentasOfflinePendientes()" title="Clic para intentar sincronizar ahora"></div>
@@ -1432,9 +1435,10 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
       <a class="hub-enlace" href="./larova.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg> Volver a LAROVA</a>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;" class="hub-barra-der">
         <div class="hub-reloj" id="hubRelojContenedor"></div>
+        <button type="button" class="hub-enlace btn-bloquear-pantalla" onclick="bloquearPantalla()" style="display:none;" title="Tapa la pantalla (por ejemplo, para ir a almorzar). No cierra el turno.">🔒 Bloquear</button>
         <button type="button" class="hub-enlace solo-pc" onclick="cerrarSesion()">Cerrar sesión</button>
       </div>
-      <div class="hub-marca"><img src="./icon-192.png?v=4" alt="Lana Rosa" width="72" height="72"><h1>Lana Rosa ERP</h1><p>Elige un módulo para empezar</p></div>
+      <div class="hub-marca"><img src="./icon-192.png?v=5" alt="Lana Rosa" width="72" height="72"><h1>Lana Rosa ERP</h1><p>Elige un módulo para empezar</p></div>
     </div>
     <div id="hubAvisoCaja" style="display:none;"></div>
     <div id="hubAvisoPendientes" class="hub-aviso" style="display:none;"></div>
@@ -1455,6 +1459,22 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
     <div id="hubModuloCabecera" class="hub-cabecera-modulo"></div>
     <div class="hub-titulo-seccion">Opciones</div>
     <div class="hub-opciones" id="hubOpciones"></div>
+  </div>
+</div>
+
+<div id="bloqueoPantalla" role="dialog" aria-modal="true" aria-labelledby="bloqueoTitulo" style="display:none;position:fixed;inset:0;z-index:2147483100;background:linear-gradient(160deg,#3b2a35,#6a1b4d);align-items:center;justify-content:center;padding:16px;">
+  <div style="background:#fff;border-radius:18px;max-width:380px;width:100%;padding:26px 24px 20px;text-align:center;box-shadow:0 14px 50px rgba(0,0,0,.4);">
+    <div style="font-size:38px;" aria-hidden="true">🔒</div>
+    <h2 id="bloqueoTitulo" style="margin:6px 0 4px;font-size:19px;">Pantalla bloqueada</h2>
+    <p id="bloqueoQuien" style="margin:0 0 4px;font-size:13.5px;font-weight:600;"></p>
+    <p style="margin:0 0 14px;font-size:12.5px;opacity:.75;">Tu turno de caja sigue abierto y tus ventas y carrito no se pierden. Escribe tu contraseña para continuar.</p>
+    <form onsubmit="event.preventDefault(); desbloquearPantalla(); return false;">
+      <input type="text" name="username" autocomplete="username" tabindex="-1" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;" id="bloqueoUsuarioOculto">
+      <input type="password" id="bloqueoClave" name="password" autocomplete="current-password" placeholder="Tu contraseña" aria-label="Tu contraseña" style="text-align:center;">
+      <button type="submit" id="bloqueoBoton" class="btn-principal" style="margin-top:10px;">Desbloquear</button>
+    </form>
+    <div id="bloqueoMensaje" role="alert" style="min-height:18px;margin-top:8px;font-size:12.5px;color:#c0392b;"></div>
+    <button type="button" onclick="cerrarSesionDeQuienBloqueo()" style="margin-top:6px;background:none;border:none;font-size:12px;text-decoration:underline;cursor:pointer;color:#555;">¿Eres otra persona? Cerrar la sesión de quien bloqueó</button>
   </div>
 </div>
 
@@ -1494,7 +1514,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
       </div>
     </div>
     <div class="subtitulo">Usa el menú lateral para navegar entre los módulos disponibles.</div>
-    <button class="btn-secundario" id="btnIrCerrar" onclick="mostrarCierreTurno()">Cerrar turno (hacer arqueo)</button>
+    <button class="btn-secundario" id="btnIrCerrar" onclick="mostrarCierreTurno()">🧾 Cierre de caja (cuadrar y entregar)</button>
   </div>
 </div>
 
@@ -2810,6 +2830,24 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
     <div style="flex:1;"></div>
     <button class="btn-mini guardar" onclick="exportarReportesTurnoExcel()" style="margin-bottom:1px;">📊 Exportar a Excel</button>
     <button class="btn-mini editar" onclick="imprimirReportesTurno()" style="margin-bottom:1px;">🖨️ Imprimir / PDF</button>
+  </div>
+  <div class="panel" style="max-height:none;margin-bottom:14px;">
+    <h2 style="margin-top:0;">🧾 Cierres de caja (los pendientes salen primero)</h2>
+    <div id="panelAprobarCierre" class="oculto" style="background:var(--rosa-suave);border-radius:12px;padding:14px;margin-bottom:12px;">
+      <div style="font-weight:700;margin-bottom:6px;">Recibir el efectivo y aprobar el cuadre</div>
+      <div id="aprobarResumen" style="font-size:12.5px;"></div>
+      <label for="aprobarEfectivoRecibido">Efectivo que recibí y conté (COP)</label>
+      <input type="number" id="aprobarEfectivoRecibido" min="0" step="1" placeholder="0" oninput="actualizarDiferenciaAprobar()">
+      <div id="aprobarDiferencia" style="margin-top:6px;"></div>
+      <label for="aprobarObservacion" id="aprobarEtiquetaObs">Observación <span style="font-size:10px;opacity:.6;">(opcional)</span></label>
+      <input type="text" id="aprobarObservacion" placeholder="Ej: faltaron $500 de monedas">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+        <button class="btn-principal" style="flex:1;" onclick="aprobarCierreCaja()">✅ Aprobar el cuadre de caja</button>
+        <button class="btn-secundario" style="flex:0 0 auto;width:auto;margin-top:0;" onclick="document.getElementById('panelAprobarCierre').classList.add('oculto')">Cancelar</button>
+      </div>
+      <div class="mensaje" id="mensajeAprobarCierre"></div>
+    </div>
+    <div id="listaCierresCaja"><div class="cargando">Cargando...</div></div>
   </div>
   <div class="panel" style="max-height:none;">
     <div class="mensaje" id="mensajeReportesTurno"></div>
@@ -4476,6 +4514,22 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
       <button class="btn-principal" onclick="guardarMiPerfil()">Guardar datos personales</button>
       <div class="mensaje" id="mensajeMiPerfil"></div>
     </div>
+    <div class="panel" style="max-width:420px;margin-top:16px;">
+      <h2>✍️ Mi firma para cotizaciones</h2>
+      <div class="subtitulo">Sale al final del PDF de las cotizaciones que tú creas. Es privada: solo tú la ves y la cambias. Si no cargas imagen, sale la línea de firma con tu nombre y cargo.</div>
+      <label for="miFirmaNombre">Nombre que sale en la firma</label>
+      <input type="text" id="miFirmaNombre" placeholder="Tu nombre completo">
+      <label for="miFirmaCargo">Cargo</label>
+      <input type="text" id="miFirmaCargo" placeholder="Ej: Propietaria, Administradora, Líder de Tienda">
+      <label for="miFirmaArchivo">Imagen de la firma <span style="font-size:10px;opacity:.6;">(PNG o JPG, fondo blanco o transparente)</span></label>
+      <input type="file" id="miFirmaArchivo" accept="image/png,image/jpeg" onchange="alElegirImagenFirma(this)">
+      <div id="miFirmaVista" style="margin-top:8px;"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn-principal" style="flex:1;" onclick="guardarMiFirma()">Guardar mi firma</button>
+        <button class="btn-secundario" style="flex:0 0 auto;width:auto;" onclick="quitarMiFirmaImagen()">Quitar imagen</button>
+      </div>
+      <div class="mensaje" id="mensajeMiFirma"></div>
+    </div>
   </div>
 
   <div id="subtabPerfilCuenta" data-subtab-grupo="miPerfil" class="oculto">
@@ -4589,12 +4643,12 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
     <div class="db-panel">
       <h2>📊 Ingresos, gastos y utilidad</h2>
       <div class="db-panel-sub">Últimos 30 días vs. 30 anteriores</div>
-      <canvas id="graficaComparativoDashboard" height="220"></canvas>
+      <div style="position:relative;height:300px;"><canvas id="graficaComparativoDashboard"></canvas></div>
     </div>
     <div class="db-panel">
       <h2>🍰 En qué se va cada peso que vendes</h2>
       <div class="db-panel-sub">Últimos 30 días</div>
-      <canvas id="graficaComposicionDashboard" height="220"></canvas>
+      <div style="position:relative;height:300px;"><canvas id="graficaComposicionDashboard"></canvas></div>
     </div>
   </div>
 
@@ -4760,6 +4814,22 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
     </details>
   </details>
 
+  <details id="cotTextosConfig" class="panel oculto" style="max-width:none;max-height:none;margin-bottom:16px;">
+    <summary style="cursor:pointer;font-weight:700;font-size:14px;">⚙️ Textos del PDF de cotización (solo administradora)</summary>
+    <div style="margin-top:10px;">
+      <label for="cotTxtGarantia">Garantía <span style="font-size:10.5px;opacity:.7;">(conviene que la revise la abogada: Estatuto del Consumidor, Ley 1480 de 2011)</span></label>
+      <textarea id="cotTxtGarantia" rows="3"></textarea>
+      <label for="cotTxtFormasPago">Formas de pago <span style="font-size:10px;opacity:.6;">(una por línea)</span></label>
+      <textarea id="cotTxtFormasPago" rows="5"></textarea>
+      <label for="cotTxtTiempos">Tiempos de entrega</label>
+      <textarea id="cotTxtTiempos" rows="4"></textarea>
+      <label for="cotTxtCorreo">Correo de la empresa <span style="font-size:10px;opacity:.6;">(sale en el PDF; si lo dejas vacío no se muestra)</span></label>
+      <input type="email" id="cotTxtCorreo" placeholder="correo@lanarosacrochet.com">
+      <button class="btn-principal" onclick="guardarTextosCotizacion()">Guardar textos</button>
+      <div class="mensaje" id="mensajeTextosCotizacion"></div>
+    </div>
+  </details>
+
   <div class="grilla-2">
     <div class="panel">
       <h2>+ Nueva cotización</h2>
@@ -4772,13 +4842,42 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
         <input type="tel" id="cotClienteTelefono" placeholder="300 000 0000">
       </div>
 
-      <label for="cotFechaVencimiento" style="margin-top:10px;">Válida hasta</label>
+      <div style="margin-top:12px;padding:12px;border-radius:var(--radius-md);background:var(--gris-fondo);">
+        <div style="font-weight:700;font-size:13px;">🧾 Datos de quien solicita</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <div style="flex:0 0 110px;"><label for="cotSolTipoDoc">Tipo</label>
+            <select id="cotSolTipoDoc"><option value="CC">CC</option><option value="NIT">NIT</option><option value="CE">CE</option><option value="PA">Pasaporte</option><option value="TI">TI</option></select></div>
+          <div style="flex:1;min-width:150px;"><label for="cotSolNumDoc">N.° de identificación</label><input type="text" id="cotSolNumDoc" placeholder="Cédula o NIT"></div>
+        </div>
+        <label for="cotSolDireccion">Dirección</label>
+        <input type="text" id="cotSolDireccion" placeholder="Dirección">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <div style="flex:1;min-width:140px;"><label for="cotSolCiudad">Ciudad</label><input type="text" id="cotSolCiudad" placeholder="Ciudad"></div>
+          <div style="flex:1;min-width:140px;"><label for="cotSolCorreo">Correo</label><input type="email" id="cotSolCorreo" placeholder="correo@gmail.com"></div>
+        </div>
+        <label id="cotSolAutorizaFila" style="display:flex;gap:8px;align-items:flex-start;margin-top:10px;font-weight:400;font-size:12px;cursor:pointer;">
+          <input type="checkbox" id="cotSolAcepta" style="width:auto;margin-top:3px;">
+          <span>El cliente <strong>autorizó el tratamiento de sus datos personales</strong> (identificación, dirección, ciudad y correo). Sin esta casilla solo se guardan nombre y teléfono.</span>
+        </label>
+      </div>
+
+      <label for="cotFechaVencimiento" style="margin-top:10px;">Precio válido hasta</label>
       <input type="date" id="cotFechaVencimiento">
 
       <label style="margin-top:10px;">Ítems de la cotización</label>
       <div id="listaItemsCotizacion"></div>
-      <div style="display:flex;gap:8px;margin-top:6px;align-items:flex-start;">
-        <textarea id="cotNuevoItemDesc" placeholder="Descripción" rows="1" style="flex:2;resize:vertical;min-height:38px;"></textarea>
+      <div class="filtro-tipo" style="margin:8px 0 6px;">
+        <button type="button" class="chip-filtro activo" id="cotModoInventario" onclick="cambiarModoItemCotizacion('inventario')">📦 Del inventario (disponible)</button>
+        <button type="button" class="chip-filtro" id="cotModoLibre" onclick="cambiarModoItemCotizacion('libre')">✍️ Ítem libre / bajo pedido</button>
+      </div>
+      <div id="cotBloqueBuscarProducto">
+        <input type="text" id="cotBuscarProducto" placeholder="🔍 Buscar producto por nombre o código..." oninput="buscarProductoCotizacion()" autocomplete="off">
+        <div id="cotResultadosProducto" style="margin-top:4px;"></div>
+        <div id="cotProductoElegido" class="oculto" style="margin-top:6px;font-size:12px;padding:6px 10px;border-radius:8px;background:var(--rosa-suave);"></div>
+      </div>
+      <div id="cotAyudaItemLibre" class="oculto" style="font-size:11.5px;opacity:.75;margin-bottom:4px;">Para productos personalizados o servicios. Se marcan como <strong>bajo pedido</strong> (usa la calculadora de arriba para los amigurumis).</div>
+      <div style="display:flex;gap:8px;margin-top:6px;align-items:flex-start;flex-wrap:wrap;">
+        <textarea id="cotNuevoItemDesc" placeholder="Descripción" rows="1" style="flex:2;min-width:160px;resize:vertical;min-height:38px;"></textarea>
         <input type="number" id="cotNuevoItemCant" placeholder="Cant." min="1" value="1" style="flex:1;">
         <input type="number" id="cotNuevoItemPrecio" placeholder="Precio" min="0" step="1" style="flex:1;">
         <button type="button" class="btn-mini editar" onclick="agregarItemCotizacion()">+ Agregar</button>
@@ -5772,7 +5871,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
         <div><label for="actPersona" style="margin-top:0;">Persona</label><select id="actPersona"><option value="">Todas</option></select></div>
         <div><label for="actModulo" style="margin-top:0;">Módulo</label><select id="actModulo"><option value="">Todos</option></select></div>
         <div><label for="actAccion" style="margin-top:0;">Acción</label>
-          <select id="actAccion"><option value="">Todas</option><option value="ingresar">Ingresó</option><option value="salir">Salió</option><option value="crear">Creó</option><option value="editar">Editó</option><option value="anular">Anuló</option><option value="borrar">Borró</option><option value="aprobar">Aprobó</option><option value="exportar">Exportó</option></select></div>
+          <select id="actAccion"><option value="">Todas</option><option value="ingresar">Ingresó</option><option value="salir">Salió</option><option value="crear">Creó</option><option value="editar">Editó</option><option value="anular">Anuló</option><option value="borrar">Borró</option><option value="aprobar">Aprobó</option><option value="exportar">Exportó</option><option value="bloquear">Bloqueó la pantalla</option><option value="desbloquear">Desbloqueó la pantalla</option></select></div>
         <div><label for="actDesde" style="margin-top:0;">Desde (fecha)</label><input type="date" id="actDesde"></div>
         <div><label for="actDesdeHora" style="margin-top:0;">Hora</label><input type="time" id="actDesdeHora" value="00:00"></div>
         <div><label for="actHasta" style="margin-top:0;">Hasta (fecha)</label><input type="date" id="actHasta"></div>
@@ -5826,7 +5925,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
     <div class="panel">
       <h2>🔄 Restaurar desde un respaldo</h2>
       <div style="background:#fdecea;border-radius:9px;padding:10px 14px;font-size:12.5px;">
-        ⚠️ Esto es para cuando algo se borró por accidente en <strong>este mismo sistema</strong> — no sirve para recrear todo en un proyecto nuevo (eso depende de las copias de seguridad propias de Supabase). No borra nada que ya exista; solo trae de vuelta lo que falte.
+        ⚠️ Esto es para cuando algo se borró por accidente en <strong>este mismo sistema</strong> — no sirve para recrear todo en un proyecto nuevo (eso depende de las copias de seguridad propias de Supabase). No borra ni cambia nada que ya exista; solo trae de vuelta lo que falte. Primero te muestra qué volvería y te pide confirmar.
       </div>
       <label for="inputArchivoRestaurar" style="margin-top:14px;">Selecciona el archivo .json del respaldo</label>
       <input type="file" id="inputArchivoRestaurar" accept="application/json">
@@ -6411,16 +6510,40 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
 
 <div id="pantallaCerrarTurno" class="oculto contenido">
   <div class="page-header">
-    <h1>Cerrar turno — Arqueo de caja</h1>
-    <div class="subtitulo">Cuenta físicamente el efectivo que tienes en caja ahora y escribe el monto exacto.</div>
+    <h1>Cierre de caja</h1>
+    <div class="subtitulo">Cuadra la caja del día: revisa el informe, cuenta el efectivo, deja solo la base y envía el cierre. Sara o Jennifer reciben el dinero y aprueban el cuadre desde el sistema.</div>
   </div>
   <div class="tarjeta">
+    <h2 style="margin-top:0;">1. Informe del día</h2>
+    <div id="cierreInforme"><div class="cargando">Cargando...</div></div>
+    <button class="btn-secundario" onclick="imprimirInformeCierreActual()">🖨️ Imprimir / guardar el informe en PDF</button>
+  </div>
+  <div class="tarjeta">
+    <h2 style="margin-top:0;">2. Cuenta el efectivo</h2>
+    <div id="cierreDebeTener" style="margin-bottom:6px;"></div>
     <label for="inputMontoDeclarado">Efectivo contado físicamente (COP)</label>
-    <input type="number" id="inputMontoDeclarado" placeholder="0" min="0" step="1">
-    <label for="inputObservaciones">Observaciones (opcional)</label>
-    <input type="text" id="inputObservaciones" placeholder="Ej: faltaron $2.000 de cambio">
-    <button class="btn-principal" id="btnCerrarTurno" onclick="cerrarTurno()">Confirmar cierre</button>
+    <input type="number" id="inputMontoDeclarado" placeholder="0" min="0" step="1" oninput="actualizarCuadreCierre()">
+    <div id="cierreCuadreEstado" style="margin-top:6px;"></div>
+    <div id="cierrePasoEntrega">
+      <h2>3. Entrega y base</h2>
+      <div style="font-size:12px;opacity:.75;margin-bottom:4px;">Retira el dinero de las ventas en efectivo y entrégalo: en la caja debe quedar <strong>solo la base</strong>.</div>
+      <label for="cierreBaseDejada">Base que queda en la caja (COP)</label>
+      <input type="number" id="cierreBaseDejada" min="0" step="1" oninput="actualizarCuadreCierre()">
+      <label for="cierreEntregado">Efectivo que entregas (COP)</label>
+      <input type="number" id="cierreEntregado" min="0" step="1" oninput="alEditarEntregadoCierre()">
+      <div id="cierreEntregaEstado" style="margin-top:6px;"></div>
+    </div>
+    <label for="inputObservaciones" id="cierreEtiquetaObs">Observaciones <span style="font-size:10px;opacity:.6;">(opcional)</span></label>
+    <input type="text" id="inputObservaciones" placeholder="Ej: faltaron $2.000 de cambio" oninput="actualizarCuadreCierre()">
+  </div>
+  <div class="tarjeta" id="cierrePasoEnviar">
+    <h2 style="margin-top:0;">4. Envía el cierre</h2>
+    <div style="font-size:12.5px;line-height:1.5;">Al enviarlo, el informe queda <strong>firmado en el sistema con tu nombre</strong> (<strong id="cierreEnviarNombre"></strong>) y le llega a Sara o Jennifer para que reciban el efectivo, lo cuenten y aprueben el cuadre.</div>
+  </div>
+  <div class="tarjeta">
+    <button class="btn-principal" id="btnCerrarTurno" onclick="cerrarTurno()" disabled>Enviar cierre de caja</button>
     <button class="btn-secundario" onclick="irATurnoActivo()">Cancelar</button>
+    <div id="cierreEnviado" style="margin-top:12px;"></div>
     <div id="resumenCierre" class="resumen-cierre oculto"></div>
     <div id="arqueoDetallado" style="margin-top:14px;"></div>
     <div class="mensaje" id="mensajeCerrarTurno"></div>
@@ -7012,6 +7135,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
       return;
     }
 
+    try { localStorage.removeItem('larova_pantalla_bloqueada'); } catch (e) { } // entrar con la contraseña equivale a desbloquear
     // Refuerzo para que Chrome ofrezca «¿Guardar contraseña?» aunque la pantalla no recargue.
     try { if (window.PasswordCredential && navigator.credentials && navigator.credentials.store) await navigator.credentials.store(new PasswordCredential({ id: correo, password: clave, name: correo })); } catch (e) { /* el navegador no lo permite: no pasa nada */ }
     sesionActual = { token: data.session.access_token, userId: data.user.id, email: data.user.email };
@@ -7203,6 +7327,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
   }
 
   async function cerrarSesion() {
+    try { localStorage.removeItem('larova_pantalla_bloqueada'); const ob = document.getElementById('bloqueoPantalla'); if (ob && ob.style.display !== 'none') aplicarBloqueoVisual(false); } catch (e) { }
     await supabaseClient.auth.signOut();
     sesionActual = null;
     rolActual = null;
@@ -7215,10 +7340,112 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
     mostrarPantalla('pantallaLogin');
   }
 
+  // ============================================================
+  // BLOQUEO DE PANTALLA (caja) y reglas que impiden el cierre por inactividad
+  // ============================================================
+  const CLAVE_BLOQUEO = 'larova_pantalla_bloqueada';
+  const turnoAbiertoAhora = () => !!(turnoActivoActual && turnoActivoActual.id);
+  // Cronómetro de «Mi producción» corriendo (y con menos de 12 h): la tejedora no toca la pantalla mientras teje.
+  function cronometroProduccionCorriendo() {
+    try {
+      return ['tejido', 'detalles'].some(c => corriendo(c) && (Date.now() - crono[c].desde) < 12 * 3600 * 1000);
+    } catch (e) { return false; }
+  }
+  const registrarActividadApp = (accion, detalle) => { try { supabaseClient.rpc('fn_registrar_actividad', { p_accion: accion, p_detalle: detalle, p_modulo: 'Sesión' }); } catch (e) { /* el registro nunca estorba */ } };
+  const pantallaBloqueadaAhora = () => { const o = document.getElementById('bloqueoPantalla'); return !!o && o.style.display !== 'none'; };
+  function refrescarBotonesBloquear() {
+    const ver = !!sesionActual && turnoAbiertoAhora() && !pantallaBloqueadaAhora();
+    document.querySelectorAll('.btn-bloquear-pantalla').forEach(b => { b.style.display = ver ? '' : 'none'; });
+  }
+  function aplicarBloqueoVisual(bloquear) {
+    const o = document.getElementById('bloqueoPantalla');
+    if (o.parentElement !== document.body) document.body.appendChild(o); // debe colgar directo del body para no quedar inerte con el resto
+    o.style.display = bloquear ? 'flex' : 'none';
+    // Todo lo demás queda inerte (ni se ve con Tab ni se puede tocar) mientras está bloqueado.
+    [...document.body.children].forEach(el => { if (el !== o && el.tagName !== 'SCRIPT') { if (bloquear) el.setAttribute('inert', ''); else el.removeAttribute('inert'); } });
+    if (bloquear) {
+      document.getElementById('bloqueoQuien').textContent = (miPropiaIdentidad && miPropiaIdentidad.nombre) || (sesionActual && sesionActual.email) || '';
+      document.getElementById('bloqueoUsuarioOculto').value = (sesionActual && sesionActual.email) || '';
+      document.getElementById('bloqueoClave').value = ''; document.getElementById('bloqueoMensaje').textContent = '';
+      setTimeout(() => document.getElementById('bloqueoClave').focus(), 60);
+    }
+    refrescarBotonesBloquear();
+  }
+  function bloquearPantalla(restaurando) {
+    if (!sesionActual || !turnoAbiertoAhora() && !restaurando) return;
+    try { localStorage.setItem(CLAVE_BLOQUEO, sesionActual.userId); } catch (e) { }
+    aplicarBloqueoVisual(true);
+    if (!restaurando) registrarActividadApp('bloquear', 'Pantalla bloqueada');
+  }
+  let intentosDesbloqueo = 0, bloqueoHasta = 0;
+  async function desbloquearPantalla() {
+    const msg = document.getElementById('bloqueoMensaje'), btn = document.getElementById('bloqueoBoton');
+    const clave = document.getElementById('bloqueoClave').value;
+    if (Date.now() < bloqueoHasta) { msg.textContent = 'Demasiados intentos. Espera ' + Math.ceil((bloqueoHasta - Date.now()) / 1000) + ' s.'; return; }
+    if (!clave) { msg.textContent = 'Escribe tu contraseña.'; return; }
+    btn.disabled = true; msg.textContent = '';
+    const { error } = await supabaseClient.auth.signInWithPassword({ email: sesionActual.email, password: clave });
+    btn.disabled = false;
+    if (error) {
+      intentosDesbloqueo++;
+      if (intentosDesbloqueo >= 5) { intentosDesbloqueo = 0; bloqueoHasta = Date.now() + 30000; msg.textContent = 'Demasiados intentos. Espera 30 segundos.'; }
+      else msg.textContent = 'La contraseña no es correcta.';
+      document.getElementById('bloqueoClave').value = '';
+      return;
+    }
+    intentosDesbloqueo = 0;
+    try { localStorage.removeItem(CLAVE_BLOQUEO); } catch (e) { }
+    aplicarBloqueoVisual(false);
+    if (window.LarovaInactividad) window.LarovaInactividad.marcar();
+    registrarActividadApp('desbloquear', 'Pantalla desbloqueada');
+  }
+  async function cerrarSesionDeQuienBloqueo() {
+    const quien = (miPropiaIdentidad && miPropiaIdentidad.nombre) || (sesionActual && sesionActual.email) || 'esta persona';
+    if (!confirm('Se cerrará la sesión de ' + quien + '.\n\nSu turno de caja seguirá abierto y sus ventas pendientes no se borran: las verá y se enviarán cuando vuelva a entrar.\n\n¿Continuar?')) return;
+    try { await supabaseClient.rpc('fn_registrar_actividad', { p_accion: 'salir', p_detalle: 'Sesión cerrada por otra persona desde la pantalla bloqueada', p_modulo: 'Sesión' }); } catch (e) { }
+    try { localStorage.removeItem(CLAVE_BLOQUEO); } catch (e) { }
+    aplicarBloqueoVisual(false);
+    await cerrarSesion();
+  }
+  // Si se recarga la página con la pantalla bloqueada, vuelve a quedar bloqueada (no se salta con F5).
+  function restaurarBloqueoSiCorresponde() {
+    try { if (sesionActual && localStorage.getItem(CLAVE_BLOQUEO) === sesionActual.userId) { aplicarBloqueoVisual(true); return true; } } catch (e) { }
+    return false;
+  }
+  window.addEventListener('storage', (e) => {
+    if (e.key !== CLAVE_BLOQUEO || !sesionActual) return;
+    if (e.newValue === sesionActual.userId) aplicarBloqueoVisual(true); else if (!e.newValue) aplicarBloqueoVisual(false);
+  });
+
+  // Al cerrar el turno (ya visto el arqueo) la sesión se cierra sola, con aviso de 60 s.
+  let cuentaCierreTurno = null;
+  function programarCierreSesionTrasTurno() {
+    if (cuentaCierreTurno) return;
+    const caja = document.createElement('div');
+    caja.id = 'avisoCierreTurno'; caja.setAttribute('role', 'alertdialog');
+    caja.style.cssText = 'position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:2147483000;background:#fff;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.3);padding:14px 18px;max-width:92vw;text-align:center;font-size:13.5px;';
+    let faltan = 60;
+    const pintar = () => { caja.innerHTML = `✅ Turno cerrado. Por seguridad tu sesión se cerrará en <strong>${faltan} s</strong>.<br><button type="button" id="btnCerrarYa" class="btn-principal" style="margin:8px 6px 0;width:auto;padding:8px 16px;">Cerrar sesión ahora</button><button type="button" id="btnQuedarme" class="btn-secundario" style="margin:8px 6px 0;width:auto;padding:8px 16px;">Quedarme 2 min más</button>`; caja.querySelector('#btnCerrarYa').onclick = cerrarYa; caja.querySelector('#btnQuedarme').onclick = quedarme; };
+    const cerrarYa = async () => { clearInterval(cuentaCierreTurno); cuentaCierreTurno = null; caja.remove(); registrarActividadApp('salir', 'Sesión cerrada al cerrar el turno'); await new Promise(r => setTimeout(r, 400)); await cerrarSesion(); };
+    const quedarme = () => { faltan = 120; pintar(); };
+    document.body.appendChild(caja); pintar();
+    cuentaCierreTurno = setInterval(() => { faltan--; if (faltan <= 0) { cerrarYa(); } else pintar(); }, 1000);
+  }
+
+  // El chat de Ventas avisa con este evento cuando la cajera ENVÍA el cierre de turno: se quita la excepción de «turno abierto» y se cierra la sesión.
+  window.addEventListener('lanarosa:turno-cerrado', () => {
+    if (!sesionActual) return;
+    turnoActivoActual = null;
+    refrescarBotonesBloquear();
+    programarCierreSesionTrasTurno();
+  });
+
   // Cierre por inactividad (15 min). Compartido con Marketing y Gestión Colaboradores (inactividad.js).
   if (window.LarovaInactividad) {
     window.LarovaInactividad.iniciar({
       haySesion: () => !!sesionActual,
+      bloqueaCierre: () => turnoAbiertoAhora() || cronometroProduccionCorriendo(),
+      cadaSegundo: refrescarBotonesBloquear,
       cerrar: () => cerrarSesion(),
       pendientes: () => obtenerColaOffline().length,
       enviarPendientes: () => sincronizarVentasOfflinePendientes(),
@@ -7402,6 +7629,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
     mostrar('nav-etiquetas', esAdmin || esCajero);
     mostrar('nav-transferir-stock', esAdmin || esCajero);
     mostrar('nav-reportes', esAdmin);
+    mostrar('nav-cierres-caja', esAdmin);
     mostrar('nav-pedidos-canal', esAdmin || esCajero);
     mostrar('nav-solicitudes-tienda', false); // reemplazada por Trasladar entre Tienda y Taller
     mostrar('nav-consumotaller', false); // reemplazada por Órdenes de producción
@@ -7496,6 +7724,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
     document.getElementById('inputObservaciones').value = '';
     ocultarMensaje('mensajeCerrarTurno');
     mostrarPantalla('pantallaCerrarTurno');
+    prepararCierreCaja();
   }
 
   function volverATurnoActivo() {
@@ -7505,6 +7734,301 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
   // ============================================================================
   // CERRAR TURNO (ARQUEO)
   // ============================================================================
+  // ============================================================================
+  // CIERRE DE CAJA (informe del día · cuadre de efectivo · entrega y base · confirma quien recibe)
+  // ============================================================================
+  let cierreInforme = null;      // informe del turno (fn_cierre_caja_informe)
+  let cierreSinInforme = false;  // si el informe no se pudo cargar, se permite el cierre de siempre
+  let cierreEntregadoEditado = false;
+  let cierreGuardadoParaImprimir = null; // informe final del cierre recién hecho (para imprimirlo con firmas)
+
+  const ETIQUETAS_MEDIO_CIERRE = {
+    efectivo: 'Efectivo', nequi: 'Nequi / Bre-B', transferencia: 'Transferencia (Nequi)', daviplata: 'Daviplata',
+    tarjeta_debito: 'Tarjeta débito', tarjeta_credito: 'Tarjeta crédito', credito_financiera: 'Crédito (CrediLondon)', credito_directo: 'Crédito directo'
+  };
+  const etiquetaMedioCierre = (m) => ETIQUETAS_MEDIO_CIERRE[m] || m;
+
+  function horaCierre(iso) { return new Date(iso).toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Bogota' }); }
+
+  async function prepararCierreCaja() {
+    cierreInforme = null; cierreSinInforme = false; cierreEntregadoEditado = false;
+    document.getElementById('cierreEnviado').innerHTML = '';
+    document.getElementById('cierreBaseDejada').value = '';
+    document.getElementById('cierreEntregado').value = '';
+    document.getElementById('cierreInforme').innerHTML = '<div class="cargando">Cargando el informe del día...</div>';
+    document.getElementById('cierreCuadreEstado').innerHTML = '';
+    document.getElementById('cierreEntregaEstado').innerHTML = '';
+    actualizarBotonCierre();
+    try {
+      const { data, error } = await supabaseClient.rpc('fn_cierre_caja_informe', { p_turno_id: turnoActivoActual.id });
+      if (error) throw new Error(error.message);
+      cierreInforme = data;
+    } catch (e) {
+      // Sin el informe no se puede hacer la entrega firmada, pero NO se deja la tienda sin poder cerrar el turno.
+      cierreSinInforme = true;
+      document.getElementById('cierreInforme').innerHTML = `<div style="padding:10px;border-radius:8px;background:#fdecea;color:var(--rojo-error);font-size:12.5px;">⚠️ No se pudo cargar el informe del día (${escaparHtml(e.message)}). Puedes cerrar el turno como siempre, escribiendo el efectivo contado; avisa a la administradora.</div>`;
+      document.getElementById('cierreDebeTener').innerHTML = '';
+      document.getElementById('cierrePasoEntrega').classList.add('oculto');
+      document.getElementById('cierrePasoEnviar').classList.add('oculto');
+      actualizarBotonCierre();
+      return;
+    }
+    document.getElementById('cierrePasoEntrega').classList.remove('oculto');
+    document.getElementById('cierrePasoEnviar').classList.remove('oculto');
+    document.getElementById('cierreEnviarNombre').textContent = cierreInforme.turno.cajera;
+    document.getElementById('cierreBaseDejada').value = Number(cierreInforme.efectivo.base) || 0;
+    renderizarInformeCierre();
+    actualizarCuadreCierre();
+  }
+
+  function renderizarInformeCierre() {
+    const inf = cierreInforme;
+    const ventas = inf.ventas || [];
+    const e = inf.efectivo;
+    const sinFactura = inf.ventas_sin_factura || 0;
+    const filas = ventas.length === 0 ? '<tr><td colspan="6" style="padding:10px;opacity:.6;text-align:center;">No hay ventas en este turno.</td></tr>' : ventas.map(v => `
+      <tr>
+        <td style="padding:5px 4px;white-space:nowrap;">${horaCierre(v.hora)}</td>
+        <td style="padding:5px 4px;">${escaparHtml(v.numero)}<div style="font-size:10.5px;opacity:.6;">${escaparHtml(v.tipo)}</div></td>
+        <td style="padding:5px 4px;">${escaparHtml(v.cliente)}</td>
+        <td style="padding:5px 4px;text-align:right;white-space:nowrap;">${formatearMoneda(v.total)}</td>
+        <td style="padding:5px 4px;">${(v.medios || []).map(m => escaparHtml(etiquetaMedioCierre(m.metodo))).join(' + ')}</td>
+        <td style="padding:5px 4px;white-space:nowrap;">${v.factura ? '🧾 ' + escaparHtml(v.factura) : '<span style="color:var(--rojo-error);font-weight:700;">⚠️ sin factura</span>'}</td>
+      </tr>`).join('');
+    const otros = (inf.bancos.otros_medios || []).map(m => `<div class="resumen-fila"><span>${escaparHtml(etiquetaMedioCierre(m.metodo))}</span><strong>${formatearMoneda(m.total)}</strong></div>`).join('');
+    document.getElementById('cierreInforme').innerHTML = `
+      <div style="font-size:12.5px;margin-bottom:8px;"><strong>${escaparHtml(inf.turno.cajera)}</strong> · Turno abierto el ${new Date(inf.turno.fecha_apertura).toLocaleString('es-CO', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/Bogota' })}</div>
+      ${sinFactura ? `<div style="padding:8px 10px;border-radius:8px;background:#fdecea;color:var(--rojo-error);font-size:12.5px;font-weight:600;margin-bottom:8px;">⚠️ ${sinFactura} de ${ventas.length} venta(s) todavía sin factura electrónica. Todas las ventas deben tener factura.</div>` : (ventas.length ? '<div style="padding:8px 10px;border-radius:8px;background:#e6f4ea;color:#1e7e34;font-size:12.5px;font-weight:600;margin-bottom:8px;">✅ Todas las ventas tienen factura electrónica.</div>' : '')}
+      <div style="overflow-x:auto;">
+        <table style="width:100%;border-collapse:collapse;font-size:12px;min-width:560px;">
+          <tr style="text-align:left;border-bottom:2px solid var(--rosa-principal);font-size:11px;opacity:.75;"><th style="padding:4px;">Hora</th><th style="padding:4px;">N.° venta</th><th style="padding:4px;">Cliente</th><th style="padding:4px;text-align:right;">Total</th><th style="padding:4px;">Medio de pago</th><th style="padding:4px;">Factura</th></tr>
+          ${filas}
+        </table>
+      </div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:14px;">
+        <div style="flex:1;min-width:230px;background:var(--rosa-suave);border-radius:12px;padding:12px;">
+          <div style="font-size:11px;font-weight:700;opacity:.65;">💵 EFECTIVO</div>
+          <div class="resumen-fila"><span>Base de apertura</span><strong>${formatearMoneda(e.base)}</strong></div>
+          <div class="resumen-fila"><span>+ Recibido en efectivo</span><strong>${formatearMoneda(e.recibido_ventas)}</strong></div>
+          ${Number(e.devoluciones) ? `<div class="resumen-fila"><span>− Devoluciones</span><strong>${formatearMoneda(e.devoluciones)}</strong></div>` : ''}
+          ${Number(e.pagos_proveedores) ? `<div class="resumen-fila"><span>− Salidas (proveedores)</span><strong>${formatearMoneda(e.pagos_proveedores)}</strong></div>` : ''}
+          ${Number(e.consignaciones) ? `<div class="resumen-fila"><span>− Consignaciones</span><strong>${formatearMoneda(e.consignaciones)}</strong></div>` : ''}
+          <div class="resumen-fila total"><span>Debe tener en efectivo</span><strong>${formatearMoneda(e.debe_tener)}</strong></div>
+        </div>
+        <div style="flex:1;min-width:230px;background:#eef4fb;border-radius:12px;padding:12px;">
+          <div style="font-size:11px;font-weight:700;opacity:.65;">🏦 BANCOS (NEQUI)</div>
+          <div class="resumen-fila total"><span>Recibido por bancos (Nequi)</span><strong>${formatearMoneda(inf.bancos.nequi_total)}</strong></div>
+          ${(inf.bancos.desglose || []).map(m => `<div class="resumen-fila" style="font-size:12px;opacity:.8;"><span>· ${escaparHtml(etiquetaMedioCierre(m.metodo))}</span><span>${formatearMoneda(m.total)}</span></div>`).join('')}
+          <div style="font-size:11px;opacity:.65;margin-top:2px;">Nequi / Bre-B, transferencias, tarjetas y Daviplata: van a la cuenta Nequi, no a la caja.</div>
+          ${otros ? `<div style="margin-top:8px;padding-top:6px;border-top:1px dashed rgba(0,0,0,.15);font-size:11px;opacity:.75;font-weight:700;">OTROS MEDIOS</div>${otros}` : ''}
+        </div>
+      </div>`;
+    document.getElementById('cierreDebeTener').innerHTML = `Debe haber en efectivo: <strong style="font-size:18px;">${formatearMoneda(e.debe_tener)}</strong>`;
+  }
+
+  function valoresCierre() {
+    return {
+      contado: Number(document.getElementById('inputMontoDeclarado').value),
+      base: Number(document.getElementById('cierreBaseDejada').value),
+      entregado: Number(document.getElementById('cierreEntregado').value)
+    };
+  }
+
+  function alEditarEntregadoCierre() { cierreEntregadoEditado = true; actualizarCuadreCierre(); }
+
+  function actualizarCuadreCierre() {
+    const campoContado = document.getElementById('inputMontoDeclarado').value;
+    const estado = document.getElementById('cierreCuadreEstado');
+    const entregaEstado = document.getElementById('cierreEntregaEstado');
+    if (cierreSinInforme || !cierreInforme) { actualizarBotonCierre(); return; }
+    const contado = campoContado === '' ? null : Number(campoContado);
+    const esperado = Number(cierreInforme.efectivo.debe_tener);
+    if (contado === null || isNaN(contado)) { estado.innerHTML = ''; entregaEstado.innerHTML = ''; actualizarBotonCierre(); return; }
+
+    const dif = contado - esperado;
+    estado.innerHTML = dif === 0 ? '<div style="padding:8px 10px;border-radius:8px;background:#e6f4ea;color:#1e7e34;font-weight:700;">✅ La caja cuadra</div>'
+      : dif > 0 ? `<div style="padding:8px 10px;border-radius:8px;background:#fff4e0;color:#a05a00;font-weight:700;">🔺 Sobra ${formatearMoneda(dif)} en caja</div>`
+      : `<div style="padding:8px 10px;border-radius:8px;background:#fdecea;color:var(--rojo-error);font-weight:700;">🔻 Faltan ${formatearMoneda(-dif)} en caja</div>`;
+
+    // Entrega: lo que se saca de la caja = lo contado − la base que queda (se puede corregir a mano).
+    const base = Number(document.getElementById('cierreBaseDejada').value) || 0;
+    if (!cierreEntregadoEditado) document.getElementById('cierreEntregado').value = Math.max(0, contado - base);
+    const entregado = Number(document.getElementById('cierreEntregado').value) || 0;
+    const difEnt = contado - (entregado + base);
+    entregaEstado.innerHTML = difEnt === 0
+      ? `<div style="font-size:12.5px;color:#1e7e34;">✅ Entregas ${formatearMoneda(entregado)} y queda la base de ${formatearMoneda(base)} (suman lo contado).</div>`
+      : `<div style="padding:8px 10px;border-radius:8px;background:#fdecea;color:var(--rojo-error);font-size:12.5px;font-weight:600;">⚠️ Lo entregado (${formatearMoneda(entregado)}) más la base (${formatearMoneda(base)}) no suma lo contado (${formatearMoneda(contado)}): diferencia de ${formatearMoneda(Math.abs(difEnt))}. Escribe la observación.</div>`;
+
+    const hayDif = dif !== 0 || difEnt !== 0;
+    const etiquetaObs = document.getElementById('cierreEtiquetaObs');
+    etiquetaObs.innerHTML = hayDif ? 'Observaciones <strong style="color:var(--rojo-error);">(obligatoria: hay diferencia)</strong>' : 'Observaciones <span style="font-size:10px;opacity:.6;">(opcional)</span>';
+
+    actualizarBotonCierre();
+  }
+
+  function actualizarBotonCierre() {
+    const btn = document.getElementById('btnCerrarTurno');
+    if (!btn) return;
+    const hayContado = document.getElementById('inputMontoDeclarado').value !== '';
+    btn.disabled = !(hayContado && (cierreSinInforme || cierreInforme));
+  }
+
+  function imprimirInformeCierre(datos) {
+    // datos: { informe, acta? } — sin acta es un borrador (antes de enviar). Con acta: cierre enviado y firmado en el sistema por la cajera,
+    // y (si ya se aprobó) aprobado en el sistema por la administradora. Sin firmas en papel.
+    const inf = datos.informe; const a = datos.acta || null; const e = inf.efectivo;
+    const cuando = (iso) => new Date(iso).toLocaleString('es-CO', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/Bogota' });
+    const filas = (inf.ventas || []).map(v => `<tr><td>${horaCierre(v.hora)}</td><td>${escaparHtml(v.numero)}</td><td>${escaparHtml(v.cliente)}</td><td style="text-align:right;">${formatearMoneda(v.total)}</td><td>${(v.medios || []).map(m => escaparHtml(etiquetaMedioCierre(m.metodo))).join(' + ')}</td><td>${v.factura ? escaparHtml(v.factura) : '⚠️ SIN FACTURA'}</td></tr>`).join('');
+    const porMedio = (inf.por_medio || []).map(m => `<div class="fila"><span>${escaparHtml(etiquetaMedioCierre(m.metodo))}</span><span>${formatearMoneda(m.total)}</span></div>`).join('');
+    const fechaTurno = new Date(inf.turno.fecha_apertura).toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'America/Bogota' });
+    const aprobado = a && a.estado && a.estado !== 'pendiente';
+    const bloqueAprobacion = !a ? '' : (aprobado ? `
+        <div class="firma-sistema ok">✅ <strong>Aprobado en el sistema</strong> por <strong>${escaparHtml(a.aprobado_por_nombre || '')}</strong> · ${a.aprobado_en ? cuando(a.aprobado_en) : ''}
+          <div>Efectivo recibido y contado: <strong>${formatearMoneda(a.efectivo_recibido)}</strong> · ${Number(a.diferencia_recibido) === 0 ? 'Cuadra con lo entregado' : '⚠️ Diferencia: ' + formatearMoneda(a.diferencia_recibido)}</div>
+          ${a.observacion_aprobacion ? `<div>Observación de quien aprueba: ${escaparHtml(a.observacion_aprobacion)}</div>` : ''}
+          ${a.aprobado_por_la_misma_persona ? '<div style="font-size:11px;opacity:.75;">Aprobó la misma persona que cerró la caja.</div>' : ''}</div>`
+      : '<div class="firma-sistema pend">⏳ <strong>Pendiente de aprobación</strong>: Sara o Jennifer deben recibir el efectivo, contarlo y aprobar el cuadre en el sistema.</div>');
+    const ventana = window.open('', '_blank');
+    ventana.document.write(`
+      <html><head><title>Cierre de caja ${fechaTurno}</title><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+      <style>
+        body{font-family:Arial,sans-serif;padding:26px 34px;max-width:760px;margin:0 auto;color:#222;font-size:12.5px;}
+        h1{font-size:20px;color:#d8017c;margin:0 0 2px;} h2{font-size:12.5px;color:#d8017c;margin:16px 0 4px;text-transform:uppercase;}
+        table{width:100%;border-collapse:collapse;margin-top:6px;font-size:11.5px;} th{text-align:left;border-bottom:2px solid #d8017c;padding:4px;font-size:10.5px;color:#666;} td{padding:4px;border-bottom:1px dashed #ddd;}
+        .fila{display:flex;justify-content:space-between;padding:2px 0;} .grande{font-size:15px;font-weight:bold;border-top:2px solid #333;margin-top:6px;padding-top:6px;}
+        .caja{background:#faf5f8;border-radius:8px;padding:10px 12px;margin-top:8px;}
+        .firma-sistema{border-radius:8px;padding:10px 12px;margin-top:10px;line-height:1.6;} .firma-sistema.ok{background:#e6f4ea;} .firma-sistema.pend{background:#fff4e0;} .firma-sistema.cajera{background:#eef4fb;}
+        @media print { button{display:none;} } @media (max-width:520px){ body{padding:16px 12px;} table{font-size:10.5px;} }
+      </style></head><body>
+        <h1>Cierre de caja${a ? '' : ' (borrador)'}</h1>
+        <div>Lana Rosa Crochet · ${fechaTurno}</div>
+        <div><strong>Cajera:</strong> ${escaparHtml(inf.turno.cajera)} · <strong>Base de apertura:</strong> ${formatearMoneda(e.base)}</div>
+        <h2>Ventas del día</h2>
+        <table><tr><th>Hora</th><th>N.° venta</th><th>Cliente</th><th style="text-align:right;">Total</th><th>Medio de pago</th><th>Factura electrónica</th></tr>${filas || '<tr><td colspan="6">Sin ventas.</td></tr>'}</table>
+        ${inf.ventas_sin_factura ? `<div style="color:#c0392b;font-weight:bold;margin-top:6px;">⚠️ ${inf.ventas_sin_factura} venta(s) sin factura electrónica.</div>` : ''}
+        <h2>Totales por medio de pago</h2>${porMedio || '<div>—</div>'}
+        <div class="caja">
+          <div class="fila"><span>Base de apertura</span><span>${formatearMoneda(e.base)}</span></div>
+          <div class="fila"><span>+ Recibido en efectivo</span><span>${formatearMoneda(e.recibido_ventas)}</span></div>
+          ${Number(e.devoluciones) ? `<div class="fila"><span>− Devoluciones</span><span>${formatearMoneda(e.devoluciones)}</span></div>` : ''}
+          ${Number(e.pagos_proveedores) ? `<div class="fila"><span>− Salidas (proveedores)</span><span>${formatearMoneda(e.pagos_proveedores)}</span></div>` : ''}
+          <div class="fila grande"><span>Debe tener en efectivo</span><span>${formatearMoneda(e.debe_tener)}</span></div>
+          <div class="fila grande" style="border-top:1px solid #999;"><span>Recibido por bancos (Nequi)</span><span>${formatearMoneda(inf.bancos.nequi_total)}</span></div>
+          ${(inf.bancos.desglose || []).map(m => `<div class="fila" style="font-size:11.5px;opacity:.8;"><span>· ${escaparHtml(etiquetaMedioCierre(m.metodo))}</span><span>${formatearMoneda(m.total)}</span></div>`).join('')}
+          ${(inf.bancos.otros_medios || []).map(m => `<div class="fila" style="font-size:11.5px;opacity:.8;"><span>Otros: ${escaparHtml(etiquetaMedioCierre(m.metodo))}</span><span>${formatearMoneda(m.total)}</span></div>`).join('')}
+        </div>
+        ${a ? `
+        <h2>Conteo, entrega y base</h2>
+        <div class="fila"><span>Efectivo contado por la cajera</span><span>${formatearMoneda(a.efectivo_contado)}</span></div>
+        <div class="fila"><span>Diferencia contra lo esperado</span><span>${Number(a.diferencia) === 0 ? 'Cuadra' : (Number(a.diferencia) > 0 ? 'Sobra ' : 'Falta ') + formatearMoneda(Math.abs(a.diferencia))}</span></div>
+        <div class="fila"><span>Efectivo entregado</span><span>${formatearMoneda(a.efectivo_entregado)}</span></div>
+        <div class="fila"><span>Base que queda en la caja</span><span>${formatearMoneda(a.base_dejada)}</span></div>
+        ${Number(a.diferencia_entrega) !== 0 ? `<div class="fila" style="color:#c0392b;"><span>Diferencia entre lo contado y lo entregado + base</span><span>${formatearMoneda(a.diferencia_entrega)}</span></div>` : ''}
+        ${a.observacion ? `<div style="margin-top:6px;"><strong>Observaciones de la cajera:</strong> ${escaparHtml(a.observacion)}</div>` : ''}
+        <div class="firma-sistema cajera">✍️ <strong>Firmado en el sistema</strong> por <strong>${escaparHtml(a.cajera_nombre)}</strong> (cajera) · ${cuando(a.enviado_en)}</div>
+        ${bloqueAprobacion}` : ''}
+        <button onclick="window.print()" style="margin-top:26px;width:100%;padding:10px;background:#d8017c;color:white;border:none;border-radius:8px;font-weight:600;cursor:pointer;">🖨️ Imprimir / guardar como PDF</button>
+      </body></html>`);
+    ventana.document.close();
+  }
+
+  function imprimirInformeCierreActual() {
+    if (!cierreInforme) { mostrarMensaje('mensajeCerrarTurno', 'El informe aún no está listo.', 'error'); return; }
+    imprimirInformeCierre({ informe: cierreInforme });
+  }
+
+  async function verInformeCierreGuardado(turnoId) {
+    const { data, error } = await supabaseClient.rpc('fn_cierre_caja_obtener', { p_turno_id: turnoId });
+    if (error || !data) { mostrarMensaje('mensajeReportesTurno', 'No se encontró el informe de ese cierre.', 'error'); return; }
+    imprimirInformeCierre({ informe: data.informe, acta: data });
+  }
+
+  const ESTADOS_CIERRE = {
+    pendiente: ['⏳ Por aprobar', '#fff3d6', '#8a5a00'],
+    aprobado: ['✅ Aprobado', '#e3f1e6', '#2e6b3a'],
+    aprobado_con_diferencia: ['⚠️ Aprobado con diferencia', '#fde2e2', '#a12d2d']
+  };
+  let cierresCajaCache = [];
+
+  async function cargarCierresCaja() {
+    const cont = document.getElementById('listaCierresCaja');
+    if (!cont) return;
+    try {
+      const { data, error } = await supabaseClient.rpc('fn_cierre_caja_historial', { p_desde: null, p_hasta: null });
+      if (error) throw new Error(error.message);
+      cierresCajaCache = data || [];
+      cont.innerHTML = cierresCajaCache.length === 0 ? '<div class="cargando">Todavía no hay cierres de caja.</div>' : cierresCajaCache.map(c => {
+        const [texto, fondo, color] = ESTADOS_CIERRE[c.estado] || [c.estado, '#f4eef2', 'inherit'];
+        const hora = (iso) => new Date(iso).toLocaleString('es-CO', { dateStyle: 'short', timeStyle: 'short', timeZone: 'America/Bogota' });
+        return `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 0;border-top:1px solid #f1e6ee;font-size:12.5px;${c.estado === 'pendiente' ? 'background:#fffaf0;' : ''}">
+          <div style="min-width:0;"><strong>${new Date(c.fecha).toLocaleDateString('es-CO', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'America/Bogota' })}</strong> · ${escaparHtml(c.cajera || '')}
+            <span style="display:inline-block;margin-left:6px;padding:1px 9px;border-radius:999px;font-size:11px;font-weight:600;background:${fondo};color:${color};">${texto}</span>
+            <div style="font-size:11.5px;opacity:.8;">Contó ${formatearMoneda(c.efectivo_contado)} (${Number(c.diferencia) === 0 ? 'cuadra' : (Number(c.diferencia) > 0 ? 'sobra ' : 'falta ') + formatearMoneda(Math.abs(c.diferencia))}) · Entregó ${formatearMoneda(c.entregado)} · Base ${formatearMoneda(c.base_dejada)} · Nequi ${formatearMoneda(c.bancos_nequi)}
+              ${c.estado !== 'pendiente' ? `<br>Aprobó ${escaparHtml(c.aprobado_por || '')} · ${c.aprobado_en ? hora(c.aprobado_en) : ''} · recibió ${formatearMoneda(c.efectivo_recibido)}${Number(c.diferencia_recibido) ? ' (diferencia ' + formatearMoneda(c.diferencia_recibido) + ')' : ''}` : `<br>Enviado ${hora(c.enviado_en)}`}
+              ${Number(c.ventas_sin_factura) ? ` · <span style="color:var(--rojo-error);">⚠️ ${c.ventas_sin_factura} sin factura</span>` : ''}</div></div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            ${c.estado === 'pendiente' ? `<button class="btn-mini guardar" onclick="abrirAprobarCierre('${c.turno_id}')">✅ Revisar y aprobar</button>` : ''}
+            <button class="btn-mini editar" onclick="verInformeCierreGuardado('${c.turno_id}')">🖨️ Ver informe</button>
+          </div>
+        </div>`;
+      }).join('');
+    } catch { cont.innerHTML = '<div class="cargando">No se pudo cargar el historial de cierres.</div>'; }
+    actualizarBadgesPendientes();
+  }
+
+  // ---- La administradora recibe el efectivo, lo cuenta y APRUEBA el cuadre desde el sistema ----
+  let aprobarCierreActual = null;
+
+  function abrirAprobarCierre(turnoId) {
+    const c = cierresCajaCache.find(x => x.turno_id === turnoId);
+    if (!c) return;
+    aprobarCierreActual = c;
+    ocultarMensaje('mensajeAprobarCierre');
+    document.getElementById('aprobarEfectivoRecibido').value = '';
+    document.getElementById('aprobarObservacion').value = '';
+    document.getElementById('aprobarDiferencia').innerHTML = '';
+    document.getElementById('aprobarResumen').innerHTML = `
+      <div><strong>${escaparHtml(c.cajera || '')}</strong> envió el cierre del ${new Date(c.fecha).toLocaleDateString('es-CO', { day: 'numeric', month: 'long', timeZone: 'America/Bogota' })} y lo firmó en el sistema.</div>
+      <div class="resumen-fila"><span>Efectivo que dice haber entregado</span><strong>${formatearMoneda(c.entregado)}</strong></div>
+      <div class="resumen-fila"><span>Base que quedó en la caja</span><strong>${formatearMoneda(c.base_dejada)}</strong></div>
+      <div class="resumen-fila"><span>Recibido por bancos (Nequi)</span><strong>${formatearMoneda(c.bancos_nequi)}</strong></div>
+      ${Number(c.diferencia) !== 0 || Number(c.diferencia_entrega) !== 0 ? `<div style="color:var(--rojo-error);font-size:12px;">⚠️ La cajera reportó diferencia${c.observacion ? ': ' + escaparHtml(c.observacion) : ''}</div>` : ''}
+      ${Number(c.ventas_sin_factura) ? `<div style="color:var(--rojo-error);font-size:12px;">⚠️ ${c.ventas_sin_factura} venta(s) todavía sin factura electrónica.</div>` : ''}`;
+    document.getElementById('panelAprobarCierre').classList.remove('oculto');
+    document.getElementById('panelAprobarCierre').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  function actualizarDiferenciaAprobar() {
+    const c = aprobarCierreActual;
+    const campo = document.getElementById('aprobarEfectivoRecibido').value;
+    const el = document.getElementById('aprobarDiferencia');
+    if (!c || campo === '') { el.innerHTML = ''; return; }
+    const dif = Number(campo) - Number(c.entregado);
+    el.innerHTML = dif === 0 ? '<div style="padding:8px 10px;border-radius:8px;background:#e6f4ea;color:#1e7e34;font-weight:700;">✅ Coincide con lo entregado</div>'
+      : `<div style="padding:8px 10px;border-radius:8px;background:#fdecea;color:var(--rojo-error);font-weight:700;">⚠️ ${dif > 0 ? 'Recibiste ' + formatearMoneda(dif) + ' de más' : 'Faltan ' + formatearMoneda(-dif)} frente a lo entregado: escribe la observación.</div>`;
+    document.getElementById('aprobarEtiquetaObs').innerHTML = dif !== 0 ? 'Observación <strong style="color:var(--rojo-error);">(obligatoria: hay diferencia)</strong>' : 'Observación <span style="font-size:10px;opacity:.6;">(opcional)</span>';
+  }
+
+  async function aprobarCierreCaja() {
+    const c = aprobarCierreActual;
+    if (!c) return;
+    ocultarMensaje('mensajeAprobarCierre');
+    const campo = document.getElementById('aprobarEfectivoRecibido').value;
+    const recibido = Number(campo);
+    const obs = document.getElementById('aprobarObservacion').value.trim();
+    if (campo === '' || isNaN(recibido) || recibido < 0) { mostrarMensaje('mensajeAprobarCierre', 'Cuenta el efectivo que te entregaron y escribe el monto exacto.', 'error'); return; }
+    if (recibido !== Number(c.entregado) && !obs) { mostrarMensaje('mensajeAprobarCierre', 'Lo que contaste no coincide con lo entregado: escribe la observación de por qué.', 'error'); return; }
+    const ok = await pedirConfirmacionModal(`¿Apruebas el cuadre de caja de ${c.cajera || 'la cajera'}? Quedará registrado que recibiste y contaste ${formatearMoneda(recibido)}.`, 'Sí, aprobar');
+    if (!ok) return;
+    const { error } = await supabaseClient.rpc('fn_cierre_caja_aprobar', { p_turno_id: c.turno_id, p_efectivo_recibido: recibido, p_observacion: obs || null });
+    if (error) { mostrarMensaje('mensajeAprobarCierre', error.message, 'error'); return; }
+    mostrarMensaje('mensajeAprobarCierre', '✅ Cuadre de caja aprobado. Quedó registrado en el sistema con tu nombre y la hora.', 'exito');
+    aprobarCierreActual = null;
+    document.getElementById('panelAprobarCierre').classList.add('oculto');
+    await cargarCierresCaja();
+  }
+
   async function cerrarTurno() {
     if (!turnoActivoActual || !turnoActivoActual.id) {
       mostrarMensaje('mensajeCerrarTurno', 'No se encontró un turno activo. Vuelve a la pantalla de turno e intenta de nuevo.', 'error');
@@ -7516,9 +8040,19 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
     const observaciones = document.getElementById('inputObservaciones').value.trim();
     ocultarMensaje('mensajeCerrarTurno');
 
-    if (isNaN(montoDeclarado) || montoDeclarado < 0) {
+    if (document.getElementById('inputMontoDeclarado').value === '' || isNaN(montoDeclarado) || montoDeclarado < 0) {
       mostrarMensaje('mensajeCerrarTurno', 'Escribe el monto exacto que contaste en efectivo.', 'error');
       return;
+    }
+
+    let acta = null;
+    if (!cierreSinInforme) {
+      const v = valoresCierre();
+      if (isNaN(v.base) || v.base < 0 || isNaN(v.entregado) || v.entregado < 0) { mostrarMensaje('mensajeCerrarTurno', 'Escribe la base que queda y el efectivo que entregas.', 'error'); return; }
+      const dif = montoDeclarado - Number(cierreInforme.efectivo.debe_tener);
+      const difEnt = montoDeclarado - (v.entregado + v.base);
+      if ((dif !== 0 || difEnt !== 0) && !observaciones) { mostrarMensaje('mensajeCerrarTurno', 'Hay una diferencia: escribe en Observaciones por qué.', 'error'); return; }
+      acta = { contado: montoDeclarado, base: v.base, entregado: v.entregado };
     }
 
     try {
@@ -7528,16 +8062,29 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
 
     const btn = document.getElementById('btnCerrarTurno');
     btn.disabled = true;
-    btn.textContent = 'Cerrando turno...';
+    btn.textContent = 'Enviando el cierre...';
 
     try {
+      // 1) Se guarda el cierre ANTES de cerrar el turno (queda firmado en el sistema con el nombre de la cajera y pendiente de aprobación).
+      //    Si algo falla, el turno sigue abierto y se puede repetir sin perder nada.
+      if (acta) {
+        const { error: errorActa } = await supabaseClient.rpc('fn_cierre_caja_enviar', {
+          p_turno_id: turnoActivoActual.id, p_efectivo_contado: acta.contado, p_base_dejada: acta.base,
+          p_efectivo_entregado: acta.entregado, p_observacion: observaciones || null
+        });
+        if (errorActa) throw new Error('No se pudo guardar el cierre: ' + errorActa.message);
+      }
+      const notaEntrega = acta ? `Entregó ${formatearMoneda(acta.entregado)}; base ${formatearMoneda(acta.base)}; pendiente de aprobación en el sistema.` : '';
+      const observacionesCierre = [observaciones, notaEntrega].filter(Boolean).join(' | ') || null;
+
+      // 2) El Worker cierra el turno.
       const resp = await fetch(WORKER_URL + '/api/pos/turnos/cerrar', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + sesionActual.token },
         body: JSON.stringify({
           turno_id: turnoActivoActual.id,
           monto_declarado_cierre: montoDeclarado,
-          observaciones: observaciones || null
+          observaciones: observacionesCierre
         })
       });
 
@@ -7551,16 +8098,33 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
       mostrarResumenCierre(datos);
       turnoActivoActual = null;
 
+      // 3) Informe final firmado en el sistema + aviso para el cierre de sesión automático (lo escucha el módulo de inactividad).
+      let cajeraNombre = null;
+      if (acta) {
+        try {
+          const { data: guardado } = await supabaseClient.rpc('fn_cierre_caja_obtener', { p_turno_id: turnoIdCerrado });
+          if (guardado) {
+            cajeraNombre = guardado.cajera_nombre;
+            cierreGuardadoParaImprimir = { informe: guardado.informe, acta: guardado };
+            document.getElementById('cierreEnviado').innerHTML = `
+              <div style="padding:10px 12px;border-radius:10px;background:#e6f4ea;color:#1e7e34;font-size:13px;margin-bottom:10px;">✅ <strong>Cierre enviado y firmado en el sistema</strong> por ${escaparHtml(guardado.cajera_nombre)}. Sara o Jennifer lo reciben, cuentan el efectivo y aprueban el cuadre.</div>
+              <button class="btn-principal" onclick="imprimirInformeCierre(cierreGuardadoParaImprimir)">🖨️ Ver / imprimir el informe del cierre</button>`;
+          }
+        } catch { /* el informe se puede ver luego desde Reportes de turno */ }
+      }
+      window.dispatchEvent(new CustomEvent('lanarosa:turno-cerrado', { detail: { turno_id: turnoIdCerrado, cajera: cajeraNombre } }));
+
       // Arqueo detallado (Tienda física vs. WhatsApp/redes, efectivo vs. otros
       // medios, base) — solo lo ve la administradora.
       if (rolActual === 'administrador') {
         await mostrarArqueoDetallado(turnoIdCerrado);
       }
+      programarCierreSesionTrasTurno();
     } catch (err) {
       mostrarMensaje('mensajeCerrarTurno', err.message, 'error');
     } finally {
-      btn.disabled = false;
-      btn.textContent = 'Confirmar cierre';
+      btn.textContent = 'Enviar cierre de caja';
+      if (turnoActivoActual) actualizarBotonCierre(); else btn.disabled = true; // ya cerrado: no se puede cerrar dos veces
     }
   }
 
@@ -7890,6 +8454,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
       sesionActual = { token: data.session.access_token, userId: data.session.user.id, email: data.session.user.email };
       if (venia) mostrarPantalla('pantallaCargando'); // se quita «Ingresando…» sin que se vea la entrada
       document.documentElement.classList.remove('regreso-google');
+      restaurarBloqueoSiCorresponde(); // si estaba bloqueada, vuelve a quedar tapada desde el primer instante
       await obtenerRolUsuario();
       await despuesDeLogin();
     } else if (venia) {
@@ -9198,7 +9763,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
       </div>
 
       ${v.esPedido && politicaAnticiposCache ? `<div style="margin-top:8px;padding-top:8px;border-top:1px dashed #ccc;font-size:10.5px;color:#888;text-align:left;white-space:pre-line;"><strong>Anticipos y cancelación de pedidos personalizados</strong>\n${escaparHtml(politicaAnticiposCache)}</div>` : ''}
-      ${politicaCambiosCache ? `
+      ${/* La política de cambios NO va en el recibo de anticipo de un pedido (solo acompaña la factura / la venta final) */ politicaCambiosCache && !v.esPedido ? `
         <div style="margin-top:8px;padding-top:8px;border-top:1px dashed #ccc;font-size:10.5px;color:#888;text-align:left;white-space:pre-line;">
           🔄 ${escaparHtml(politicaCambiosCache)}
         </div>
@@ -14980,6 +15545,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
   const etiquetaNovedadTurno = { cuadrado: '✅ Cuadrada', sobrante: '🔺 Sobrante', faltante: '🔻 Faltante' };
 
   async function cargarReportesTurno() {
+    cargarCierresCaja();
     const contenedor = document.getElementById('listaReportesTurno');
     contenedor.innerHTML = '<div class="cargando">Cargando reportes...</div>';
 
@@ -16163,6 +16729,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
     { clave: 'nav-clientes-dir', etiqueta: '　　Clientes' },
     { clave: 'nav-cotizaciones', etiqueta: '　　Cotizaciones' },
     { clave: 'nav-turno', etiqueta: '　　Turno de caja' },
+    { clave: 'nav-cierres-caja', etiqueta: '　　Cierres de caja' },
     { clave: 'nav-ventas', etiqueta: '　　Registrar venta' },
     { clave: 'nav-historial', etiqueta: '　　Historial de ventas' },
     { clave: 'nav-pedidos-canal', etiqueta: '　　Pedidos Web/Redes' },
@@ -17298,7 +17865,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
   // ============================================================
   const ACT_TAM = 25;
   let actPagina = 0, actTotal = 0;
-  const ACT_ACCION = { ingresar: ['🔓', 'Ingresó'], salir: ['🚪', 'Salió'], crear: ['➕', 'Creó'], editar: ['✏️', 'Editó'], anular: ['🚫', 'Anuló'], borrar: ['🗑️', 'Borró'], aprobar: ['✅', 'Aprobó'], exportar: ['📥', 'Exportó'] };
+  const ACT_ACCION = { ingresar: ['🔓', 'Ingresó'], salir: ['🚪', 'Salió'], crear: ['➕', 'Creó'], editar: ['✏️', 'Editó'], anular: ['🚫', 'Anuló'], borrar: ['🗑️', 'Borró'], aprobar: ['✅', 'Aprobó'], exportar: ['📥', 'Exportó'], bloquear: ['🔒', 'Bloqueó la pantalla'], desbloquear: ['🔓', 'Desbloqueó la pantalla'] };
   const fechaHoraBogota = (iso) => new Date(iso).toLocaleString('es-CO', { timeZone: 'America/Bogota', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit' });
   const diaHoyBogota = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Bogota' });
 
@@ -18537,6 +19104,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
     ocultarMensaje('mensajeMiPassword');
 
     document.getElementById('miPerfilCorreo').value = sesionActual.email || '';
+    cargarMiFirma();
     document.getElementById('miPerfilPasswordActual').value = '';
     document.getElementById('miPerfilPasswordNueva').value = '';
 
@@ -22350,7 +22918,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
         Este documento es un comprobante de pago. La factura electrónica la envía la DIAN por separado.
       </div>
       ${recibo.tipo_pago === 'anticipo' && politicaAnticiposCache ? `<div style="margin-top:8px;padding-top:8px;border-top:1px dashed #ccc;font-size:10.5px;color:#888;text-align:left;white-space:pre-line;"><strong>Anticipos y cancelación de pedidos personalizados</strong>\n${escaparHtml(politicaAnticiposCache)}</div>` : ''}
-      ${politicaCambiosCache ? `<div style="margin-top:8px;padding-top:8px;border-top:1px dashed #ccc;font-size:10.5px;color:#888;text-align:left;white-space:pre-line;">🔄 ${escaparHtml(politicaCambiosCache)}</div>` : ''}
+      ${/* La política de cambios NO va en el recibo de anticipo (solo en el de saldo/pago completo) */ politicaCambiosCache && recibo.tipo_pago !== 'anticipo' ? `<div style="margin-top:8px;padding-top:8px;border-top:1px dashed #ccc;font-size:10.5px;color:#888;text-align:left;white-space:pre-line;">🔄 ${escaparHtml(politicaCambiosCache)}</div>` : ''}
     `;
   }
 
@@ -24637,6 +25205,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
       },
       options: {
         responsive: true,
+        maintainAspectRatio: false, // el alto lo manda el recuadro de 300 px, no el ancho de la pantalla
         plugins: { legend: { position: 'bottom', labels: { font: { family: 'Poppins', size: 11 } } } },
         scales: { y: { ticks: { callback: (v) => '$' + (v / 1000).toLocaleString('es-CO') + 'k' } } },
       },
@@ -24682,6 +25251,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
       },
       options: {
         responsive: true,
+        maintainAspectRatio: false,
         plugins: { legend: { position: 'bottom', labels: { font: { family: 'Poppins', size: 11 } } } },
       },
     });
@@ -24836,9 +25406,9 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
     const cm = Number(document.getElementById('ctzTamano').value) || 0;
     const an = Number(document.getElementById('ctzAncho').value) || 0;
     const medida = cm && an ? ` (${cm} cm de alto × ${an} cm de ancho)` : cm ? ` (${cm} cm de alto)` : an ? ` (${an} cm de ancho)` : '';
-    carritoCotizacion.push({ descripcion: desc + medida, cantidad: ctzUltimo.cant, precio_unitario: ctzUltimo.precio });
-    if (ctzUltimo.bolsa) carritoCotizacion.push({ descripcion: ctzUltimo.bolsa === 2000 ? 'Bolsa de tela' : 'Bolsa de papel', cantidad: 1, precio_unitario: ctzUltimo.bolsa });
-    if (ctzUltimo.envio) carritoCotizacion.push({ descripcion: 'Envío', cantidad: 1, precio_unitario: ctzUltimo.envio });
+    empujarItemCotizacion({ descripcion: desc + medida, cantidad: ctzUltimo.cant, precio_unitario: ctzUltimo.precio }, { inventario_item_id: null, bajo_pedido: true });
+    if (ctzUltimo.bolsa) empujarItemCotizacion({ descripcion: ctzUltimo.bolsa === 2000 ? 'Bolsa de tela' : 'Bolsa de papel', cantidad: 1, precio_unitario: ctzUltimo.bolsa }, { inventario_item_id: null, bajo_pedido: false });
+    if (ctzUltimo.envio) empujarItemCotizacion({ descripcion: 'Envío', cantidad: 1, precio_unitario: ctzUltimo.envio }, { inventario_item_id: null, bajo_pedido: false });
     renderizarItemsCotizacion();
     document.getElementById('listaItemsCotizacion').scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
@@ -24905,12 +25475,38 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
   }
 
   let carritoCotizacion = [];
+  let cotItemsMeta = []; // en paralelo a carritoCotizacion: { inventario_item_id, bajo_pedido }
   let filtroCotizacionesActual = '';
+  let modoItemCotizacion = 'inventario'; // 'inventario' | 'libre'
+  let catalogoCotizacion = []; // productos DISPONIBLES (existencias > 0) del inventario de la TIENDA (nunca el del Taller)
+  let productoCotizacionElegido = null;
+  let textosCotizacion = null;
+
+  // Textos del PDF por defecto (la administradora los edita en Cotizaciones → ⚙️ Textos del PDF).
+  const TEXTOS_COTIZACION_POR_DEFECTO = {
+    garantia: 'Los productos cuentan con garantía de fábrica por defectos de fabricación.',
+    formas_pago: 'Efectivo.\nNequi o Bre-B a la llave 320 507 2801, a nombre de LANA ROSA CROCHET.\nTransferencia a la cuenta de Nequi 320 507 2801.\nTarjeta o Wompi.\nPedidos personalizados: anticipo del 50 % para iniciar.',
+    tiempos_entrega: 'Producto disponible: se despacha el siguiente día hábil.\nProducto bajo pedido o personalizado: 8 días hábiles de elaboración y se despacha el siguiente día hábil.\nA esto se suma el tiempo de la transportadora.',
+    correo_empresa: 'ventas@lanarosacrochet.com'
+  };
+  const FIRMA_POR_DEFECTO = { nombre: 'Sara Loaiza Muñoz', cargo: 'Propietaria', imagen: null };
+
+  function empujarItemCotizacion(item, meta) {
+    carritoCotizacion.push(item);
+    cotItemsMeta.push(meta || { inventario_item_id: null, bajo_pedido: true });
+  }
+
+  function limpiarSolicitanteCotizacion() {
+    ['cotSolNumDoc', 'cotSolDireccion', 'cotSolCiudad', 'cotSolCorreo'].forEach(id => { document.getElementById(id).value = ''; });
+    document.getElementById('cotSolTipoDoc').value = 'CC';
+    document.getElementById('cotSolAcepta').checked = false;
+  }
 
   async function mostrarPantallaCotizaciones() {
     cargarCotizador();
     mostrarPantalla('pantallaCotizaciones');
     carritoCotizacion = [];
+    cotItemsMeta = [];
     renderizarItemsCotizacion();
     document.getElementById('cotClienteNombre').value = '';
     document.getElementById('cotClienteTelefono').value = '';
@@ -24920,9 +25516,14 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
     document.getElementById('buscarCotizacion').value = '';
     document.getElementById('cotInformeDesde').value = '';
     document.getElementById('cotInformeHasta').value = '';
+    limpiarSolicitanteCotizacion();
+    cambiarModoItemCotizacion('inventario');
     const en15dias = new Date(Date.now() + 15 * 86400000);
     document.getElementById('cotFechaVencimiento').value = en15dias.toISOString().slice(0, 10);
     ocultarMensaje('mensajeCotizacion');
+    document.getElementById('cotTextosConfig').classList.toggle('oculto', rolActual !== 'administrador');
+    cargarCatalogoCotizacion();
+    cargarTextosCotizacion();
 
     const respClientes = await fetch(WORKER_URL + '/api/pos/terceros?tipo=cliente', { headers: { Authorization: 'Bearer ' + sesionActual.token } });
     if (respClientes.ok) {
@@ -24934,45 +25535,261 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
     await cargarCotizaciones();
   }
 
-  function alSeleccionarClienteCotizacion() {
+  // Cliente registrado: se llenan solos los datos de quien solicita. Prospecto nuevo: se escriben (con la casilla de autorización).
+  async function alSeleccionarClienteCotizacion() {
     const select = document.getElementById('cotClienteExistente');
     const esExistente = !!select.value;
     document.getElementById('bloqueClienteLibreCotizacion').classList.toggle('oculto', esExistente);
-    if (esExistente) {
-      const telefono = select.options[select.selectedIndex].getAttribute('data-telefono');
-      document.getElementById('cotClienteTelefono').value = telefono || '';
-    }
+    limpiarSolicitanteCotizacion();
+    if (!esExistente) return;
+    const telefono = select.options[select.selectedIndex].getAttribute('data-telefono');
+    document.getElementById('cotClienteTelefono').value = telefono || '';
+    try {
+      const { data } = await supabaseClient.from('terceros')
+        .select('tipo_documento, numero_documento, direccion, ciudad, email, acepta_tratamiento_datos')
+        .eq('id', select.value).single();
+      if (data && select.value) {
+        document.getElementById('cotSolTipoDoc').value = ['CC', 'NIT', 'CE', 'PA', 'TI'].includes(data.tipo_documento) ? data.tipo_documento : 'CC';
+        document.getElementById('cotSolNumDoc').value = data.numero_documento || '';
+        document.getElementById('cotSolDireccion').value = data.direccion || '';
+        document.getElementById('cotSolCiudad').value = data.ciudad || '';
+        document.getElementById('cotSolCorreo').value = data.email || '';
+        document.getElementById('cotSolAcepta').checked = !!data.acepta_tratamiento_datos;
+      }
+    } catch { /* sin conexión: se escriben a mano */ }
+  }
+
+  // ---- Productos del inventario de la TIENDA (solo disponibles) ----
+  async function cargarCatalogoCotizacion() {
+    try {
+      let tiendaId = centroCostoTiendaId;
+      if (!tiendaId) {
+        const { data: cc } = await supabaseClient.from('centros_costo').select('id').eq('codigo', '01').single();
+        tiendaId = cc ? cc.id : null;
+      }
+      if (!tiendaId) { catalogoCotizacion = []; return; }
+      const { data, error } = await supabaseClient.from('inventario_items')
+        .select('id, nombre, sku, stock_actual, precio_venta')
+        .eq('activo', true).eq('centro_costo_id', tiendaId).gt('stock_actual', 0)
+        .order('nombre', { ascending: true });
+      catalogoCotizacion = error ? [] : (data || []).map(i => ({ id: i.id, nombre: i.nombre, sku: i.sku || '', stock: Number(i.stock_actual), precio: Number(i.precio_venta) || 0 }));
+    } catch { catalogoCotizacion = []; }
+  }
+
+  function cambiarModoItemCotizacion(modo) {
+    modoItemCotizacion = modo;
+    productoCotizacionElegido = null;
+    document.getElementById('cotModoInventario').classList.toggle('activo', modo === 'inventario');
+    document.getElementById('cotModoLibre').classList.toggle('activo', modo === 'libre');
+    document.getElementById('cotBloqueBuscarProducto').classList.toggle('oculto', modo !== 'inventario');
+    document.getElementById('cotAyudaItemLibre').classList.toggle('oculto', modo !== 'libre');
+    document.getElementById('cotBuscarProducto').value = '';
+    document.getElementById('cotResultadosProducto').innerHTML = '';
+    document.getElementById('cotProductoElegido').classList.add('oculto');
+    document.getElementById('cotNuevoItemDesc').value = '';
+    document.getElementById('cotNuevoItemCant').value = '1';
+    document.getElementById('cotNuevoItemCant').removeAttribute('max');
+    document.getElementById('cotNuevoItemPrecio').value = '';
+  }
+
+  function buscarProductoCotizacion() {
+    const t = document.getElementById('cotBuscarProducto').value.trim().toLowerCase();
+    const cont = document.getElementById('cotResultadosProducto');
+    if (!t) { cont.innerHTML = ''; return; }
+    const res = catalogoCotizacion.filter(p => p.nombre.toLowerCase().includes(t) || p.sku.toLowerCase().includes(t)).slice(0, 8);
+    cont.innerHTML = res.length
+      ? res.map(p => `
+          <div onclick="elegirProductoCotizacion('${p.id}')" style="display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 10px;border:1px solid var(--gris-borde);border-radius:8px;margin-bottom:4px;cursor:pointer;font-size:12.5px;">
+            <span style="min-width:0;"><strong>${escaparHtml(p.nombre)}</strong>${p.sku ? ` <span style="opacity:.6;">· ${escaparHtml(p.sku)}</span>` : ''}</span>
+            <span style="text-align:right;white-space:nowrap;">${p.precio ? formatearMoneda(p.precio) : 'sin precio'}<br><span style="font-size:11px;opacity:.7;">${p.stock} disponible${p.stock === 1 ? '' : 's'}</span></span>
+          </div>`).join('')
+      : '<div style="font-size:12px;opacity:.7;">No hay productos <strong>disponibles</strong> con ese nombre o código. Si es personalizado o bajo pedido, usa «Ítem libre».</div>';
+  }
+
+  function elegirProductoCotizacion(id) {
+    const p = catalogoCotizacion.find(x => x.id === id);
+    if (!p) return;
+    productoCotizacionElegido = p;
+    document.getElementById('cotNuevoItemDesc').value = p.nombre;
+    document.getElementById('cotNuevoItemPrecio').value = p.precio || '';
+    document.getElementById('cotNuevoItemCant').value = '1';
+    document.getElementById('cotNuevoItemCant').max = String(p.stock);
+    document.getElementById('cotResultadosProducto').innerHTML = '';
+    document.getElementById('cotBuscarProducto').value = '';
+    const el = document.getElementById('cotProductoElegido');
+    el.classList.remove('oculto');
+    el.innerHTML = `📦 Elegido: <strong>${escaparHtml(p.nombre)}</strong> · ${p.stock} disponible${p.stock === 1 ? '' : 's'}${p.precio ? '' : ' · <strong style="color:var(--rojo-error);">sin precio de venta: escríbelo</strong>'}`;
   }
 
   function agregarItemCotizacion() {
     const desc = document.getElementById('cotNuevoItemDesc').value.trim();
-    const cant = Number(document.getElementById('cotNuevoItemCant').value) || 1;
+    const cant = Math.max(1, Math.round(Number(document.getElementById('cotNuevoItemCant').value) || 1));
     const precio = Number(document.getElementById('cotNuevoItemPrecio').value);
+    let meta = { inventario_item_id: null, bajo_pedido: true };
+
+    if (modoItemCotizacion === 'inventario') {
+      const p = productoCotizacionElegido;
+      if (!p) { mostrarMensaje('mensajeCotizacion', 'Busca y elige un producto disponible de la lista, o usa «Ítem libre / bajo pedido».', 'error'); return; }
+      const yaCotizado = carritoCotizacion.reduce((a, i, idx) => a + (cotItemsMeta[idx] && cotItemsMeta[idx].inventario_item_id === p.id ? i.cantidad : 0), 0);
+      if (cant + yaCotizado > p.stock) {
+        mostrarMensaje('mensajeCotizacion', `Solo hay ${p.stock} disponible${p.stock === 1 ? '' : 's'} de «${p.nombre}»${yaCotizado ? ` (ya cotizaste ${yaCotizado})` : ''}. Para más unidades usa «Ítem libre / bajo pedido».`, 'error');
+        return;
+      }
+      meta = { inventario_item_id: p.id, bajo_pedido: false };
+    }
     if (!desc) { mostrarMensaje('mensajeCotizacion', 'Escribe la descripción del ítem.', 'error'); return; }
     if (!precio || precio <= 0) { mostrarMensaje('mensajeCotizacion', 'Escribe un precio válido.', 'error'); return; }
 
-    carritoCotizacion.push({ descripcion: desc, cantidad: cant, precio_unitario: precio });
-    document.getElementById('cotNuevoItemDesc').value = '';
-    document.getElementById('cotNuevoItemCant').value = '1';
-    document.getElementById('cotNuevoItemPrecio').value = '';
+    ocultarMensaje('mensajeCotizacion');
+    empujarItemCotizacion({ descripcion: desc, cantidad: cant, precio_unitario: precio }, meta);
+    cambiarModoItemCotizacion(modoItemCotizacion);
     renderizarItemsCotizacion();
   }
 
   function quitarItemCotizacion(indice) {
     carritoCotizacion.splice(indice, 1);
+    cotItemsMeta.splice(indice, 1);
     renderizarItemsCotizacion();
   }
 
   function renderizarItemsCotizacion() {
     const cont = document.getElementById('listaItemsCotizacion');
     cont.innerHTML = carritoCotizacion.length === 0 ? '<div style="font-size:12px;opacity:0.6;">Sin ítems todavía.</div>' :
-      carritoCotizacion.map((i, idx) => `
-        <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #f4eef2;font-size:12.5px;">
-          <span>${i.cantidad} × ${escaparHtml(i.descripcion)}</span>
-          <span>${formatearMoneda(i.cantidad * i.precio_unitario)} <button type="button" class="btn-mini desactivar" onclick="quitarItemCotizacion(${idx})">✕</button></span>
-        </div>
-      `).join('');
+      carritoCotizacion.map((i, idx) => {
+        const m = cotItemsMeta[idx] || {};
+        const etiqueta = m.inventario_item_id ? '<span style="font-size:10.5px;background:#e6f4ea;color:#1e7e34;border-radius:6px;padding:1px 6px;margin-left:4px;">disponible</span>'
+          : m.bajo_pedido ? '<span style="font-size:10.5px;background:#fdf1de;color:#a05a00;border-radius:6px;padding:1px 6px;margin-left:4px;">bajo pedido</span>' : '';
+        return `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #f4eef2;font-size:12.5px;">
+          <span>${i.cantidad} × ${escaparHtml(i.descripcion)}${etiqueta}</span>
+          <span style="white-space:nowrap;">${formatearMoneda(i.cantidad * i.precio_unitario)} <button type="button" class="btn-mini desactivar" onclick="quitarItemCotizacion(${idx})">✕</button></span>
+        </div>`;
+      }).join('');
     actualizarTotalCotizacion();
+  }
+
+  // ---- Textos del PDF (garantía, formas de pago, tiempos de entrega, correo) ----
+  async function cargarTextosCotizacion() {
+    let t = null;
+    try {
+      const { data, error } = await supabaseClient.from('cotizacion_textos').select('garantia, formas_pago, tiempos_entrega, correo_empresa').eq('id', 1).maybeSingle();
+      if (!error && data) t = data;
+    } catch { /* sin conexión o tabla aún no instalada: se usan los textos por defecto */ }
+    textosCotizacion = { ...TEXTOS_COTIZACION_POR_DEFECTO, ...(t || {}) };
+    const poner = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
+    poner('cotTxtGarantia', textosCotizacion.garantia);
+    poner('cotTxtFormasPago', textosCotizacion.formas_pago);
+    poner('cotTxtTiempos', textosCotizacion.tiempos_entrega);
+    poner('cotTxtCorreo', textosCotizacion.correo_empresa);
+    return textosCotizacion;
+  }
+
+  async function guardarTextosCotizacion() {
+    ocultarMensaje('mensajeTextosCotizacion');
+    const garantia = document.getElementById('cotTxtGarantia').value.trim();
+    const formas = document.getElementById('cotTxtFormasPago').value.trim();
+    const tiempos = document.getElementById('cotTxtTiempos').value.trim();
+    const correo = document.getElementById('cotTxtCorreo').value.trim();
+    if (!garantia || !formas || !tiempos) { mostrarMensaje('mensajeTextosCotizacion', 'La garantía, las formas de pago y los tiempos de entrega no pueden quedar vacíos.', 'error'); return; }
+    if (correo && !/^\S+@\S+\.\S+$/.test(correo)) { mostrarMensaje('mensajeTextosCotizacion', 'El correo no parece válido.', 'error'); return; }
+    const { error } = await supabaseClient.from('cotizacion_textos').upsert({ id: 1, garantia, formas_pago: formas, tiempos_entrega: tiempos, correo_empresa: correo || null, updated_at: new Date().toISOString(), updated_por: sesionActual.userId });
+    if (error) { mostrarMensaje('mensajeTextosCotizacion', 'No se pudo guardar: ' + error.message, 'error'); return; }
+    textosCotizacion = { garantia, formas_pago: formas, tiempos_entrega: tiempos, correo_empresa: correo };
+    mostrarMensaje('mensajeTextosCotizacion', '✅ Guardado. Las cotizaciones que imprimas desde ahora usan estos textos.', 'exito');
+  }
+
+  // ---- Firma de cada usuaria (Mi perfil) ----
+  let miFirmaImagen = null;
+  const FIRMA_IMAGEN_VALIDA = /^data:image\/(png|jpeg|jpg);base64,[A-Za-z0-9+\/=]+$/;
+
+  function pintarVistaFirma() {
+    const cont = document.getElementById('miFirmaVista');
+    if (!cont) return;
+    cont.innerHTML = miFirmaImagen && FIRMA_IMAGEN_VALIDA.test(miFirmaImagen)
+      ? `<img src="${miFirmaImagen}" alt="Mi firma" style="max-width:100%;max-height:90px;border:1px dashed #ccc;border-radius:6px;padding:4px;background:#fff;">`
+      : '<div style="font-size:12px;opacity:.6;">Sin imagen: saldrá la línea de firma con tu nombre y cargo.</div>';
+  }
+
+  async function cargarMiFirma() {
+    miFirmaImagen = null;
+    document.getElementById('miFirmaNombre').value = '';
+    document.getElementById('miFirmaCargo').value = '';
+    ocultarMensaje('mensajeMiFirma');
+    try {
+      const { data } = await supabaseClient.from('usuarios_firma').select('nombre, cargo, firma_imagen').eq('user_id', sesionActual.userId).maybeSingle();
+      if (data) {
+        document.getElementById('miFirmaNombre').value = data.nombre || '';
+        document.getElementById('miFirmaCargo').value = data.cargo || '';
+        miFirmaImagen = data.firma_imagen || null;
+      }
+    } catch { /* sin conexión */ }
+    pintarVistaFirma();
+  }
+
+  function alElegirImagenFirma(input) {
+    const archivo = input.files && input.files[0];
+    if (!archivo) return;
+    if (!/^image\/(png|jpeg)$/.test(archivo.type)) { mostrarMensaje('mensajeMiFirma', 'Usa una imagen PNG o JPG.', 'error'); input.value = ''; return; }
+    const lector = new FileReader();
+    lector.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        // Se reduce (máx. 500×180) para que pese poco y se vea nítida en el PDF.
+        const escala = Math.min(1, 500 / img.width, 180 / img.height);
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(img.width * escala));
+        canvas.height = Math.max(1, Math.round(img.height * escala));
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        let url = canvas.toDataURL('image/png');
+        if (url.length > 300000) url = canvas.toDataURL('image/jpeg', 0.85);
+        if (url.length > 390000) { mostrarMensaje('mensajeMiFirma', 'La imagen es muy pesada. Usa una más sencilla.', 'error'); return; }
+        miFirmaImagen = url;
+        ocultarMensaje('mensajeMiFirma');
+        pintarVistaFirma();
+      };
+      img.onerror = () => mostrarMensaje('mensajeMiFirma', 'No se pudo leer la imagen.', 'error');
+      img.src = lector.result;
+    };
+    lector.readAsDataURL(archivo);
+  }
+
+  function quitarMiFirmaImagen() {
+    miFirmaImagen = null;
+    document.getElementById('miFirmaArchivo').value = '';
+    pintarVistaFirma();
+  }
+
+  async function guardarMiFirma() {
+    ocultarMensaje('mensajeMiFirma');
+    const nombre = document.getElementById('miFirmaNombre').value.trim();
+    const cargo = document.getElementById('miFirmaCargo').value.trim();
+    const { error } = await supabaseClient.from('usuarios_firma').upsert({ user_id: sesionActual.userId, nombre: nombre || null, cargo: cargo || null, firma_imagen: miFirmaImagen, updated_at: new Date().toISOString() });
+    if (error) { mostrarMensaje('mensajeMiFirma', 'No se pudo guardar: ' + error.message, 'error'); return; }
+    mostrarMensaje('mensajeMiFirma', '✅ Firma guardada. Saldrá en las cotizaciones que crees desde ahora.', 'exito');
+  }
+
+  // Firma de quien crea la cotización: SU nombre, cargo e imagen (Mi perfil → Mi firma). Si no ha configurado su firma,
+  // se usa su nombre del perfil y su cargo según su rol; solo si no hay nada se usa Sara Loaiza Muñoz, propietaria.
+  async function obtenerFirmaParaCotizar() {
+    let guardada = null, persona = null;
+    try {
+      const { data } = await supabaseClient.from('usuarios_firma').select('nombre, cargo, firma_imagen').eq('user_id', sesionActual.userId).maybeSingle();
+      guardada = data || null;
+    } catch { /* sin conexión */ }
+    try {
+      const { data } = await supabaseClient.from('usuarios_roles').select('nombre_completo, rol, es_jefe_departamento, centros_costo(nombre), roles_personalizados(nombre)').eq('user_id', sesionActual.userId).maybeSingle();
+      persona = data || null;
+    } catch { /* sin conexión */ }
+    const nombrePerfil = (persona && persona.nombre_completo) || (typeof miPropiaIdentidad !== 'undefined' && miPropiaIdentidad && miPropiaIdentidad.nombre) || '';
+    let cargoPerfil = '';
+    if (persona) {
+      cargoPerfil = (persona.roles_personalizados && persona.roles_personalizados.nombre)
+        || (persona.es_jefe_departamento && persona.centros_costo ? 'Líder de ' + persona.centros_costo.nombre : '')
+        || (persona.rol === 'administrador' ? 'Administradora' : persona.rol === 'cajero' ? 'Asistente de Tienda' : '');
+    }
+    const nombre = (guardada && guardada.nombre) || nombrePerfil;
+    if (!nombre) return { ...FIRMA_POR_DEFECTO, imagen: (guardada && guardada.firma_imagen) || null };
+    return { nombre, cargo: (guardada && guardada.cargo) || cargoPerfil || '', imagen: (guardada && guardada.firma_imagen) || null };
   }
 
   function cambiarTipoDescuentoCotizacion() {
@@ -25009,7 +25826,29 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
 
     if (!terceroId && !nombreLibre) { mostrarMensaje('mensajeCotizacion', 'Selecciona un cliente o escribe el nombre del prospecto.', 'error'); return; }
     if (carritoCotizacion.length === 0) { mostrarMensaje('mensajeCotizacion', 'Agrega al menos un ítem.', 'error'); return; }
-    if (!fechaVencimiento) { mostrarMensaje('mensajeCotizacion', 'Escribe hasta cuándo es válida.', 'error'); return; }
+    if (!fechaVencimiento) { mostrarMensaje('mensajeCotizacion', 'Escribe hasta cuándo es válido el precio.', 'error'); return; }
+
+    // Datos de quien solicita (los personales solo se guardan con la autorización de tratamiento de datos).
+    const selectCliente = document.getElementById('cotClienteExistente');
+    const solicitante = {
+      nombre: terceroId ? selectCliente.options[selectCliente.selectedIndex].textContent.trim() : nombreLibre,
+      telefono: telefonoLibre,
+      tipo_documento: document.getElementById('cotSolTipoDoc').value,
+      numero_documento: document.getElementById('cotSolNumDoc').value.trim(),
+      direccion: document.getElementById('cotSolDireccion').value.trim(),
+      ciudad: document.getElementById('cotSolCiudad').value.trim(),
+      correo: document.getElementById('cotSolCorreo').value.trim(),
+      acepta_tratamiento_datos: document.getElementById('cotSolAcepta').checked
+    };
+    const hayDatosPersonales = [solicitante.numero_documento, solicitante.direccion, solicitante.ciudad, solicitante.correo].some(Boolean);
+    if (hayDatosPersonales && !solicitante.acepta_tratamiento_datos) {
+      mostrarMensaje('mensajeCotizacion', 'Para guardar la identificación, dirección, ciudad o correo del cliente, marca la casilla de autorización de datos. Si no la autoriza, borra esos campos (se guardan solo nombre y teléfono).', 'error');
+      return;
+    }
+    if (solicitante.correo && !/^\S+@\S+\.\S+$/.test(solicitante.correo)) { mostrarMensaje('mensajeCotizacion', 'El correo del cliente no parece válido.', 'error'); return; }
+
+    const itemsMeta = carritoCotizacion.map((_, idx) => ({ indice: idx, inventario_item_id: (cotItemsMeta[idx] && cotItemsMeta[idx].inventario_item_id) || null, bajo_pedido: !!(cotItemsMeta[idx] && cotItemsMeta[idx].bajo_pedido) }));
+    const firma = await obtenerFirmaParaCotizar();
 
     const resp = await fetch(WORKER_URL + '/api/pos/cotizaciones', {
       method: 'POST',
@@ -25023,12 +25862,29 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
     const datos = await resp.json();
     if (!resp.ok) { mostrarMensaje('mensajeCotizacion', datos.error || 'No se pudo crear.', 'error'); return; }
 
-    mostrarMensaje('mensajeCotizacion', `✅ Cotización ${datos.cotizacion.consecutivo} creada.`, 'exito');
+    // Datos extra (quien solicita, firma, ítems del inventario / bajo pedido): se guardan aparte, porque el Worker no los conoce.
+    let avisoExtra = '';
+    try {
+      let cotizacionId = datos.cotizacion.id;
+      if (!cotizacionId) {
+        const { data: fila } = await supabaseClient.from('cotizaciones').select('id').eq('consecutivo', datos.cotizacion.consecutivo).single();
+        cotizacionId = fila ? fila.id : null;
+      }
+      if (!cotizacionId) throw new Error('no se encontró la cotización');
+      const { error: errorExtra } = await supabaseClient.rpc('fn_cotizacion_guardar_extra', { p_cotizacion_id: cotizacionId, p_solicitante: solicitante, p_firma: firma, p_items_meta: itemsMeta });
+      if (errorExtra) throw new Error(errorExtra.message);
+    } catch (e) {
+      avisoExtra = ` ⚠️ No se pudieron guardar los datos de quien solicita ni la firma (${e.message}); el PDF saldrá sin ellos.`;
+    }
+
+    mostrarMensaje('mensajeCotizacion', `✅ Cotización ${datos.cotizacion.consecutivo} creada.${avisoExtra}`, avisoExtra ? 'error' : 'exito');
     carritoCotizacion = [];
+    cotItemsMeta = [];
     renderizarItemsCotizacion();
     document.getElementById('cotClienteNombre').value = '';
     document.getElementById('cotClienteTelefono').value = '';
     document.getElementById('cotNotas').value = '';
+    limpiarSolicitanteCotizacion();
     await cargarCotizaciones();
   }
 
@@ -25120,7 +25976,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
     const nombreCliente = c.tercero ? c.tercero.nombre_completo : (c.cliente_nombre_libre || 'Cliente');
     const cuerpoItems = (c.items || []).map(i => `- ${i.descripcion} (x${i.cantidad}): ${formatearMoneda(i.cantidad * i.precio_unitario)}`).join('%0D%0A');
     const asunto = encodeURIComponent(`Cotización ${c.consecutivo} — Lana Rosa Crochet`);
-    const cuerpo = `Hola ${nombreCliente},%0D%0A%0D%0AAquí está el detalle de tu cotización ${c.consecutivo}:%0D%0A%0D%0A${cuerpoItems}%0D%0A%0D%0ATotal: ${encodeURIComponent(formatearMoneda(c.total))}%0D%0AVálida hasta: ${new Date(c.fecha_vencimiento + 'T00:00:00').toLocaleDateString('es-CO')}%0D%0A%0D%0A¡Gracias por tu interés! 🐑💕%0D%0ALana Rosa Crochet`;
+    const cuerpo = `Hola ${nombreCliente},%0D%0A%0D%0AAquí está el detalle de tu cotización ${c.consecutivo}:%0D%0A%0D%0A${cuerpoItems}%0D%0A%0D%0ATotal: ${encodeURIComponent(formatearMoneda(c.total))}%0D%0APrecio válido hasta: ${new Date(c.fecha_vencimiento + 'T00:00:00').toLocaleDateString('es-CO')}%0D%0A%0D%0A¡Gracias por tu interés! 🐑💕%0D%0ALana Rosa Crochet`;
     window.open(`mailto:${correo}?subject=${asunto}&body=${cuerpo}`, '_blank');
   }
 
@@ -25160,38 +26016,95 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
     const c = cotizacionesCache.find(x => x.id === id);
     if (!c) { mostrarMensaje('mensajeCotizaciones', 'No se encontró la cotización.', 'error'); return; }
 
-    const respEmpresa = await fetch(WORKER_URL + '/api/pos/config-empresa', { headers: { Authorization: 'Bearer ' + sesionActual.token } });
-    const empresa = respEmpresa.ok ? await respEmpresa.json() : {};
+    const obtenerEmpresa = async () => {
+      try {
+        const { data } = await supabaseClient.from('configuracion_empresa').select('razon_social, nit, telefono, direccion, responsable_iva').limit(1).maybeSingle();
+        if (data) return data;
+      } catch { /* se intenta por el Worker */ }
+      try {
+        const r = await fetch(WORKER_URL + '/api/pos/config-empresa', { headers: { Authorization: 'Bearer ' + sesionActual.token } });
+        if (r.ok) return await r.json();
+      } catch { /* sin conexión */ }
+      return {};
+    };
+    const obtenerExtra = async () => {
+      try {
+        const { data } = await supabaseClient.from('cotizaciones_extra').select('*').eq('cotizacion_id', id).maybeSingle();
+        return data || null;
+      } catch { return null; }
+    };
+    const [empresa, textos, extra] = await Promise.all([obtenerEmpresa(), textosCotizacion ? Promise.resolve(textosCotizacion) : cargarTextosCotizacion(), obtenerExtra()]);
 
-    const nombreCliente = c.tercero ? c.tercero.nombre_completo : (c.cliente_nombre_libre || 'Cliente');
-    const fechaHoy = new Date().toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' });
-    const filasItems = (c.items || []).map(i => `
+    // Quien solicita: lo guardado con la cotización; si es una cotización anterior, lo del cliente registrado.
+    const t = c.tercero || {};
+    const docTercero = t.numero_documento ? `${t.tipo_documento || ''} ${t.numero_documento}`.trim() : '';
+    const sol = {
+      nombre: (extra && extra.solicitante_nombre) || t.nombre_completo || c.cliente_nombre_libre || 'Cliente',
+      documento: extra && extra.solicitante_numero_documento ? `${extra.solicitante_tipo_documento || ''} ${extra.solicitante_numero_documento}`.trim() : docTercero,
+      direccion: (extra && extra.solicitante_direccion) || '',
+      ciudad: (extra && extra.solicitante_ciudad) || '',
+      telefono: (extra && extra.solicitante_telefono) || t.telefono || c.cliente_telefono_libre || '',
+      correo: (extra && extra.solicitante_correo) || t.email || ''
+    };
+    const filaSol = (etiqueta, valor) => valor ? `<div><strong>${etiqueta}:</strong> ${escaparHtml(valor)}</div>` : '';
+
+    const metas = (extra && Array.isArray(extra.items_meta)) ? extra.items_meta : [];
+    const filasItems = (c.items || []).map((i, idx) => {
+      const m = metas.find(x => x.indice === idx) || {};
+      const marca = m.bajo_pedido ? ' <span style="font-size:10px;color:#a05a00;border:1px solid #e8c48a;border-radius:6px;padding:0 5px;">bajo pedido</span>' : '';
+      return `
       <tr>
-        <td style="padding:6px 0;">${escaparHtml(i.descripcion)}</td>
+        <td style="padding:6px 0;">${escaparHtml(i.descripcion)}${marca}</td>
         <td style="padding:6px 0;text-align:center;">${i.cantidad}</td>
         <td style="padding:6px 0;text-align:right;">${formatearMoneda(i.precio_unitario)}</td>
         <td style="padding:6px 0;text-align:right;">${formatearMoneda(i.cantidad * i.precio_unitario)}</td>
-      </tr>
-    `).join('');
+      </tr>`;
+    }).join('');
+
+    const lineas = (txt) => String(txt || '').split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+    const formasPago = lineas(textos.formas_pago).map(l => `<li>${escaparHtml(l)}</li>`).join('');
+    const tiempos = lineas(textos.tiempos_entrega).map(l => `<div>${escaparHtml(l)}</div>`).join('');
+    const garantia = lineas(textos.garantia).map(l => `<div>${escaparHtml(l)}</div>`).join('');
+
+    const contactoEmpresa = [empresa.direccion, empresa.telefono ? 'Tel. ' + empresa.telefono : '', textos.correo_empresa].filter(Boolean).map(escaparHtml).join(' · ');
+    const fechaCot = c.fecha_cotizacion ? new Date(c.fecha_cotizacion + 'T00:00:00') : new Date();
+    const firmaNombre = (extra && extra.firma_nombre) || FIRMA_POR_DEFECTO.nombre;
+    const firmaCargo = extra && extra.firma_nombre ? (extra.firma_cargo || '') : FIRMA_POR_DEFECTO.cargo;
+    const firmaImagen = extra && extra.firma_imagen && FIRMA_IMAGEN_VALIDA.test(extra.firma_imagen) ? extra.firma_imagen : null;
+    const noResponsableIva = empresa.responsable_iva !== true;
 
     const ventana = window.open('', '_blank');
     ventana.document.write(`
-      <html><head><title>Cotización ${escaparHtml(c.consecutivo)}</title><meta charset="utf-8">
+      <html><head><title>Cotización ${escaparHtml(c.consecutivo)}</title><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
       <style>
         body{font-family:Arial,sans-serif;padding:30px 40px;max-width:650px;margin:0 auto;color:#222;font-size:13px;}
         h1{font-size:20px;color:#d8017c;margin-bottom:2px;}
+        h2{font-size:13px;color:#d8017c;margin:18px 0 4px;text-transform:uppercase;letter-spacing:.3px;}
         table{width:100%;border-collapse:collapse;margin-top:14px;}
         th{text-align:left;border-bottom:2px solid #d8017c;padding-bottom:6px;font-size:11px;color:#666;}
         td{border-bottom:1px dashed #eee;}
         .total-cot{display:flex;justify-content:space-between;font-weight:bold;font-size:16px;border-top:2px solid #d8017c;margin-top:10px;padding-top:10px;}
         .fila-resumen{display:flex;justify-content:space-between;padding:2px 0;font-size:12.5px;}
+        .caja{background:#faf5f8;border-radius:8px;padding:10px 12px;margin-top:12px;line-height:1.6;}
+        ul{margin:4px 0 0 18px;padding:0;} li{margin:2px 0;}
+        .seccion{font-size:12px;line-height:1.55;}
+        .firma{margin-top:36px;text-align:center;width:260px;}
+        .firma img{max-height:70px;max-width:240px;display:block;margin:0 auto 2px;}
+        .firma .linea{border-top:1px solid #444;padding-top:4px;font-size:12px;}
         @media print { button{display:none;} }
+        @media (max-width:520px){ body{padding:18px 14px;} }
       </style></head>
       <body>
         <h1>Cotización ${escaparHtml(c.consecutivo)}</h1>
-        <div style="opacity:0.75;">${escaparHtml(empresa.razon_social || 'Lana Rosa Crochet')}${empresa.nit ? ' — NIT/Cédula ' + escaparHtml(empresa.nit) : ''}</div>
-        <div style="margin-top:14px;"><strong>Cliente:</strong> ${escaparHtml(nombreCliente)}</div>
-        <div><strong>Fecha:</strong> ${fechaHoy} &nbsp;·&nbsp; <strong>Válida hasta:</strong> ${new Date(c.fecha_vencimiento + 'T00:00:00').toLocaleDateString('es-CO')}</div>
+        <div style="opacity:0.85;"><strong>${escaparHtml(empresa.razon_social || 'Lana Rosa Crochet')}</strong>${empresa.nit ? ' — NIT/Cédula ' + escaparHtml(empresa.nit) : ''}</div>
+        ${contactoEmpresa ? `<div style="opacity:0.7;font-size:12px;">${contactoEmpresa}</div>` : ''}
+
+        <div class="caja">
+          <div style="font-weight:700;font-size:12px;color:#666;margin-bottom:2px;">DATOS DE QUIEN SOLICITA</div>
+          ${filaSol('Nombre', sol.nombre)}${filaSol('Identificación', sol.documento)}${filaSol('Dirección', sol.direccion)}${filaSol('Ciudad', sol.ciudad)}${filaSol('Teléfono', sol.telefono)}${filaSol('Correo', sol.correo)}
+        </div>
+
+        <div style="margin-top:12px;"><strong>Fecha:</strong> ${fechaCot.toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' })} &nbsp;·&nbsp; <strong>Precio válido hasta:</strong> ${new Date(c.fecha_vencimiento + 'T00:00:00').toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' })}</div>
         <table>
           <tr><th>Producto</th><th style="text-align:center;">Cant.</th><th style="text-align:right;">Precio</th><th style="text-align:right;">Subtotal</th></tr>
           ${filasItems}
@@ -25201,7 +26114,20 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
           ${c.descuento > 0 ? `<div class="fila-resumen"><span>Descuento${c.descuento_porcentaje ? ' (' + c.descuento_porcentaje + '%)' : ''}</span><span>-${formatearMoneda(c.descuento)}</span></div>` : ''}
         </div>
         <div class="total-cot"><span>TOTAL</span><span>${formatearMoneda(c.total)}</span></div>
-        ${c.notas ? `<div style="margin-top:16px;font-size:12px;"><strong>Notas:</strong> ${escaparHtml(c.notas)}</div>` : ''}
+        ${noResponsableIva ? '<div style="margin-top:6px;font-size:11.5px;opacity:.8;">Precios sin IVA: Lana Rosa Crochet no es responsable de IVA.</div>' : ''}
+        ${c.notas ? `<div style="margin-top:14px;font-size:12px;"><strong>Notas:</strong> ${escaparHtml(c.notas)}</div>` : ''}
+
+        <h2>Formas de pago</h2>
+        <div class="seccion"><ul>${formasPago}</ul></div>
+        <h2>Tiempos de entrega</h2>
+        <div class="seccion">${tiempos}</div>
+        <h2>Garantía</h2>
+        <div class="seccion">${garantia}</div>
+
+        <div class="firma">
+          ${firmaImagen ? `<img src="${firmaImagen}" alt="Firma">` : '<div style="height:46px;"></div>'}
+          <div class="linea"><strong>${escaparHtml(firmaNombre)}</strong><br>${firmaCargo ? escaparHtml(firmaCargo) + '<br>' : ''}Lana Rosa Crochet</div>
+        </div>
         <button onclick="window.print()" style="margin-top:24px;width:100%;padding:10px;background:#d8017c;color:white;border:none;border-radius:8px;font-weight:600;cursor:pointer;">🖨️ Imprimir / guardar como PDF</button>
       </body></html>
     `);
@@ -25238,7 +26164,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
     let mensaje = `Hola ${nombreCliente}, aquí tienes tu cotización de Lana Rosa Crochet (${c.consecutivo}):\n\n`;
     c.items.forEach(i => { mensaje += `• ${i.cantidad} × ${i.descripcion} — ${formatearMoneda(i.cantidad * i.precio_unitario)}\n`; });
     if (Number(c.descuento) > 0) mensaje += `\nDescuento: -${formatearMoneda(c.descuento)}\n`;
-    mensaje += `\n*Total: ${formatearMoneda(c.total)}*\n\nVálida hasta el ${new Date(c.fecha_vencimiento + 'T00:00:00').toLocaleDateString('es-CO')}.`;
+    mensaje += `\n*Total: ${formatearMoneda(c.total)}*\n\nPrecio válido hasta el ${new Date(c.fecha_vencimiento + 'T00:00:00').toLocaleDateString('es-CO')}.`;
     if (c.notas) mensaje += `\n\n${c.notas}`;
     mensaje += '\n\n¿La confirmamos? 🐑💕';
 
@@ -25610,7 +26536,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
   // ============================================================
   // PENDIENTES POR RESPONDER (administradoras): autorizaciones de compra, pedidos a proveedores y vacaciones/permisos
   // ============================================================
-  let pendientesAdmin = { autorizaciones: 0, ordenes: 0, ausencias: 0 };
+  let pendientesAdmin = { autorizaciones: 0, ordenes: 0, ausencias: 0, cierres: 0 };
   setInterval(() => { if (sesionActual) { actualizarBadgesPendientes(); actualizarAvisosPersonales(); } }, 300000);
   function pintarBadgePendiente(id, n) {
     const b = document.getElementById(id);
@@ -25623,7 +26549,11 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
     try {
       const contar = (tabla, estado) => supabaseClient.from(tabla).select('id', { count: 'exact', head: true }).eq('estado', estado);
       const [a, o, v] = await Promise.all([contar('autorizaciones_compra', 'pendiente'), contar('ordenes_compra', 'por_aprobar'), contar('solicitudes_ausencia', 'pendiente')]);
-      pendientesAdmin = { autorizaciones: a.count || 0, ordenes: o.count || 0, ausencias: v.count || 0 };
+      let cierresPendientes = 0;
+      try { const { data: nCierres } = await supabaseClient.rpc('fn_cierre_caja_pendientes_cuenta'); cierresPendientes = Number(nCierres) || 0; } catch (e) { /* aún no instalada: sin aviso */ }
+      pendientesAdmin = { autorizaciones: a.count || 0, ordenes: o.count || 0, ausencias: v.count || 0, cierres: cierresPendientes };
+      pintarBadgePendiente('badgeCierresPendientes', pendientesAdmin.cierres);
+      pintarBadgePendiente('badgeCierresPendientes2', pendientesAdmin.cierres);
       pintarBadgePendiente('badgeAutorizacionesPendientes', pendientesAdmin.autorizaciones);
       pintarBadgePendiente('badgeOrdenesPorAprobar', pendientesAdmin.ordenes);
       pintarBadgePendiente('badgeAusenciasPendientes', pendientesAdmin.ausencias);
@@ -25671,6 +26601,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
     if (esAdministradoraActual()) {
       if (p.autorizaciones > 0) items.push(['nav-autorizaciones-compra', `${p.autorizaciones} ${p.autorizaciones === 1 ? 'autorización' : 'autorizaciones'} de compra`]);
       if (p.ordenes > 0) items.push(['nav-ordenes-compra', `${p.ordenes} pedido${p.ordenes === 1 ? '' : 's'} a proveedor`]);
+      if (p.cierres > 0) items.push(['nav-reportes', `${p.cierres} cierre${p.cierres === 1 ? '' : 's'} de caja por aprobar`]);
       if (p.ausencias > 0) items.push(['nav-talento-humano', `${p.ausencias} solicitud${p.ausencias === 1 ? '' : 'es'} de vacaciones o permiso`]);
     }
     const a = avisosPersonales;
@@ -26142,8 +27073,26 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
     lineas.push('', 'Productos (sin IVA — no responsable de IVA):');
     v.items.forEach(i => lineas.push(`- ${i.descripcion} | Cantidad ${formatearCantidad(i.cantidad)} | Valor unitario ${Math.round(Number(i.valor_unitario))} | Total ${Math.round(Number(i.total))}`));
     lineas.push('', `Forma de pago: Contado`, `Medio de pago: ${(v.medio_pago || '').split(', ').map(m => MEDIO_PAGO_DIAN[m] || m).join(' / ')}`, `Total: ${Math.round(Number(v.total))}`);
+    const obsFactura = observacionesFacturaDian();
+    if (obsFactura) lineas.push('', 'Observaciones de la factura (pégalas en el campo de observaciones o notas del portal):', obsFactura, '');
     lineas.push(`Referencia interna: ${v.consecutivo}`);
     return lineas.join('\n');
+  }
+
+  // La política de cambios, adaptada a la FACTURA (en los recibos dice «recibo»): va en las observaciones de la factura del portal de la DIAN.
+  function observacionesFacturaDian() {
+    const texto = String(politicaCambiosCache || '').trim();
+    if (!texto) return '';
+    const igualaMayuscula = (original, nuevo) => original[0] === original[0].toUpperCase() ? nuevo[0].toUpperCase() + nuevo.slice(1) : nuevo;
+    return texto
+      .replace(/\blos recibos\b/gi, m => igualaMayuscula(m, 'las facturas'))
+      .replace(/\bdel recibo\b/gi, m => igualaMayuscula(m, 'de la factura'))
+      .replace(/\bal recibo\b/gi, m => igualaMayuscula(m, 'a la factura'))
+      .replace(/\b(este|ese) recibo\b/gi, m => igualaMayuscula(m, m.toLowerCase().startsWith('este') ? 'esta factura' : 'esa factura'))
+      .replace(/\bel recibo\b/gi, m => igualaMayuscula(m, 'la factura'))
+      .replace(/\bun recibo\b/gi, m => igualaMayuscula(m, 'una factura'))
+      .replace(/\brecibos\b/gi, m => igualaMayuscula(m, 'facturas'))
+      .replace(/\brecibo\b/gi, m => igualaMayuscula(m, 'factura'));
   }
 
   // ---- Contingencia: control del plazo de 48 h para emitir la factura -------------------------------
@@ -26271,6 +27220,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
                 <button class="btn-mini editar" style="flex:0 0 auto;padding:6px 12px;" onclick="copiarTexto(textoDatosDianVenta(cacheFePendientes.find(x => x.origen_id === '${v.origen_id}')), this)">Copiar todo</button>
                 <button class="btn-mini editar" style="flex:0 0 auto;padding:6px 12px;" onclick="copiarTexto('${escaparHtml(cli.numero_documento)}', this)">Copiar documento</button>
                 <button class="btn-mini editar" style="flex:0 0 auto;padding:6px 12px;" onclick="copiarTexto('${Math.round(Number(v.total))}', this)">Copiar total</button>
+                ${observacionesFacturaDian() ? `<button class="btn-mini editar" style="flex:0 0 auto;padding:6px 12px;" title="La política de cambios, lista para pegar en las observaciones de la factura del portal de la DIAN" onclick="copiarTexto(observacionesFacturaDian(), this)">Copiar observaciones</button>` : ''}
               </div>
               ${cli.consumidor_final && cli.nombre_real ? '<div style="font-size:11.5px;opacity:0.75;margin-top:6px;">El cliente no tiene cédula registrada: sale a nombre de consumidor final. Si pide factura a su nombre, pídele la cédula y regístrala en Clientes.</div>' : ''}
             </div>` : ''}
@@ -32103,6 +33053,18 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
     }
   }
 
+  // Restaurar: lo hace la base en una sola consulta (fn_restaurar_respaldo, solo administradora), sin pasar por el Worker.
+  // Primero un ensayo que solo cuenta lo que falta; luego, con la confirmación, restaura. Nunca cambia ni borra lo que ya existe;
+  // si una tabla falla, no se restaura nada.
+  function nombreTablaRespaldo(t) { return String(t).replace(/_/g, ' '); }
+  function pintarDetalleRestauracion(r) {
+    const filas = Object.entries(r.detalle || {}).map(([t, n]) =>
+      `<div style="padding:4px 0;border-bottom:1px solid #f4eef2;">✅ <strong>${escaparHtml(nombreTablaRespaldo(t))}</strong>: ${n} fila(s)</div>`);
+    const errores = Object.entries(r.errores || {}).map(([t, e]) =>
+      `<div style="padding:4px 0;border-bottom:1px solid #f4eef2;">⚠️ <strong>${escaparHtml(nombreTablaRespaldo(t))}</strong>: ${escaparHtml(e)}</div>`);
+    document.getElementById('resultadoRestauracion').innerHTML = errores.concat(filas).join('');
+  }
+
   async function confirmarRestaurarDatos() {
     const archivo = document.getElementById('inputArchivoRestaurar').files[0];
     const confirmacion = document.getElementById('confirmacionRestaurarTexto').value.trim();
@@ -32114,31 +33076,33 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
 
     const btn = document.getElementById('btnRestaurarDatos');
     btn.disabled = true;
-    btn.textContent = 'Restaurando (puede tardar unos minutos)...';
+    btn.textContent = 'Revisando el archivo...';
 
     try {
-      const texto = await archivo.text();
-      const contenido = JSON.parse(texto);
-      if (!contenido.datos) throw new Error('Este archivo no parece ser un respaldo válido de Lana Rosa ERP (falta el campo "datos").');
+      let contenido;
+      try { contenido = JSON.parse(await archivo.text()); } catch (e) { contenido = null; }
+      if (!contenido || !contenido.datos || typeof contenido.datos !== 'object') throw new Error('Este archivo no parece ser un respaldo válido de Lana Rosa ERP (falta el campo "datos").');
+      const datos = Object.assign({}, contenido.datos, { _generado_en: contenido.generado_en ? new Date(contenido.generado_en).toLocaleString('es-CO') : archivo.name });
 
-      const resp = await fetch(WORKER_URL + '/api/pos/admin/restaurar-datos', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + sesionActual.token },
-        body: JSON.stringify({ datos: contenido.datos, confirmacion })
-      });
-      const resultado = await resp.json();
-      if (!resp.ok) throw new Error(resultado.error || 'No se pudo restaurar.');
+      // 1) Ensayo: cuenta lo que falta, sin cambiar nada.
+      const ensayo = await supabaseClient.rpc('fn_restaurar_respaldo', { p_datos: datos, p_aplicar: false });
+      if (ensayo.error) throw new Error(/administradora/i.test(ensayo.error.message || '') ? ensayo.error.message : 'No se pudo revisar el respaldo.');
+      const r = ensayo.data;
+      pintarDetalleRestauracion(r);
+      if (Object.keys(r.errores || {}).length) throw new Error('Hay tablas que no se pueden restaurar (ver abajo). No se cambió nada.');
+      if (!r.total) { mostrarMensaje('mensajeRestaurarDatos', 'No había nada que restaurar: todo lo del archivo ya está en el sistema.', 'exito'); return; }
 
-      const filasConDatos = Object.entries(resultado.resultados).filter(([, r]) => r.restauradas > 0 || r.error);
-      document.getElementById('resultadoRestauracion').innerHTML = filasConDatos.length === 0
-        ? '<div style="opacity:0.6;">No había nada que restaurar (todo coincidía con lo que ya existía).</div>'
-        : filasConDatos.map(([tabla, r]) => `
-            <div style="padding:4px 0;border-bottom:1px solid #f4eef2;">
-              ${r.error ? '⚠️ ' : '✅ '}<strong>${tabla}</strong>: ${r.error ? 'error — ' + r.error : r.restauradas + ' fila(s)'}
-            </div>
-          `).join('');
-
-      mostrarMensaje('mensajeRestaurarDatos', '✅ Restauración completada. Revisa el detalle abajo.', 'exito');
+      // 2) Confirmar y restaurar de verdad.
+      if (!confirm('Se van a traer de vuelta ' + r.total + ' fila(s) que faltan (el detalle está en la pantalla). Lo que ya existe no se cambia ni se borra.\n\n¿Restaurar ahora?')) {
+        mostrarMensaje('mensajeRestaurarDatos', 'No se restauró nada.', 'error'); return;
+      }
+      btn.textContent = 'Restaurando...';
+      const real = await supabaseClient.rpc('fn_restaurar_respaldo', { p_datos: datos, p_aplicar: true });
+      if (real.error) throw new Error('No se pudo restaurar. No se cambió nada.');
+      pintarDetalleRestauracion(real.data);
+      if (!real.data.aplicado) throw new Error('Algo falló y no se restauró nada (ver abajo).');
+      mostrarMensaje('mensajeRestaurarDatos', '✅ Listo: se restauraron ' + real.data.total + ' fila(s). Queda anotado en «Actividad del equipo».', 'exito');
+      document.getElementById('confirmacionRestaurarTexto').value = '';
     } catch (err) {
       mostrarMensaje('mensajeRestaurarDatos', err.message || 'No se pudo restaurar el archivo.', 'error');
     } finally {
