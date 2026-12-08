@@ -15,6 +15,8 @@ create table if not exists public.cuentas_cobro (
     ciudad text not null default 'Villamaría, Caldas',
     emisor jsonb not null,                             -- copia de Datos de la empresa al emitir
     tercero_id uuid references public.terceros(id),
+    motivo text not null check (motivo in ('reembolso_gastos', 'indemnizacion_penalidad', 'tramite_con_factura', 'cobro_ocasional')),
+    factura_relacionada text,                          -- N° de la factura electrónica adjunta (obligatorio en tramite_con_factura)
     destinatario_nombre text not null,
     destinatario_documento text,
     destinatario_direccion text,
@@ -86,6 +88,13 @@ begin
   if coalesce(btrim(v_emp.nit), '') = '' then
     raise exception 'Completa el NIT en Configuración → Datos de la empresa.';
   end if;
+  -- Sara factura electrónicamente: la cuenta de cobro NO reemplaza la factura; solo 4 motivos (Jennifer, 8-dic).
+  if coalesce(p_datos->>'motivo', '') not in ('reembolso_gastos', 'indemnizacion_penalidad', 'tramite_con_factura', 'cobro_ocasional') then
+    raise exception 'Escoge el motivo: las ventas se cobran con factura electrónica.';
+  end if;
+  if p_datos->>'motivo' = 'tramite_con_factura' and btrim(coalesce(p_datos->>'factura_relacionada', '')) = '' then
+    raise exception 'Escribe el número de la factura electrónica que va adjunta.';
+  end if;
   v_dest := btrim(coalesce(p_datos->>'destinatario_nombre', ''));
   if v_dest = '' then raise exception 'Escribe a quién va dirigida la cuenta de cobro.'; end if;
   if jsonb_typeof(p_datos->'lineas') <> 'array' or jsonb_array_length(p_datos->'lineas') = 0 then
@@ -110,13 +119,14 @@ begin
   lock table public.cuentas_cobro in share row exclusive mode;
   select coalesce(max(numero), 0) + 1 into v_num from public.cuentas_cobro;
 
-  insert into public.cuentas_cobro (numero, numero_texto, fecha, ciudad, emisor, tercero_id, destinatario_nombre, destinatario_documento,
+  insert into public.cuentas_cobro (numero, numero_texto, fecha, ciudad, emisor, motivo, factura_relacionada, tercero_id, destinatario_nombre, destinatario_documento,
       destinatario_direccion, destinatario_telefono, destinatario_correo, lineas, conceptos, total, total_letras, forma_pago,
       cuenta_consignar, nota_no_iva, observaciones, firma_imagen, firma_nombre, cuenta_pendiente_id, creado_por, creado_por_nombre)
   values (v_num, 'CC-' || lpad(v_num::text, 4, '0'),
       coalesce(nullif(p_datos->>'fecha', '')::date, (now() at time zone 'America/Bogota')::date),
       coalesce(nullif(btrim(p_datos->>'ciudad'), ''), 'Villamaría, Caldas'),
       jsonb_build_object('razon_social', v_emp.razon_social, 'nit', v_emp.nit, 'direccion', v_emp.direccion, 'telefono', v_emp.telefono, 'correo', v_emp.correo),
+      p_datos->>'motivo', nullif(btrim(p_datos->>'factura_relacionada'), ''),
       nullif(p_datos->>'tercero_id', '')::uuid, v_dest,
       nullif(btrim(p_datos->>'destinatario_documento'), ''), nullif(btrim(p_datos->>'destinatario_direccion'), ''),
       nullif(btrim(p_datos->>'destinatario_telefono'), ''), nullif(btrim(p_datos->>'destinatario_correo'), ''),
