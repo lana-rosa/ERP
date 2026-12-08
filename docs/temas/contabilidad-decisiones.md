@@ -207,6 +207,9 @@ Venta: débito a una cuenta por cobrar a Wompi por el bruto y crédito al ingres
 UVT 2026 = $52.374 (Res. DIAN 000238 del 15-dic-2025). Tabla art. 241 ET (persona natural residente, ordinario; marginal): 0 % hasta 1.090 UVT; 19 % 1.090–1.700; 28 % 1.700–4.100; 33 % 4.100–8.670; 35 % 8.670–18.970; 37 % 18.970–31.000; 39 % más de 31.000.
 Provisión: NO porcentaje fijo de ventas. 1) proyectar renta líquida gravable del año (ingresos − costos − gastos deducibles); 2) aplicar la tabla; 3) restar retenciones a favor (1355); 4) saldo / 12 cada mes. Sigue apagada hasta la apertura del 26-dic. Cargar parámetros con vigencia por año y ajustar el cálculo: espera el sí de Jennifer con foto del cálculo con datos reales.
 
+### Inventario en el informe del Fondo (Jennifer, 8-dic-2026)
+Las compras de la Mercería pueden pagarse con la plata de materia prima del Fondo. El informe muestra 3 grupos: disponible (Mercería, 1435), materia prima y en proceso (Taller, 1405/1410) y producto terminado (1430). Revisión (8-dic, solo lectura): las cuentas existen separadas y el Balance las muestra; saldos 1405 $704.170 (1 apunte), 1410 $0, 1430 $1.946.565 (23), 1435 $0 (2 apuntes). **Revisar con ERP Compras SENA** si las compras de Mercería están entrando a 1435 (hoy en 0) y si el Taller usa 1410.
+
 ## Texto de arranque para un chat NUEVO de Contabilidad
 ```
 TEMA: Contabilidad (archivo: docs/temas/contabilidad-decisiones.md)
