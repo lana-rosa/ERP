@@ -72,7 +72,7 @@ Dos chats no deben cambiar `index.html` en la misma zona a la vez.
 ### Chat 4 · Facturación DIAN
 - [x] Resolución de numeración registrada (12-nov-2026): N° 18764117094883, prefijo LRCT, rango 1–100.000, habilitada desde 14-oct. Falta anotar su vigencia (no salía en la captura de la DIAN).
 - [ ] Numeración de documento soporte y primer respaldo mensual (Sara).
-- [ ] Emitir en la DIAN las 7 facturas marcadas "facturar" ($601.000: PED-2026-00541, 545, 549, 553, 554, 555, 550) y registrarlas en Por facturar.
+- [ ] Emitir en la DIAN las **9** facturas marcadas "facturar" ($831.500, consumidor final, efectivo: PED-2026-00541, 545, 549, 553, 554, 555, 550, 565 y 563) y registrarlas en Por facturar. **Al 8-dic hay 0 facturas registradas en el ERP.** Chat 4 se renueva el 8-dic: ver «Texto de arranque» en `docs/temas/dian-facturacion.md`.
 - [x] **Editar datos del cliente de una venta/pedido** (pedido de Sara 13-nov, regla: solo si NO tiene factura DIAN registrada). Publicado 13-nov (PR #124, función `fn_editar_cliente_venta` aplicada en Supabase). Botón "✏️ Datos del cliente" en Por facturar. 13-nov: también en Historial de ventas (Tienda y WhatsApp/Redes), publicado (PR #126).
 - **Para otro chat (Chat 2 Pedidos):** el panel "Editar datos del cliente" del pedido usa `fn_editar_cliente_pedido_canal`, que sí deja a un cajero editar, modifica el cliente compartido y no revisa si ya hay factura. Conviene que ese panel llame a `fn_editar_cliente_venta('pedido_canal', ...)` o que se bloquee si hay factura.
 - [x] **Auditoría y plan DIAN con software propio, etapas A–F** (24-nov-2026, solo lectura; encargo de Jennifer): `docs/auditoria-dian-software-propio.md`. Lo de la DIAN quedó «pendiente de confirmar» (sitio bloqueado desde la sesión).
