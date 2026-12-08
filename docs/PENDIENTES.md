@@ -103,7 +103,7 @@ Dos chats no deben cambiar `index.html` en la misma zona a la vez.
 - [ ] 🔴 Informes contables y tributarios de todo 2026 al Fondo: plazo **15-dic-2026** (cargas históricas, estados ene–nov, revisión de Ana Marcela).
 - [ ] 🔴 Bancolombia en ceros antes del 11-dic (saldo en libros $0,94 por aclarar).
 - [ ] 🔴 Pasivo 28XX «Recursos Fondo Emprender pendientes de ejecución»: falta el número y la respuesta de Ana Marcela (¿se mantiene hasta la condonación o se reclasifica al pagar?).
-- [ ] 🔴 Reclasificar 3130 padre y 3805 a los auxiliares 313001–313004 (reversión y nuevo asiento; con sí de Jennifer y Ana Marcela).
+- [ ] 🔴 Reclasificar los $13.423.940 de la 3130 padre a 313001 (arriendo may–sep $9.000.000 + inventario inicial $4.423.940); con sí de Jennifer y Ana Marcela. **3805 se queda como está** (Jennifer, 8-dic: 8 pagos a Sara por tejer 29-jul–14-oct, $1.565.034 netos, son retiros; no van a 313003 ni a gasto).
 - [ ] 🟡 Costo de ventas histórico ($10.000 por cada 100 g de muñeco; 6120 / 3130 propuesto; columna «peso_gramos»); periodo «histórico 2025» con cierre.
 - [ ] 🟡 Régimen ordinario: cambiar `regimen_tributario`, reemplazar la pestaña «Impuesto SIMPLE», alertas de declaraciones 2026 (se presentan en 2027) cuando Ana Marcela dé las fechas. Contratos de Jennifer y Manuela firmados → activar exoneración 114-1. RUT más reciente. Notas a los estados financieros y políticas contables.
 ### Chat 7 · Contabilidad (historial al 24-nov-2026)

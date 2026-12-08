@@ -189,6 +189,9 @@ Alerta: la reunión dice honorarios del contador $350.000 al mes; la propuesta d
 6. Arriendo: en cada pago se suben la cuenta de cobro de la arrendadora y el documento soporte electrónico. → Los soportes del Fondo ya piden documento soporte; confirmar que el arriendo pida ambos.
 7. Falta el documento de **políticas de medición contable** que pide el acta (lo escribe Ana Marcela; Claude puede dejarle un borrador).
 
+### Decisión 8-dic-2026 (Jennifer, vía Orquestador): 3805
+Los 8 apuntes de la 3805 (pagos a Sara por tejer, 29-jul a 14-oct, $1.565.034 netos) se quedan donde están, como retiros; no se reclasifican. Sigue abierto con Ana Marcela: 3130 padre → 313001 por $13.423.940 (arriendo may–sep $9.000.000 + inventario inicial $4.423.940).
+
 ## Texto de arranque para un chat NUEVO de Contabilidad
 ```
 TEMA: Contabilidad (archivo: docs/temas/contabilidad-decisiones.md)
