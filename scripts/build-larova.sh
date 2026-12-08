@@ -12,12 +12,12 @@ rm -rf dist
 mkdir -p dist/erp
 
 # --- ERP en /erp/ ---
-cp index.html sw.js inactividad.js chart.umd.min.js manifest.json logo-animado.html logo-login.png apple-touch-icon.png icon-192.png icon-512.png icon-maskable-192.png icon-maskable-512.png dist/erp/
+cp index.html sw.js inactividad.js chart.umd.min.js manifest.json logo-animado.html logo-login.png apple-touch-icon.png favicon-32.png icon-192.png icon-512.png icon-maskable-192.png icon-maskable-512.png dist/erp/
 
 # --- Portada en la raíz ---
 cp larova.html dist/index.html
 cp inactividad.js dist/inactividad.js
-cp apple-touch-icon.png icon-192.png dist/
+cp apple-touch-icon.png favicon-32.png icon-192.png dist/
 cp -r iconos-larova dist/
 
 # Ajustar los dos enlaces que cambian de lugar (falla si el texto ya no existe, para no publicar algo roto)
