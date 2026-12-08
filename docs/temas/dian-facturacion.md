@@ -10,6 +10,20 @@
 - Pendiente de Sara: numeración de documento soporte, primer respaldo y vigencia de la resolución.
 - Pendiente del contador: aplicabilidad del documento soporte.
 - Ideas no hechas: ingesta de facturas por correo (`docs/factura-por-correo/`, solo borrador).
-- 1-dic-2026 (en rama, sin publicar): control del plazo de 48 h de ventas en contingencia (`fe_contingencia`, `fn_fe_marcar_contingencia`, `fn_fe_marcar_contingencia_consecutivo`, `fn_fe_quitar_contingencia`, `fn_fe_contingencia_pendientes`; panel en Por facturar). Ver `docs/temas/protocolo-sin-internet.md`.
+- 1-dic-2026 (publicado; verificado el 8-dic: código en `index.html` de `main` y tabla y funciones en la base): control del plazo de 48 h de ventas en contingencia (`fe_contingencia`, `fn_fe_marcar_contingencia`, `fn_fe_marcar_contingencia_consecutivo`, `fn_fe_quitar_contingencia`, `fn_fe_contingencia_pendientes`; panel en Por facturar). Ver `docs/temas/protocolo-sin-internet.md`.
 - 7-dic-2026 (decisión de Jennifer/Sara): la **política de cambios va en las observaciones de la factura del portal de la DIAN** (no en el recibo de anticipo). En Por facturar → «📋 Datos para la DIAN» hay una línea «Observaciones de la factura» (y un botón «Copiar observaciones») con la política de cambios configurada, cambiando «recibo» por «factura» (`observacionesFacturaDian`); si cambian la política en Configuración, la línea se actualiza sola. Texto de hoy: «Aceptamos cambios hasta 7 días después de la compra, presentando esta factura. El producto debe estar en las mismas condiciones en que fue entregado.» (sw v143). Pendiente: confirmar el nombre exacto del campo de observaciones del portal gratuito.
 
+
+## Estado al cierre de este chat (8-dic-2026)
+- **Hecho:** resolución LRCT registrada; editar cliente solo sin factura DIAN (Por facturar y Historial); datos de las 9 facturas preparados (en efectivo, decisión de Sara); pagos de PED-2026-00565 y 00563 corregidos a efectivo; auditoría DIAN con software propio A–F (`docs/auditoria-dian-software-propio.md`); control de contingencia de 48 h; política de cambios en observaciones de la factura.
+- **A medias:** las **9 facturas por emitir en la DIAN ($831.500)**; al 8-dic hay **0 facturas registradas** en el ERP. Falta la vigencia de la resolución, la numeración del documento soporte y el primer respaldo mensual.
+- **Decidió Jennifer/Sara:** auditoría de software propio encargada el 24-nov (premisa del contador); política de cambios en las observaciones de la factura (7-dic); renovar este chat (8-dic). **Ruta para el 13-dic: sin decisión registrada** (recomendada: solución gratuita + protecciones, software propio en paralelo con `DIAN_ENABLED` apagada).
+
+## Texto de arranque para un chat NUEVO de Facturación DIAN
+Nombre sugerido del chat: «ERP Chat 4 · Facturación DIAN». Pegar esto:
+
+TEMA: Facturación DIAN (archivo: docs/temas/dian-facturacion.md). Responde en español claro y sin tecnicismos.
+1. Lee CLAUDE.md, este archivo y la sección «Chat 4 · Facturación DIAN» de docs/PENDIENTES.md. No leas index.html completo (usa docs/mapa-index-html.md). Para software propio: docs/auditoria-dian-software-propio.md.
+2. Pendiente: (a) emitir en la DIAN las 9 facturas ($831.500, consumidor final, efectivo: PED-2026-00541, 545, 549, 553, 554, 555, 550, 565 y 563) y registrarlas en «Por facturar» (al 8-dic hay 0 registradas); (b) vigencia de la resolución LRCT; (c) numeración del documento soporte y primer respaldo mensual; (d) elegir la ruta para el 13-dic; (e) protecciones C2, C3, C6 y C8 propuestas y sin construir; (f) confirmar el nombre del campo de observaciones del portal gratuito.
+3. Espera de Sara/Jennifer: emitir y registrar las facturas, la vigencia, la decisión de ruta y descargar los documentos DIAN de la etapa B. Espera del contador: sus respuestas (sección Contador de PENDIENTES).
+4. Reglas: no tomes decisiones tributarias (déjalas como pregunta al contador); lo de DIAN, ventas o dinero se pregunta antes de publicar; cada cambio en index.html sube CACHE_NAME en sw.js; prueba antes de decir «listo»; no releas chats anteriores.
