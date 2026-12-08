@@ -14,7 +14,7 @@ Fondo Emprender, contrato FE-0392-2026, plan 113463. Interventora: Liliana Marce
    - Respuesta: 
 
 ## Plan operativo
-6. [ ] El plan firmado dice «fecha firma 24/09/2026» (el acta que no quedó en firme). ¿Hay que refirmarlo con el nuevo funcionario?
+6. [x] (Cerrada 8-dic-2026: no se refirma; todo con fecha del 6-nov) El plan firmado dice «fecha firma 24/09/2026» (el acta que no quedó en firme). ¿Hay que refirmarlo con el nuevo funcionario?
    - Respuesta: 
 7. [ ] Solicitud de cambio: vitrinas $3.500.000 (ya pagadas) → actividad nueva «Materia prima 2», mes 1; adecuaciones $2.500.000 (ya hechas) → nómina, $1.250.000 en el mes 1 y $1.250.000 en el mes 2; página web: sin traslado, solo evidencias. ¿Está bien así y cómo debo nombrar las actividades?
    - Respuesta: 
