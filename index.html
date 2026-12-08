@@ -5279,7 +5279,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
     <button class="chip-filtro" onclick="mostrarPantallaCuentasPendientes()">← Volver a Cartera</button>
   </div>
   <div id="avisoContadoraCC" style="font-size:12.5px;padding:10px 14px;border-radius:10px;border:1px dashed var(--rosa-medio, #f2a7cf);margin-bottom:16px;">
-    ⚠️ Sara factura electrónicamente: la cuenta de cobro solo se usa en los casos que confirme la contadora. Textos pendientes de su revisión.
+    ⚠️ Sara es facturadora electrónica: <strong>toda venta de bienes o servicios va con factura electrónica.</strong> La cuenta de cobro no la reemplaza; úsala solo en uno de los 4 motivos de abajo.
   </div>
   <div class="grilla-2">
     <div class="panel">
@@ -5287,6 +5287,18 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
       <div style="display:flex;gap:10px;flex-wrap:wrap;">
         <div style="flex:1;min-width:140px;"><label for="ccFecha">Fecha</label><input type="date" id="ccFecha"></div>
         <div style="flex:1;min-width:140px;"><label for="ccCiudad">Ciudad</label><input type="text" id="ccCiudad" value="Villamaría, Caldas"></div>
+      </div>
+      <label for="ccMotivo">Motivo (obligatorio)</label>
+      <select id="ccMotivo" onchange="document.getElementById('ccFilaFactura').classList.toggle('oculto', this.value !== 'tramite_con_factura')">
+        <option value="">Escoge el motivo...</option>
+        <option value="reembolso_gastos">Reembolso de gastos pagados a nombre del cliente</option>
+        <option value="indemnizacion_penalidad">Indemnización, penalidad o multa de un contrato</option>
+        <option value="tramite_con_factura">Trámite que pide una entidad (con la factura electrónica adjunta)</option>
+        <option value="cobro_ocasional">Cobro ocasional fuera de la actividad</option>
+      </select>
+      <div id="ccFilaFactura" class="oculto">
+        <label for="ccFacturaRelacionada">N° de la factura electrónica adjunta</label>
+        <input type="text" id="ccFacturaRelacionada" placeholder="Ej: FE-00123">
       </div>
       <label for="ccTercero">Dirigida a</label>
       <select id="ccTercero" onchange="alElegirTerceroCC()"><option value="">✏️ Escribir los datos</option></select>
@@ -29991,7 +30003,8 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
   function limpiarFormularioCC() {
     document.getElementById('ccFecha').value = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Bogota' });
     document.getElementById('ccCiudad').value = 'Villamaría, Caldas';
-    ['ccDestNombre', 'ccDestDocumento', 'ccDestTelefono', 'ccDestDireccion', 'ccDestCorreo', 'ccObservaciones', 'ccCuentaPendienteId'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('ccMotivo').value = ''; document.getElementById('ccFilaFactura').classList.add('oculto');
+    ['ccFacturaRelacionada', 'ccDestNombre', 'ccDestDocumento', 'ccDestTelefono', 'ccDestDireccion', 'ccDestCorreo', 'ccObservaciones', 'ccCuentaPendienteId'].forEach(id => document.getElementById(id).value = '');
     document.getElementById('ccTercero').value = '';
     document.getElementById('ccNotaIva').checked = true;
     document.getElementById('ccLineas').innerHTML = '';
@@ -30043,6 +30056,8 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
     const lineas = lineasCC();
     const total = lineas.reduce((s, l) => s + l.valor_total, 0);
     return {
+      motivo: document.getElementById('ccMotivo').value,
+      factura_relacionada: document.getElementById('ccFacturaRelacionada').value.trim(),
       fecha: document.getElementById('ccFecha').value,
       ciudad: document.getElementById('ccCiudad').value.trim(),
       tercero_id: document.getElementById('ccTercero').value || null,
@@ -30062,6 +30077,8 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
   }
 
   function validarFormularioCC(d) {
+    if (!d.motivo) return 'Escoge el motivo. Las ventas se cobran con factura electrónica, no con cuenta de cobro.';
+    if (d.motivo === 'tramite_con_factura' && !d.factura_relacionada) return 'Escribe el número de la factura electrónica que va adjunta.';
     if (!d.destinatario_nombre) return 'Escribe a quién va dirigida.';
     if (!d.lineas.length) return 'Agrega al menos un concepto con su valor.';
     if (d.lineas.some(l => !l.concepto || l.cantidad <= 0 || l.valor_unitario <= 0)) return 'Cada línea necesita concepto, cantidad y valor unitario.';
@@ -30112,7 +30129,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
     cont.innerHTML = cuentasCobroCache.map(c => `
       <div class="resumen-fila" style="align-items:flex-start;gap:10px;${c.estado === 'anulada' ? 'opacity:0.6;' : ''}">
         <span><strong>${escaparHtml(c.numero_texto)}</strong> · ${new Date(c.fecha + 'T00:00:00').toLocaleDateString('es-CO')} · ${escaparHtml(c.destinatario_nombre)}<br>
-          <span style="font-size:11.5px;opacity:0.75;">${escaparHtml(c.conceptos)}</span>
+          <span style="font-size:11.5px;opacity:0.75;">${escaparHtml(MOTIVOS_CC[c.motivo] || '')} · ${escaparHtml(c.conceptos)}</span>
           ${c.estado === 'anulada' ? `<br><span style="font-size:11.5px;color:var(--rojo-error);">Anulada: ${escaparHtml(c.anulada_motivo || '')} (${escaparHtml(c.anulada_por_nombre || '')})</span>` : ''}</span>
         <span style="text-align:right;white-space:nowrap;"><strong>${formatearMoneda(c.total)}</strong><br>
           <button class="btn-mini editar" title="Imprimir o guardar en PDF" onclick="imprimirCuentaCobro(cuentasCobroCache.find(x => x.id === '${c.id}'), true)">🖨️</button>
@@ -30130,6 +30147,13 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
     mostrarMensaje('mensajeListaCC', `✅ ${c.numero_texto} anulada.`, 'exito');
     cargarCuentasCobro();
   }
+
+  const MOTIVOS_CC = {
+    reembolso_gastos: 'Reembolso de gastos pagados a nombre del cliente',
+    indemnizacion_penalidad: 'Indemnización, penalidad o multa contractual',
+    tramite_con_factura: 'Trámite solicitado por la entidad; se adjunta la factura electrónica',
+    cobro_ocasional: 'Cobro ocasional fuera de la actividad económica'
+  };
 
   function imprimirCuentaCobro(c, imprimir) {
     if (!c) return;
@@ -30177,10 +30201,11 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
       <table><thead><tr><th>Concepto</th><th style="text-align:center;">Cantidad</th><th style="text-align:right;">Valor unitario</th><th style="text-align:right;">Valor total</th></tr></thead><tbody>${lineas}</tbody></table>
       <div class="total">Total: ${formatearMoneda(c.total)}</div>
       <div class="letras">${escaparHtml(c.total_letras || '')}</div>
-      <div class="pago">${c.forma_pago ? '<strong>Forma de pago:</strong> ' + escaparHtml(c.forma_pago) + '<br>' : ''}
+      <div class="pago"><strong>Motivo:</strong> ${escaparHtml(MOTIVOS_CC[c.motivo] || '')}${c.factura_relacionada ? ' — Factura electrónica N° ' + escaparHtml(c.factura_relacionada) : ''}<br>
+        ${c.forma_pago ? '<strong>Forma de pago:</strong> ' + escaparHtml(c.forma_pago) + '<br>' : ''}
         ${c.cuenta_consignar ? '<strong>Consignar en:</strong> ' + escaparHtml(c.cuenta_consignar) + '<br>' : ''}
         ${c.observaciones ? '<strong>Observaciones:</strong> ' + escaparHtml(c.observaciones) : ''}</div>
-      ${c.nota_no_iva ? '<div class="nota">No responsable de IVA.</div>' : ''}
+      <div class="nota">Este documento no reemplaza la factura electrónica.${c.nota_no_iva ? ' No responsable de IVA.' : ''}</div>
       <div class="firma">${c.firma_imagen ? `<img src="${escaparHtml(c.firma_imagen)}" alt="Firma">` : ''}
         <div class="linea">${escaparHtml(e.razon_social || 'Sara Loaiza Muñoz')}<br>NIT: ${escaparHtml(e.nit || '')}</div></div>
       </body></html>`);
