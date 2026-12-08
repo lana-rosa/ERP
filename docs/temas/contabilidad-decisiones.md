@@ -203,6 +203,10 @@ Se mantiene Nequi = operación y Bancolombia = solo Fondo. Lo cobrado por Nequi 
 Venta: débito a una cuenta por cobrar a Wompi por el bruto y crédito al ingreso. Comisión + cargo fijo + IVA de la comisión: todo a gasto (IVA no descontable). Retenciones (1,5 % tarjeta, reteICA): a anticipo o retención a favor, guardando los certificados. Pago a Nequi 111010 contra la cuenta por cobrar a Wompi, que queda en 0. 4×1.000: 100 % gasto financiero; en renta se deduce el 50 % (art. 115 ET), llevar control. Nada de porcentajes fijos: usar la liquidación real. Cierre mensual con 5 soportes en Drive (98 Contabilidad → mes). Falta saber si Wompi está como Agregador o Gateway.
 **Revisión (solo lectura, 8-dic):** el IVA de la comisión ya va a 5305 (bien); las retenciones no van a gasto, pero `fn_wompi_conciliar_interno` las deja «revisar» y nadie las registra (falta llevarlas a 1355). Diferencia con el criterio: `fn_contabilizar_pago_pedido_canal` usa un porcentaje fijo (2,65 % + $700 + IVA) y registra directo al banco, sin cuenta por cobrar a Wompi; el ajuste llega después con la conciliación. Cambiarlo necesita el sí de Jennifer (🔴).
 
+### Renta 2026: UVT, tabla y provisión (Jennifer, 8-dic-2026)
+UVT 2026 = $52.374 (Res. DIAN 000238 del 15-dic-2025). Tabla art. 241 ET (persona natural residente, ordinario; marginal): 0 % hasta 1.090 UVT; 19 % 1.090–1.700; 28 % 1.700–4.100; 33 % 4.100–8.670; 35 % 8.670–18.970; 37 % 18.970–31.000; 39 % más de 31.000.
+Provisión: NO porcentaje fijo de ventas. 1) proyectar renta líquida gravable del año (ingresos − costos − gastos deducibles); 2) aplicar la tabla; 3) restar retenciones a favor (1355); 4) saldo / 12 cada mes. Sigue apagada hasta la apertura del 26-dic. Cargar parámetros con vigencia por año y ajustar el cálculo: espera el sí de Jennifer con foto del cálculo con datos reales.
+
 ## Texto de arranque para un chat NUEVO de Contabilidad
 ```
 TEMA: Contabilidad (archivo: docs/temas/contabilidad-decisiones.md)
