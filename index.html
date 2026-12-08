@@ -1328,6 +1328,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
         <button class="nav-btn" onclick="mostrarPantallaFeCalendario()"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg></span> Calendario de entregables</button>
         <button class="nav-btn" onclick="mostrarPantallaFeDocumentos()"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7V3Z"/><path d="M14 3v5h5M10 15l2 2 4-4"/></svg></span> Validar documentos</button>
         <button class="nav-btn" onclick="mostrarPantallaFeChecklist()"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8l1.5 1.5L12 7M8 14l1.5 1.5L12 13M14 9h3M14 15h3"/></svg></span> Lista de chequeo de avances</button>
+        <button class="nav-btn" onclick="mostrarPantallaFeCarpetas()"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6Z"/></svg></span> Carpetas en Drive</button>
         <button class="nav-btn" onclick="mostrarPantallaFePresupuesto()"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5h4a1.5 1.5 0 0 1 0 3h-3a1.5 1.5 0 0 0 0 3H15"/></svg></span> Ejecución presupuestal</button>
         <button class="nav-btn" onclick="mostrarPantallaFeIndicadores()"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4-6"/></svg></span> Indicadores de cumplimiento</button>
         <button class="nav-btn" onclick="mostrarPantallaFeConfig()"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></span> Configuración del proyecto</button>
@@ -5296,6 +5297,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
   <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-bottom:16px;">
     <div><label for="pcMes" style="font-size:11px;">Mes a revisar</label><input type="month" id="pcMes" onchange="cargarPanelContador()" style="padding:9px 10px;"></div>
     <button class="btn-secundario" style="width:auto;margin-top:0;" onclick="imprimirSeccion('contenidoPanelContador', 'Panel del contador')">🖨️ Imprimir / PDF</button>
+    <button class="btn-secundario" style="width:auto;margin-top:0;" onclick="feAbrirCarpetaMes()">📁 Carpeta del mes en 98 Contabilidad</button>
   </div>
   <div id="contenidoPanelContador"><div class="cargando">Cargando...</div></div>
 </div>
@@ -6173,6 +6175,15 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
 </div>
 
 <!-- ===== FONDO EMPRENDER: CALENDARIO DE ENTREGABLES ===== -->
+<div id="pantallaFeCarpetas" class="oculto contenido">
+  <div class="page-header">
+    <h1>📁 Carpetas del Fondo en Drive</h1>
+    <div class="subtitulo">Cada carpeta se abre en una pestaña nueva. Solo la administradora cambia los enlaces (pega el enlace de la carpeta de Google Drive y guarda). Los enlaces están en la base, no en el código.</div>
+  </div>
+  <div class="mensaje" id="mensajeFeCarpetas"></div>
+  <div class="panel no-exportar"><div id="listaFeCarpetas"><div class="cargando">Cargando...</div></div></div>
+</div>
+
 <div id="pantallaFeChecklist" class="oculto contenido">
   <div class="page-header">
     <h1>✅ Lista de chequeo de avances</h1>
@@ -6185,6 +6196,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
       <h2>1. ¿Qué avance vas a preparar?</h2>
       <label for="chkActividad">Actividad del plan operativo</label>
       <select id="chkActividad" onchange="chkCambioActividad()"></select>
+      <button class="btn-secundario" style="width:auto;margin-top:6px;" onclick="chkAbrirCarpeta()">📁 Abrir carpeta</button>
       <div id="chkBloqueRubro" class="oculto">
         <label for="chkRubro">¿Qué vas a pedir?</label>
         <select id="chkRubro" onchange="chkCambioActividad(); chkVerLista(false)">
@@ -6921,7 +6933,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
     // SEGURIDAD: sin sesión solo se puede ver el inicio de sesión (o la pantalla de "cargando").
     if (!sesionActual && idPantalla !== 'pantallaCargando') idPantalla = 'pantallaLogin';
     document.body.classList.toggle('sin-sesion', !sesionActual);
-    const pantallas = ['pantallaActividadEquipo', 'pantallaLogin', 'pantallaInicio', 'pantallaModulo', 'pantallaContabilidadImpuestos', 'pantallaCargando', 'pantallaAbrirTurno', 'pantallaTurnoActivo', 'pantallaVentas', 'pantallaInventario', 'pantallaConsumoTaller', 'pantallaOrdenesProduccion', 'pantallaKardexEtapas', 'pantallaInventarioGlobal', 'pantallaGuiasUsuario', 'pantallaFacturacionElectronica', 'pantallaServiciosDian', 'pantallaCorreoEmpresa', 'pantallaSolicitudes', 'pantallaAjusteStock', 'pantallaHistorial', 'pantallaReportes', 'pantallaPagosPendientes', 'pantallaReportesFinancieros', 'pantallaCosteoReal', 'pantallaIndicadores', 'pantallaPresupuestoEmpresa', 'pantallaPedidosCanal', 'pantallaPedidosCrm', 'pantallaNomina', 'pantallaTalentoHumano', 'pantallaCalendario', 'pantallaFeEstado', 'pantallaFeConfig', 'pantallaFeCalendario', 'pantallaFeDocumentos', 'pantallaFeChecklist', 'pantallaFePresupuesto', 'pantallaFeIndicadores', 'pantallaUsuarios', 'pantallaApariencia', 'pantallaMiPerfil', 'pantallaTrazabilidad', 'pantallaClientes', 'pantallaOportunidades', 'pantallaProveedores', 'pantallaCodigosDescuento', 'pantallaTarifasEnvio', 'pantallaEtiquetas', 'pantallaReinicioProduccion', 'pantallaFidelizacion', 'pantallaTransferirStock', 'pantallaCopiaSeguridad', 'pantallaDashboardContable', 'pantallaPanelContador', 'pantallaAsistenteFinanciero', 'pantallaHonorariosTejedoras', 'pantallaEstadosFinancieros', 'pantallaDashboard', 'pantallaCuentasPendientes', 'pantallaActivosFijos', 'pantallaConciliacion', 'pantallaTransferenciasInternas', 'pantallaCotizaciones', 'pantallaNotasCD', 'pantallaOrdenesCompra', 'pantallaAutorizacionesCompra', 'pantallaListasPrecios', 'pantallaConfigAlertas', 'pantallaDocumentosEmpresa', 'pantallaCerrarTurno', 'pantallaDatosEmpresa', 'pantallaPoliticasLegales', 'pantallaLogoEmpresa', 'pantallaRosinaImagenes', 'pantallaResenasWeb', 'pantallaTextosWeb', 'pantallaPaypalConfig', 'pantallaMiProduccion', 'pantallaInformeCostos', 'pantallaReglasPrecios'];
+    const pantallas = ['pantallaFeCarpetas', 'pantallaActividadEquipo', 'pantallaLogin', 'pantallaInicio', 'pantallaModulo', 'pantallaContabilidadImpuestos', 'pantallaCargando', 'pantallaAbrirTurno', 'pantallaTurnoActivo', 'pantallaVentas', 'pantallaInventario', 'pantallaConsumoTaller', 'pantallaOrdenesProduccion', 'pantallaKardexEtapas', 'pantallaInventarioGlobal', 'pantallaGuiasUsuario', 'pantallaFacturacionElectronica', 'pantallaServiciosDian', 'pantallaCorreoEmpresa', 'pantallaSolicitudes', 'pantallaAjusteStock', 'pantallaHistorial', 'pantallaReportes', 'pantallaPagosPendientes', 'pantallaReportesFinancieros', 'pantallaCosteoReal', 'pantallaIndicadores', 'pantallaPresupuestoEmpresa', 'pantallaPedidosCanal', 'pantallaPedidosCrm', 'pantallaNomina', 'pantallaTalentoHumano', 'pantallaCalendario', 'pantallaFeEstado', 'pantallaFeConfig', 'pantallaFeCalendario', 'pantallaFeDocumentos', 'pantallaFeChecklist', 'pantallaFePresupuesto', 'pantallaFeIndicadores', 'pantallaUsuarios', 'pantallaApariencia', 'pantallaMiPerfil', 'pantallaTrazabilidad', 'pantallaClientes', 'pantallaOportunidades', 'pantallaProveedores', 'pantallaCodigosDescuento', 'pantallaTarifasEnvio', 'pantallaEtiquetas', 'pantallaReinicioProduccion', 'pantallaFidelizacion', 'pantallaTransferirStock', 'pantallaCopiaSeguridad', 'pantallaDashboardContable', 'pantallaPanelContador', 'pantallaAsistenteFinanciero', 'pantallaHonorariosTejedoras', 'pantallaEstadosFinancieros', 'pantallaDashboard', 'pantallaCuentasPendientes', 'pantallaActivosFijos', 'pantallaConciliacion', 'pantallaTransferenciasInternas', 'pantallaCotizaciones', 'pantallaNotasCD', 'pantallaOrdenesCompra', 'pantallaAutorizacionesCompra', 'pantallaListasPrecios', 'pantallaConfigAlertas', 'pantallaDocumentosEmpresa', 'pantallaCerrarTurno', 'pantallaDatosEmpresa', 'pantallaPoliticasLegales', 'pantallaLogoEmpresa', 'pantallaRosinaImagenes', 'pantallaResenasWeb', 'pantallaTextosWeb', 'pantallaPaypalConfig', 'pantallaMiProduccion', 'pantallaInformeCostos', 'pantallaReglasPrecios'];
     pantallas.forEach(id => document.getElementById(id).classList.add('oculto'));
     document.getElementById(idPantalla).classList.remove('oculto');
     // Sidebar y margen según pantalla
@@ -34989,6 +35001,58 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
   let chkContexto = null, chkActual = null, chkTimer = null;
   const ESTADOS_CHK = { en_preparacion: 'En preparación', listo_para_subir: 'Listo para subir', subido: 'Subido', aprobado: 'Aprobado', con_observaciones: 'Con observaciones' };
   const RUBROS_CHK = { arrendamiento: 'Arrendamiento', adecuaciones: 'Adecuaciones', maquinaria: 'Maquinaria y equipo', computo: 'Equipos de cómputo', muebles: 'Muebles y enseres', materia_prima: 'Materia prima', empaques: 'Empaques', publicidad: 'Publicidad / estrategia comercial', software: 'Software y licencias', permisos: 'Permisos, licencias y registro', nomina: 'Nómina', prestacion_servicios: 'Prestación de servicios', contador: 'Contador', autoempleo: 'Remuneración autoempleo Sara' };
+
+
+  // ===== Carpetas del Fondo en Drive (solo enlaces; guardados en la base) =====
+  let feCarpetasCache = null;
+  async function feCarpetasCargar(forzar) {
+    if (feCarpetasCache && !forzar) return feCarpetasCache;
+    const { data, error } = await supabaseClient.rpc('fn_fe_carpetas_listar');
+    if (error) throw new Error(error.message);
+    feCarpetasCache = data || [];
+    return feCarpetasCache;
+  }
+  function feAbrirUrl(url) { window.open(url, '_blank', 'noopener'); }
+  async function feAbrirCarpeta(clave, msgId) {
+    try {
+      const c = (await feCarpetasCargar()).find(x => x.clave === clave);
+      if (!c || !c.url) { mostrarMensaje(msgId, 'Esa carpeta todavía no tiene enlace. Pídele a la administradora que lo pegue en Fondo Emprender → Carpetas en Drive.', 'error'); return; }
+      feAbrirUrl(c.url);
+    } catch (e) { mostrarMensaje(msgId, 'No se pudo abrir la carpeta: ' + e.message, 'error'); }
+  }
+  function chkAbrirCarpeta() {
+    const a = chkActividadSel(); if (!a) return;
+    const n = Number(a.numero);
+    const clave = n === 1 ? 'act_1' : n === 18 ? 'nomina_total' : 'cotizaciones';
+    feAbrirCarpeta(clave, 'mensajeChkFe');
+  }
+  function feAbrirCarpetaMes() {
+    const v = (document.getElementById('pcMes') || {}).value;
+    feAbrirCarpeta(v ? 'mes_' + v : 'act_98', 'mensajePanelContador');
+  }
+  async function mostrarPantallaFeCarpetas() {
+    mostrarPantalla('pantallaFeCarpetas');
+    ocultarMensaje('mensajeFeCarpetas');
+    const cont = document.getElementById('listaFeCarpetas');
+    let lista;
+    try { lista = await feCarpetasCargar(true); }
+    catch (e) { cont.innerHTML = `<div class="cargando">No se pudo cargar: ${escaparHtml(e.message)}</div>`; return; }
+    const admin = esAdministradoraActual();
+    cont.innerHTML = lista.map(c => `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid rgba(128,128,128,.2);">
+      <div style="flex:1 1 220px;font-size:13px;"><strong>${escaparHtml(c.titulo)}</strong></div>
+      <button class="btn-secundario" style="width:auto;margin:0;" ${c.url ? '' : 'disabled'} onclick="feAbrirCarpeta('${escaparHtml(c.clave)}', 'mensajeFeCarpetas')">📁 Abrir carpeta</button>
+      ${admin ? `<input type="url" id="feUrl_${escaparHtml(c.clave)}" value="${escaparHtml(c.url || '')}" placeholder="https://drive.google.com/drive/folders/..." style="flex:2 1 260px;font-size:12px;">
+      <button class="btn-secundario" style="width:auto;margin:0;" onclick="feGuardarCarpeta('${escaparHtml(c.clave)}')">Guardar</button>` : ''}
+    </div>`).join('') || '<div class="cargando">Todavía no hay carpetas.</div>';
+  }
+  async function feGuardarCarpeta(clave) {
+    const url = document.getElementById('feUrl_' + clave).value;
+    const { error } = await supabaseClient.rpc('fn_fe_carpeta_guardar', { p_clave: clave, p_url: url });
+    if (error) { mostrarMensaje('mensajeFeCarpetas', error.message, 'error'); return; }
+    feCarpetasCache = null;
+    mostrarMensaje('mensajeFeCarpetas', 'Enlace guardado.', 'exito');
+    await mostrarPantallaFeCarpetas();
+  }
 
   async function mostrarPantallaFeChecklist() {
     mostrarPantalla('pantallaFeChecklist');
