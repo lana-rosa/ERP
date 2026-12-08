@@ -37,6 +37,12 @@ Quién lo hace: **Manuela** con **su propia cuenta** (rol cajero + Líder de Tie
 ☐ **6. Anular la venta 1.** Historial de ventas → venta 1 → "❌ Anular venta" → "¿Seguro?" → **Sara (o Jennifer) escribe su código de autorización** (Manuela no se autoriza a sí misma). (Solo se puede anular dentro del **mismo turno**.) *Opcional: anular otra venta de prueba con el código de Manuela para ver si el de su departamento también funciona.*
    Debe pasar: la venta queda **anulada**, el stock sube 1 y el **efectivo esperado baja $8.000**.
 
+☐ **6b. Cambiar y devolver** (Venta 5, efectivo $8.000, 1 producto, sin factura). En Historial de ventas → esa venta:
+   **a)** "🔄 Cambiar artículo" (mismo producto) → Sara o Jennifer escribe su código. Debe pasar: "Cambio realizado… no hay diferencia".
+   **b)** "💵 Devolver dinero" → la línea, forma **Efectivo** → código. Se devuelve **toda la línea** (no hay cantidad parcial). Debe pasar: "Se devolvieron $8.000" y el **efectivo esperado baja $8.000** (verificado en la base: `devoluciones_venta` con el turno descuenta del efectivo esperado en `fn_efectivo_turno`). Con esto el total del paso 8 sigue siendo $58.000.
+   Casos para explicarle a Manuela (sin practicarlos): **se lleva más** → venta nueva por lo que falta; **forma de pago equivocada** → no hay botón: se anula ("❌ Anular venta", con código, solo mismo turno abierto) y se registra de nuevo; si el turno ya cerró, **avisar a Sara o Jennifer**.
+   **Regla:** una venta con **factura electrónica DIAN no se anula ni se devuelve desde la caja** (hoy el sistema lo permite sin nota crédito; la protección C2 espera el visto bueno de Sara). Manuela avisa a Sara o Jennifer.
+
 ☐ **7. Sin internet.** Con el ERP abierto, **apagar el internet** (wifi/cable) unos minutos. Hacer la **Venta 4, efectivo $8.000** (otro cliente de prueba, sin datos).
    Debe pasar: aviso "📴 Sin conexión — la venta quedó guardada…" y el aviso rojo de ventas sin guardar. **No sale recibo del ERP** (usar el talonario). **No cerrar ni recargar.**
    **Volver el internet:** esperar hasta 1 minuto (o tocar el aviso rojo). Debe pasar: el aviso rojo desaparece y la venta aparece **UNA sola vez** en el Historial.

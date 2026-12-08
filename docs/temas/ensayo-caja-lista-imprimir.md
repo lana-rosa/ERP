@@ -7,7 +7,7 @@ Fecha del ensayo: ____________  ·  Hora de inicio: ________  ·  Hecho por: Man
 ☐ **Cerrar el turno viejo de Sara (13-nov)** con "🧾 Cierre de caja". El ERP espera cerca de $736.100 en efectivo: **cuéntalo** y ciérralo (lo aprueba Jennifer). Así queda un solo turno abierto.
 ☐ **Manuela entra con su cuenta** y comprueba que sabe su contraseña (no entra desde junio).
 ☐ **Producto con stock:** el Gato Separador de Libros ($8.000) tiene existencias.
-☐ **Sara o Jennifer disponibles** para el paso 6 (código para anular; ya hay 2 códigos activos) y para el paso 9 (aprobar el cierre).
+☐ **Sara o Jennifer disponibles** para el paso 6 (código para anular, cambiar y devolver; ya hay códigos activos) y para el paso 9 (aprobar el cierre).
 ☐ **Tarjeta/Wompi:** si no está decidido a qué cuenta va, se salta el paso 4.
 
 ## Pasos
@@ -23,6 +23,12 @@ Fecha del ensayo: ____________  ·  Hora de inicio: ________  ·  Hecho por: Man
    *Debe pasar:* la venta sale de "Por facturar" con su número de factura. *Cada factura de prueba se reversa después con nota crédito (no se borra).*
 ☐ **6. Anular la venta 1.** Historial de ventas → venta 1 → "❌ Anular venta" → "¿Seguro?" → **Sara o Jennifer escribe su código** (Manuela no se autoriza a sí misma). Solo dentro del mismo turno.
    *Debe pasar:* venta **anulada**, stock sube 1 y el **efectivo esperado baja $8.000**.
+☐ **6b. Cambiar y devolver (Venta 5, efectivo $8.000, 1 producto, sin factura).** Haz la venta. Luego, en Historial de ventas → esa venta:
+   **a)** "🔄 Cambiar artículo": cambia el producto por el mismo y confirma → **Sara o Jennifer escribe su código**. *Debe pasar:* "Cambio realizado… no hay diferencia".
+   **b)** "💵 Devolver dinero": elige la línea, forma **Efectivo**, "Confirmar devolución" → código. Se devuelve **toda la línea**. *Debe pasar:* "Devolución realizada. Se devolvieron $8.000" y el **efectivo esperado baja $8.000** (queda igual que antes de la Venta 5).
+   *Si se lleva más cantidad:* no se edita la venta; se hace **una venta nueva** por lo que falta.
+   *Cobrar con la forma de pago equivocada:* **no hay botón para corregirla**. Se anula la venta ("❌ Anular venta" con código, solo con el turno abierto) y se registra de nuevo con la forma correcta. Si el turno ya se cerró, **no lo corrige la caja: avisa a Sara o Jennifer**.
+   ⚠️ **Regla:** una venta que **ya tiene factura electrónica de la DIAN NO se anula ni se devuelve desde la caja** (el sistema todavía lo deja hacer, pero no genera nota crédito). **Avisa a Sara o Jennifer.**
 ☐ **7. Sin internet.** Con el ERP abierto, **apaga el internet** unos minutos y haz la **Venta 4, efectivo $8.000**.
    *Debe pasar:* aviso "📴 Sin conexión — la venta quedó guardada…" y aviso rojo de ventas sin guardar. **No sale recibo del ERP** (usa el talonario). **No cierres ni recargues.**
    **Vuelve el internet:** espera hasta 1 minuto (o toca el aviso rojo). *Debe pasar:* el aviso desaparece y la venta aparece **UNA sola vez** en el Historial, y queda marcada en el panel "⏱️ Contingencia" de Por facturar.
