@@ -44,3 +44,6 @@ Datos: contrato **FE-0392-2026** suscrito el 21-ago-2026; ID plan de negocios **
 ## Reunión con la interventora (8-dic-2026)
 Resumen sin datos personales: `reunion-interventora-8-dic-2026.md`.
 Acta de la visita 1 (resumen y comparación con el ERP): `acta-visita-1-resumen-y-comparacion.md`.
+
+## Planilla de nómina F-IN-26 (8-dic-2026)
+`F-IN-26-planilla-nomina-tiempo-completo-en-blanco.xlsx`: formato de la interventoría, **recibido en blanco** (sin cédulas ni salarios). Hojas: NÓMINA (liquidación mensual «DICIEMBRE 1 AL 31», devengado, deducciones, parafiscales, salud/pensión/ARL por empleado, cesantías, prima, vacaciones), DATOS (notas), DOTACIÓN, LIQUIDACIÓN. Notas del formato: en la primera nómina escribir «Esta es la primera nómina de la empresa, por lo tanto, no se adjunta planilla pagada de Seguridad Social»; explicar en una nota por qué no se liquida auxilio de transporte (si aplica) y si se acogen a beneficios de normas nuevas; certificación firmada por representante legal y contador de que nadie es sujeto de retención en la fuente; firmas de la representante legal y del contador; «favor verificar con el contador las operaciones aritméticas». Los lineamientos del 30-oct y los Anexos 1, 2 y 3 que Jennifer volvió a enviar son idénticos a los ya guardados.

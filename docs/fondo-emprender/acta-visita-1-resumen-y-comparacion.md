@@ -39,3 +39,6 @@ Acta fechada **24-sep-2026** (esa fecha de inicio no quedó en firme; el acta de
 8. **SG-SST con profesional competente**, **reglamento interno de trabajo** y **manual de funciones** (ver Lana Rosa OS / Personal).
 9. **Actas mensuales de seguimiento (act. 90)** y **contrato de garantía mobiliaria / anexos de inventario**.
 10. **Examen preocupacional, certificación de retención y paz y salvo mensual de parafiscales** del autoempleo y de las empleadas.
+
+## Hecho el 8-dic-2026 (con el sí de Sara)
+Se sembraron 12 recordatorios en el calendario (prefijo «🏦 Entrega Fondo Emprender»), con **fechas propuestas** (ajustar con el orientador): contrapartidas 18-dic, 29-ene, 26-mar, 28-may y 30-jul-2027; mercadeo: tarjetas 18-dic, volantes 29-ene, pendones 26-feb, página web y tienda 26-mar, feria 30-abr, influenciadores 28-may; evidencias de redes y pauta (actividad 96) 5-ene-2027 (repetir mensual).
