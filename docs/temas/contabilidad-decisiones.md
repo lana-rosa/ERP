@@ -189,6 +189,24 @@ Alerta: la reunión dice honorarios del contador $350.000 al mes; la propuesta d
 6. Arriendo: en cada pago se suben la cuenta de cobro de la arrendadora y el documento soporte electrónico. → Los soportes del Fondo ya piden documento soporte; confirmar que el arriendo pida ambos.
 7. Falta el documento de **políticas de medición contable** que pide el acta (lo escribe Ana Marcela; Claude puede dejarle un borrador).
 
+### Decisión 8-dic-2026 (Jennifer, vía Orquestador): 3805
+Los 8 apuntes de la 3805 (pagos a Sara por tejer, 29-jul a 14-oct, $1.565.034 netos) se quedan donde están, como retiros; no se reclasifican. Sigue abierto con Ana Marcela: 3130 padre → 313001 por $13.423.940 (arriendo may–sep $9.000.000 + inventario inicial $4.423.940).
+
+### Correcciones del 8-dic-2026 (Jennifer, vía Orquestador)
+- **3805 (reemplaza la nota anterior):** todo queda en los auxiliares 3130.01–.04: los $1.565.034 por tejer siguen siendo retiros y pasan de 3805 a 313003; los $13.423.940 de 3130 padre pasan a 313001. Jennifer confirmó 313003 y los dos movimientos (8-dic); falta solo el visto bueno de Ana Marcela; no mover nada antes.
+- **Declaraciones:** renta y exógena solo si Sara pasa los topes de persona natural con establecimiento de comercio; anticipo de renta solo si presenta renta; no presenta retención en la fuente; ICA de Villamaría anual. Ajustar alertas y calendario (aviso anual de topes según el decreto de plazos); fechas exactas por confirmar con Ana Marcela o el municipio.
+
+### Bancos (Jennifer, 8-dic-2026)
+Se mantiene Nequi = operación y Bancolombia = solo Fondo. Lo cobrado por Nequi hasta el 30-nov queda en Caja como efectivo (no se reclasifica). Conciliaciones bancarias de dic-2026 en adelante; ninguna tarea ni alerta pide conciliar Nequi antes de diciembre.
+
+### Wompi y Nequi: criterio de Jennifer (8-dic-2026, consulta propia; Ana Marcela lo valida)
+Venta: débito a una cuenta por cobrar a Wompi por el bruto y crédito al ingreso. Comisión + cargo fijo + IVA de la comisión: todo a gasto (IVA no descontable). Retenciones (1,5 % tarjeta, reteICA): a anticipo o retención a favor, guardando los certificados. Pago a Nequi 111010 contra la cuenta por cobrar a Wompi, que queda en 0. 4×1.000: 100 % gasto financiero; en renta se deduce el 50 % (art. 115 ET), llevar control. Nada de porcentajes fijos: usar la liquidación real. Cierre mensual con 5 soportes en Drive (98 Contabilidad → mes). Falta saber si Wompi está como Agregador o Gateway.
+**Revisión (solo lectura, 8-dic):** el IVA de la comisión ya va a 5305 (bien); las retenciones no van a gasto, pero `fn_wompi_conciliar_interno` las deja «revisar» y nadie las registra (falta llevarlas a 1355). Diferencia con el criterio: `fn_contabilizar_pago_pedido_canal` usa un porcentaje fijo (2,65 % + $700 + IVA) y registra directo al banco, sin cuenta por cobrar a Wompi; el ajuste llega después con la conciliación. Cambiarlo necesita el sí de Jennifer (🔴).
+
+### Renta 2026: UVT, tabla y provisión (Jennifer, 8-dic-2026)
+UVT 2026 = $52.374 (Res. DIAN 000238 del 15-dic-2025). Tabla art. 241 ET (persona natural residente, ordinario; marginal): 0 % hasta 1.090 UVT; 19 % 1.090–1.700; 28 % 1.700–4.100; 33 % 4.100–8.670; 35 % 8.670–18.970; 37 % 18.970–31.000; 39 % más de 31.000.
+Provisión: NO porcentaje fijo de ventas. 1) proyectar renta líquida gravable del año (ingresos − costos − gastos deducibles); 2) aplicar la tabla; 3) restar retenciones a favor (1355); 4) saldo / 12 cada mes. Sigue apagada hasta la apertura del 26-dic. Cargar parámetros con vigencia por año y ajustar el cálculo: espera el sí de Jennifer con foto del cálculo con datos reales.
+
 ## Texto de arranque para un chat NUEVO de Contabilidad
 ```
 TEMA: Contabilidad (archivo: docs/temas/contabilidad-decisiones.md)

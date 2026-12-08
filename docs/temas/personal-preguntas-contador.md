@@ -11,7 +11,7 @@
 4. **Tejedoras externas.** Hoy lo tejido se paga como **honorarios** hasta abrir el local. ¿Se mantiene así después de la apertura? ¿Qué debemos pedirles (cuenta de cobro, documento soporte, retención, aportes del independiente)? Y si Sara o Jennifer tejen para la tienda, ¿cómo se paga ese trabajo?
 
 ## B. Jornada de 42 horas y horas extra
-5. 🔴 **Límite legal.** Entendemos que desde el **15-jul-2026 la jornada máxima es de 42 h** (Ley 2101 de 2021). ¿Es el límite que aplica a nosotras? Con 42 h exactas **no hay margen**: cualquier minuto de más es hora extra.
+5. ✅ **CERRADA el 8-dic** (Circular 0101 de 2025 de MinTrabajo; Jennifer): 42 h desde el 15-jul-2026, divisor 210 y recargos ya aplicados. ~~🔴 **Límite legal.** Entendemos que desde el **15-jul-2026 la jornada máxima es de 42 h** (Ley 2101 de 2021). ¿Es el límite que aplica a nosotras? Con 42 h exactas **no hay margen**: cualquier minuto de más es hora extra.
 6. 🔴 **Jornada partida.** Trabajamos 4 h de mañana, pausa de **2 h 30 min** y 3,5 h de tarde. ¿La pausa del mediodía queda por fuera del tiempo de trabajo? ¿Hay que dejar algo por escrito en el contrato?
 7. **Valor de la hora.** *Hoy:* salario ÷ (horas por semana × 4,3333), o sea ÷ 182 con 42 h. ¿La base legal es 180 (42 × 30 ÷ 7) o 182? Cambia el valor de cada hora extra.
 8. **Recargos.** ¿Cuáles aplican hoy? Hora extra diurna 25 %, nocturna 75 %, y festivo o dominical (según la reforma laboral, el recargo dominical y festivo sube por etapas: ¿qué porcentaje rige en diciembre de 2026?). ¿Desde qué hora cuenta el trabajo nocturno? *Hoy el sistema usa 25 %, 75 %, 100 % y 150 %* (diurna, nocturna, festiva diurna, festiva nocturna): hay que revisarlo.
