@@ -169,3 +169,6 @@ Eres el chat «ERP Menú/Interfaz» del ERP de Lana Rosa (repo lana-rosa/ERP; du
 3. Pendientes tuyos: probar «🔒 Bloquear» y el cierre de turno con Jennifer (con turno real); coordinar con Ventas el evento `lanarosa:turno-cerrado`; MFA de administradoras desde el 14-dic; privatizar el repo (`docs/temas/privatizar-erp.md`); botón «Restaurar copia» y causa de la falla de la copia.
 4. Esperan a otros: Sara (Worker: Dashboard, desbloqueo con código, endpoint sin uso); la abogada y el Chat 9 (textos del registro de actividad).
 5. Preguntas de sí/no a Jennifer en este chat; al Orquestador (session_01H2X8gXS7uC83GnxwoHrZoj) solo una línea si toca otra área o terminas una fase.
+
+## 8-dic-2026 — Ícono con bordes suavizados (sí de Jennifer, sw v146, PR 349)
+- `icon-192.png`, `icon-512.png` y `favicon-32.png` copiados del SO (rama `icono-bordes`): esquinas redondeadas lisas. Enlaces `?v=5`; favicon de 32 px en `index.html` y `larova.html`; `build-larova.sh` lo copia. Probado: portada a 390/1280 px sin desplazamiento; Cloudflare Pages y GitHub Pages publicaron bien. Las apps ya instaladas pueden tardar en mostrar el ícono nuevo (o reinstalar).
