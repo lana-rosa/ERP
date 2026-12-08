@@ -5925,7 +5925,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
     <div class="panel">
       <h2>🔄 Restaurar desde un respaldo</h2>
       <div style="background:#fdecea;border-radius:9px;padding:10px 14px;font-size:12.5px;">
-        ⚠️ Esto es para cuando algo se borró por accidente en <strong>este mismo sistema</strong> — no sirve para recrear todo en un proyecto nuevo (eso depende de las copias de seguridad propias de Supabase). No borra nada que ya exista; solo trae de vuelta lo que falte.
+        ⚠️ Esto es para cuando algo se borró por accidente en <strong>este mismo sistema</strong> — no sirve para recrear todo en un proyecto nuevo (eso depende de las copias de seguridad propias de Supabase). No borra ni cambia nada que ya exista; solo trae de vuelta lo que falte. Primero te muestra qué volvería y te pide confirmar.
       </div>
       <label for="inputArchivoRestaurar" style="margin-top:14px;">Selecciona el archivo .json del respaldo</label>
       <input type="file" id="inputArchivoRestaurar" accept="application/json">
@@ -33053,6 +33053,18 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
     }
   }
 
+  // Restaurar: lo hace la base en una sola consulta (fn_restaurar_respaldo, solo administradora), sin pasar por el Worker.
+  // Primero un ensayo que solo cuenta lo que falta; luego, con la confirmación, restaura. Nunca cambia ni borra lo que ya existe;
+  // si una tabla falla, no se restaura nada.
+  function nombreTablaRespaldo(t) { return String(t).replace(/_/g, ' '); }
+  function pintarDetalleRestauracion(r) {
+    const filas = Object.entries(r.detalle || {}).map(([t, n]) =>
+      `<div style="padding:4px 0;border-bottom:1px solid #f4eef2;">✅ <strong>${escaparHtml(nombreTablaRespaldo(t))}</strong>: ${n} fila(s)</div>`);
+    const errores = Object.entries(r.errores || {}).map(([t, e]) =>
+      `<div style="padding:4px 0;border-bottom:1px solid #f4eef2;">⚠️ <strong>${escaparHtml(nombreTablaRespaldo(t))}</strong>: ${escaparHtml(e)}</div>`);
+    document.getElementById('resultadoRestauracion').innerHTML = errores.concat(filas).join('');
+  }
+
   async function confirmarRestaurarDatos() {
     const archivo = document.getElementById('inputArchivoRestaurar').files[0];
     const confirmacion = document.getElementById('confirmacionRestaurarTexto').value.trim();
@@ -33064,31 +33076,33 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
 
     const btn = document.getElementById('btnRestaurarDatos');
     btn.disabled = true;
-    btn.textContent = 'Restaurando (puede tardar unos minutos)...';
+    btn.textContent = 'Revisando el archivo...';
 
     try {
-      const texto = await archivo.text();
-      const contenido = JSON.parse(texto);
-      if (!contenido.datos) throw new Error('Este archivo no parece ser un respaldo válido de Lana Rosa ERP (falta el campo "datos").');
+      let contenido;
+      try { contenido = JSON.parse(await archivo.text()); } catch (e) { contenido = null; }
+      if (!contenido || !contenido.datos || typeof contenido.datos !== 'object') throw new Error('Este archivo no parece ser un respaldo válido de Lana Rosa ERP (falta el campo "datos").');
+      const datos = Object.assign({}, contenido.datos, { _generado_en: contenido.generado_en ? new Date(contenido.generado_en).toLocaleString('es-CO') : archivo.name });
 
-      const resp = await fetch(WORKER_URL + '/api/pos/admin/restaurar-datos', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + sesionActual.token },
-        body: JSON.stringify({ datos: contenido.datos, confirmacion })
-      });
-      const resultado = await resp.json();
-      if (!resp.ok) throw new Error(resultado.error || 'No se pudo restaurar.');
+      // 1) Ensayo: cuenta lo que falta, sin cambiar nada.
+      const ensayo = await supabaseClient.rpc('fn_restaurar_respaldo', { p_datos: datos, p_aplicar: false });
+      if (ensayo.error) throw new Error(/administradora/i.test(ensayo.error.message || '') ? ensayo.error.message : 'No se pudo revisar el respaldo.');
+      const r = ensayo.data;
+      pintarDetalleRestauracion(r);
+      if (Object.keys(r.errores || {}).length) throw new Error('Hay tablas que no se pueden restaurar (ver abajo). No se cambió nada.');
+      if (!r.total) { mostrarMensaje('mensajeRestaurarDatos', 'No había nada que restaurar: todo lo del archivo ya está en el sistema.', 'exito'); return; }
 
-      const filasConDatos = Object.entries(resultado.resultados).filter(([, r]) => r.restauradas > 0 || r.error);
-      document.getElementById('resultadoRestauracion').innerHTML = filasConDatos.length === 0
-        ? '<div style="opacity:0.6;">No había nada que restaurar (todo coincidía con lo que ya existía).</div>'
-        : filasConDatos.map(([tabla, r]) => `
-            <div style="padding:4px 0;border-bottom:1px solid #f4eef2;">
-              ${r.error ? '⚠️ ' : '✅ '}<strong>${tabla}</strong>: ${r.error ? 'error — ' + r.error : r.restauradas + ' fila(s)'}
-            </div>
-          `).join('');
-
-      mostrarMensaje('mensajeRestaurarDatos', '✅ Restauración completada. Revisa el detalle abajo.', 'exito');
+      // 2) Confirmar y restaurar de verdad.
+      if (!confirm('Se van a traer de vuelta ' + r.total + ' fila(s) que faltan (el detalle está en la pantalla). Lo que ya existe no se cambia ni se borra.\n\n¿Restaurar ahora?')) {
+        mostrarMensaje('mensajeRestaurarDatos', 'No se restauró nada.', 'error'); return;
+      }
+      btn.textContent = 'Restaurando...';
+      const real = await supabaseClient.rpc('fn_restaurar_respaldo', { p_datos: datos, p_aplicar: true });
+      if (real.error) throw new Error('No se pudo restaurar. No se cambió nada.');
+      pintarDetalleRestauracion(real.data);
+      if (!real.data.aplicado) throw new Error('Algo falló y no se restauró nada (ver abajo).');
+      mostrarMensaje('mensajeRestaurarDatos', '✅ Listo: se restauraron ' + real.data.total + ' fila(s). Queda anotado en «Actividad del equipo».', 'exito');
+      document.getElementById('confirmacionRestaurarTexto').value = '';
     } catch (err) {
       mostrarMensaje('mensajeRestaurarDatos', err.message || 'No se pudo restaurar el archivo.', 'error');
     } finally {

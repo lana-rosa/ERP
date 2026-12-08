@@ -131,7 +131,8 @@ Dos chats no deben cambiar `index.html` en la misma zona a la vez.
 - [ ] Probar «🔒 Bloquear» y el cierre al cerrar turno con un turno real (Jennifer); Ventas dispara `lanarosa:turno-cerrado` (mi parte ya lo escucha).
 - [ ] Sara (Worker): por qué el Dashboard no cargaba (logs, orígenes `larova…`); desbloqueo con código de autorización (nuevo endpoint); apagar `ceder-permisos-admin`.
 - [ ] Textos del registro de actividad: abogada + línea en la autorización de datos (Chat 9) — `docs/temas/actividad-aviso-colaboradoras.md`.
-- [ ] 🕒 MFA de administradoras desde el 14-dic; 🔴 privatizar el repo ERP; botón «Restaurar copia» y causa de la falla de la copia.
+- [ ] 🕒 MFA de administradoras desde el 14-dic; 🔴 privatizar el repo ERP; causa de la falla de la copia (registros del Worker).
+- [ ] 🔴 «Restaurar copia» preparado y probado (8-dic, ver `respaldo-copias.md`): falta el sí de Jennifer para crear la función en la base y publicar el botón.
 - [ ] Opcional: borrar el proyecto de Google «LAROVA» (`larova-516613`, sin usar); entregas a cargo en el calendario iCal (CRM).
 - [x] 24-nov — hecho por este chat: recuperación de contraseña ERP (solo colaboradores, 3 por hora, aviso neutro, textos iguales al CRM); correo de Sara = `saralmunoz1301@gmail.com` (cuenta de tienda de prueba borrada con su sí); Marketing en LAROVA con colores por marca, filtro por tipo/Stories, guion largo y Resultados; app instalable «LAROVA» (ícono rosado redondeado, fondo blanco, `?v=4`); mudanza a `larova.lanarosacrochet.com` hecha; respaldo automático mejorado.
 - [x] 🔴 (24-nov) Recuperación de contraseña: función de borde que revise y envíe por dentro y responda IGUAL a todos (con pausa aleatoria y tope por correo), y cerrar el EXECUTE de `fn_correo_es_colaborador` para anon/authenticated (el CRM ya lo hizo, PR 40). **Esperando el sí de Sara.** Hasta entonces la función pública permite averiguar qué correos son de colaboradores (riesgo anotado en `personal.md`).
