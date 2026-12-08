@@ -192,6 +192,10 @@ Alerta: la reunión dice honorarios del contador $350.000 al mes; la propuesta d
 ### Decisión 8-dic-2026 (Jennifer, vía Orquestador): 3805
 Los 8 apuntes de la 3805 (pagos a Sara por tejer, 29-jul a 14-oct, $1.565.034 netos) se quedan donde están, como retiros; no se reclasifican. Sigue abierto con Ana Marcela: 3130 padre → 313001 por $13.423.940 (arriendo may–sep $9.000.000 + inventario inicial $4.423.940).
 
+### Correcciones del 8-dic-2026 (Jennifer, vía Orquestador)
+- **3805 (reemplaza la nota anterior):** todo queda en los auxiliares 3130.01–.04: los $1.565.034 por tejer siguen siendo retiros y pasan de 3805 a 313003; los $13.423.940 de 3130 padre pasan a 313001. Falta que Jennifer confirme 313003 y el visto bueno de Ana Marcela; no mover nada antes.
+- **Declaraciones:** renta y exógena solo si Sara pasa los topes de persona natural con establecimiento de comercio; anticipo de renta solo si presenta renta; no presenta retención en la fuente; ICA de Villamaría anual. Ajustar alertas y calendario (aviso anual de topes según el decreto de plazos); fechas exactas por confirmar con Ana Marcela o el municipio.
+
 ## Texto de arranque para un chat NUEVO de Contabilidad
 ```
 TEMA: Contabilidad (archivo: docs/temas/contabilidad-decisiones.md)
