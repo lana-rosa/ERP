@@ -99,7 +99,14 @@ Dos chats no deben cambiar `index.html` en la misma zona a la vez.
 - [ ] Sara: pegar en cada ficha técnica el enlace Telegram de su patrón y llenar fichas faltantes.
 - Revisión 12-nov: 8 agotados sin mínimo, 3 bajo mínimo, 32 productos sin horas por unidad, llaveros de pollo sin tejedora.
 
-### Chat 7 · Contabilidad (activo; estado al 24-nov-2026)
+### Chat 7 · Contabilidad (estado al 7-dic-2026: chat renovado; ver «Resumen al 7-dic-2026» en `docs/temas/contabilidad-decisiones.md`)
+- [ ] 🔴 Informes contables y tributarios de todo 2026 al Fondo: plazo **15-dic-2026** (cargas históricas, estados ene–nov, revisión de Ana Marcela).
+- [ ] 🔴 Bancolombia en ceros antes del 11-dic (saldo en libros $0,94 por aclarar).
+- [ ] 🔴 Pasivo 28XX «Recursos Fondo Emprender pendientes de ejecución»: falta el número y la respuesta de Ana Marcela (¿se mantiene hasta la condonación o se reclasifica al pagar?).
+- [ ] 🔴 Reclasificar 3130 padre y 3805 a los auxiliares 313001–313004 (reversión y nuevo asiento; con sí de Jennifer y Ana Marcela).
+- [ ] 🟡 Costo de ventas histórico ($10.000 por cada 100 g de muñeco; 6120 / 3130 propuesto; columna «peso_gramos»); periodo «histórico 2025» con cierre.
+- [ ] 🟡 Régimen ordinario: cambiar `regimen_tributario`, reemplazar la pestaña «Impuesto SIMPLE», alertas de declaraciones 2026 (se presentan en 2027) cuando Ana Marcela dé las fechas. Contratos de Jennifer y Manuela firmados → activar exoneración 114-1. RUT más reciente. Notas a los estados financieros y políticas contables.
+### Chat 7 · Contabilidad (historial al 24-nov-2026)
 - **Hecho y publicado:** reunión con el contador y la interventora (24-nov) → puntos 1 (catálogo de cuentas), 2 (gastos y compras por categoría), 3 (facturas electrónicas de compras: leer ZIP/XML, borradores y botón «Registrar compra →»), 7 (informe mensual del Fondo, sin extracto/conciliación), 10 (soportes de pagos y seguridad social, tabla `soportes_mensuales_contables`); preguntas al contador sobre libros; Asistente financiero activo (pantalla + función + límites; falta revisión formal de abogada y contador y medir costo por consulta); cuenta Davivienda creada (111015) con solo Bre-B.
 - **Pendiente:** 4 documento soporte (Chat 4), 5 conciliación con extracto en PDF (después de la apertura), 6 libros (espera al contador), 8 y 9 salario de Sara y nómina electrónica (esperan confirmación escrita del contador, 🔴); Wompi (cambio de cuenta, Nequi puente), mapeo de Wompi/transferencia/tarjeta a su cuenta, Davivienda predeterminada, Bancolombia como «Fondo Emprender», y dejar Bancolombia en ceros antes del desembolso (diciembre, 🔴 con sí de Sara); probar con un ZIP real de proveedor.
 - **Respondido por Sara (24-nov tarde):** transferencias a Nequi (activo); recordatorio del 1-dic creado; Davivienda queda como cuenta PERSONAL de Sara. **Resuelto:** Davivienda no recibe pagos de Lana Rosa; solo Nequi; el medio Bre-B ya apunta a Nequi (24-nov). Ajustar `fn_cuenta_medio_pago('transferencia')`, que hoy asienta en Bancolombia 111005, hacia Nequi 111010 (con el sí de Sara).
