@@ -40,3 +40,6 @@ Datos: contrato **FE-0392-2026** suscrito el 21-ago-2026; ID plan de negocios **
 | Plan operativo «recursos por desembolso» firmado, ID 113463, $78.182.642 | `2026-plan-operativo-recursos-por-desembolso-113463.pdf` |
 | Resumen de ambos y diferencias con el ERP | `resumen-proc-e-001-y-plan-operativo.md` |
 (El correo original `.eml` no se guarda en el repositorio porque trae los correos personales de otros beneficiarios.)
+
+## Reunión con la interventora (8-dic-2026)
+Resumen sin datos personales: `reunion-interventora-8-dic-2026.md`.
