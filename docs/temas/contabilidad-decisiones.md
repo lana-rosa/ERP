@@ -210,6 +210,9 @@ Provisión: NO porcentaje fijo de ventas. 1) proyectar renta líquida gravable d
 ### Inventario en el informe del Fondo (Jennifer, 8-dic-2026)
 Las compras de la Mercería pueden pagarse con la plata de materia prima del Fondo. El informe muestra 3 grupos: disponible (Mercería, 1435), materia prima y en proceso (Taller, 1405/1410) y producto terminado (1430). Revisión (8-dic, solo lectura): las cuentas existen separadas y el Balance las muestra; saldos 1405 $704.170 (1 apunte), 1410 $0, 1430 $1.946.565 (23), 1435 $0 (2 apuntes). **Revisar con ERP Compras SENA** si las compras de Mercería están entrando a 1435 (hoy en 0) y si el Taller usa 1410.
 
+### Libros del mes (8-dic-2026, Jennifer dijo sí al botón) — EN RAMA `claude/libros-del-mes`, sin publicar
+Estados financieros → «📘 Libros del mes»: un PDF por mes con libro diario + libro mayor y balances; páginas «Página X de Y», aviso «Mes cerrado» si `fecha_bloqueo_transacciones` ≥ fin de mes (si no, «Mes ABIERTO: borrador»), firmas de Sara y de la contadora (nombre y T.P. quedan guardados en el navegador). El mayor solo suma cuentas hoja (1110 ya incluye 111005; la pestaña «Libro Mayor» vieja muestra las dos). Probado con noviembre real: 7 páginas; diario y mayor cuadran en $3.492.981. Falta: «¿Lo pongo?» de Jennifer; luego bloquear ene–nov cuando Ana Marcela revise.
+
 ## Texto de arranque para un chat NUEVO de Contabilidad
 ```
 TEMA: Contabilidad (archivo: docs/temas/contabilidad-decisiones.md)

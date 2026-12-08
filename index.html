@@ -5617,6 +5617,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
     <button class="chip-filtro" data-subtab-btn="estadosFin" onclick="mostrarSubTabGrupo('estadosFin', 'subtabFlujoCaja', this); cargarFlujoCaja();">💵 Flujo de Caja</button>
     <button class="chip-filtro" data-subtab-btn="estadosFin" onclick="mostrarSubTabGrupo('estadosFin', 'subtabLibroDiario', this); cargarLibroDiario();">📖 Libro Diario</button>
     <button class="chip-filtro" data-subtab-btn="estadosFin" onclick="mostrarSubTabGrupo('estadosFin', 'subtabLibroMayor', this); cargarLibroMayor();">📚 Libro Mayor</button>
+    <button class="chip-filtro" data-subtab-btn="estadosFin" onclick="mostrarSubTabGrupo('estadosFin', 'subtabLibrosMes', this); prepararLibrosDelMes();">📘 Libros del mes</button>
     <button class="chip-filtro" data-subtab-btn="estadosFin" onclick="mostrarSubTabGrupo('estadosFin', 'subtabBalancePrueba', this); cargarBalancePrueba();">🧮 Balance de prueba</button>
     <button class="chip-filtro" data-subtab-btn="estadosFin" onclick="mostrarSubTabGrupo('estadosFin', 'subtabLibroAuxiliar', this); prepararLibroAuxiliar();">🔍 Libro Auxiliar</button>
     <button class="chip-filtro" data-subtab-btn="estadosFin" onclick="mostrarSubTabGrupo('estadosFin', 'subtabGastosCategoria', this); cargarGastosCategoria();">🗂️ Gastos y compras por categoría</button>
@@ -5696,6 +5697,18 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
       <button class="btn-secundario" style="width:auto;margin-top:0;" onclick="imprimirLibroDiario()">🖨️ Imprimir / PDF</button>
     </div>
     <div id="contenidoLibroDiario"><div class="cargando">Cargando...</div></div>
+  </div>
+
+  <div id="subtabLibrosMes" data-subtab-grupo="estadosFin" class="oculto">
+    <div class="subtitulo" style="margin-bottom:10px;">Libro diario y libro mayor y balances de un mes, en un solo PDF para entregar a la contadora: páginas numeradas, aviso de mes cerrado (según el Bloqueo de período) y espacio para las firmas de Sara y de la contadora.</div>
+    <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-bottom:12px;">
+      <div><label for="lmesMes" style="font-size:11px;">Mes</label><input type="month" id="lmesMes" style="padding:9px 10px;"></div>
+      <div><label for="lmesContadora" style="font-size:11px;">Contadora</label><input type="text" id="lmesContadora" style="padding:9px 10px;"></div>
+      <div><label for="lmesTP" style="font-size:11px;">Tarjeta profesional</label><input type="text" id="lmesTP" placeholder="T.P." style="padding:9px 10px;width:130px;"></div>
+      <button class="btn-principal" style="width:auto;margin-top:0;" onclick="generarLibrosDelMes()">🖨️ Generar PDF</button>
+    </div>
+    <div class="mensaje" id="mensajeLibrosMes"></div>
+    <div id="estadoLibrosMes" style="font-size:12.5px;"></div>
   </div>
 
   <div id="subtabLibroMayor" data-subtab-grupo="estadosFin" class="oculto">
@@ -30546,6 +30559,104 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
         `).join('')}
       </div>
     `;
+  }
+
+  // ===== Libros del mes (8-dic-2026): diario + mayor y balances en un solo PDF para la contadora.
+  function prepararLibrosDelMes() {
+    const mes = document.getElementById('lmesMes');
+    if (!mes.value) { const d = new Date(); d.setDate(0); mes.value = d.toISOString().slice(0, 7); } // mes anterior
+    document.getElementById('lmesContadora').value = localStorage.getItem('lrLibrosContadora') || 'Ana Marcela Rodríguez';
+    document.getElementById('lmesTP').value = localStorage.getItem('lrLibrosTP') || '';
+    ocultarMensaje('mensajeLibrosMes');
+    document.getElementById('estadoLibrosMes').innerHTML = '';
+  }
+
+  async function generarLibrosDelMes() {
+    ocultarMensaje('mensajeLibrosMes');
+    const mes = document.getElementById('lmesMes').value;
+    if (!mes) { mostrarMensaje('mensajeLibrosMes', 'Escoge el mes.', 'error'); return; }
+    const contadora = document.getElementById('lmesContadora').value.trim();
+    const tp = document.getElementById('lmesTP').value.trim();
+    localStorage.setItem('lrLibrosContadora', contadora); localStorage.setItem('lrLibrosTP', tp);
+    const [a, m] = mes.split('-').map(Number);
+    const desde = `${mes}-01`;
+    const hasta = `${mes}-${String(new Date(a, m, 0).getDate()).padStart(2, '0')}`;
+    const ventana = window.open('', '_blank');
+    if (!ventana) { mostrarMensaje('mensajeLibrosMes', 'El navegador bloqueó la ventana: permite las ventanas emergentes.', 'error'); return; }
+    ventana.document.write('<p style="font-family:Arial">Preparando los libros…</p>');
+    let diario, mayor, emp;
+    try {
+      [diario, mayor, emp] = await Promise.all([
+        llamarReporteContable('fn_libro_diario', { p_desde: desde, p_hasta: hasta }),
+        llamarReporteContable('fn_balance_prueba', { p_desde: desde, p_hasta: hasta }),
+        supabaseClient.from('configuracion_empresa').select('razon_social, nit, direccion, fecha_bloqueo_transacciones').limit(1).maybeSingle().then(r => r.data || {})
+      ]);
+    } catch (e) { ventana.close(); mostrarMensaje('mensajeLibrosMes', 'No se pudieron cargar los libros: ' + e.message, 'error'); return; }
+    if (diario.limite_alcanzado) { ventana.close(); mostrarMensaje('mensajeLibrosMes', 'El mes tiene más de 3.000 movimientos y el libro saldría incompleto. Avísale a Claude para ampliarlo.', 'error'); return; }
+    const cerrado = !!(emp.fecha_bloqueo_transacciones && emp.fecha_bloqueo_transacciones >= hasta);
+    const nombreMes = new Date(a, m - 1, 1).toLocaleDateString('es-CO', { month: 'long', year: 'numeric' });
+    const titular = (emp.razon_social || '').trim() || 'Sara Loaiza Muñoz';
+    const fechaCo = f => new Date(f + 'T00:00:00').toLocaleDateString('es-CO');
+    const dinero = v => Number(v) ? formatearMoneda(v) : '';
+
+    let num = null;
+    const filasDiario = (diario.movimientos || []).map(x => {
+      let enc = '';
+      if (x.numero !== num) {
+        num = x.numero;
+        const marca = x.revertido ? ' (revertido)' : (x.revierte_a ? ` (reversión del #${x.revierte_a})` : '');
+        enc = `<tr class="comp"><td colspan="4">Comprobante #${x.numero} · ${fechaCo(x.fecha)} · ${escaparHtml(x.asiento_descripcion || '')}${marca}</td></tr>`;
+      }
+      return enc + `<tr><td style="padding-left:${x.credito > 0 ? 22 : 8}px;">${escaparHtml(x.cuenta_codigo)} — ${escaparHtml(x.cuenta_nombre)}${x.concepto ? '<div class="peq">' + escaparHtml(x.concepto) + '</div>' : ''}</td>
+        <td class="peq">${escaparHtml(x.tercero || '')}</td><td class="num">${dinero(x.debito)}</td><td class="num">${dinero(x.credito)}</td></tr>`;
+    }).join('') || '<tr><td colspan="4">Sin movimientos en el mes.</td></tr>';
+
+    const conSaldo = (mayor.cuentas || []).filter(c => c.acepta_movimientos && (Number(c.saldo_inicial) || Number(c.debitos) || Number(c.creditos) || Number(c.saldo_final)));
+    // Solo cuentas «hoja»: una cuenta que tiene subcuentas en la lista (p. ej. 1110 con 111005) ya suma lo de ellas y se contaría dos veces.
+    const cuentas = conSaldo.filter(c => !conSaldo.some(o => o.codigo !== c.codigo && String(o.codigo).startsWith(String(c.codigo))));
+    const tot = k => cuentas.reduce((s, c) => s + Number(c[k] || 0), 0);
+    const filasMayor = cuentas.map(c => `<tr><td>${escaparHtml(c.codigo)} — ${escaparHtml(c.nombre)}</td><td class="num">${formatearMoneda(c.saldo_inicial)}</td><td class="num">${formatearMoneda(c.debitos)}</td><td class="num">${formatearMoneda(c.creditos)}</td><td class="num">${formatearMoneda(c.saldo_final)}</td></tr>`).join('')
+      || '<tr><td colspan="5">Sin saldos en el mes.</td></tr>';
+
+    const encabezado = (libro) => `<div class="enc"><h1>${libro}</h1>
+      <div>${escaparHtml(titular)} · NIT ${escaparHtml(emp.nit || '')}${emp.direccion ? ' · ' + escaparHtml(emp.direccion) : ''}</div>
+      <div>Período: ${fechaCo(desde)} a ${fechaCo(hasta)} (${nombreMes}) · Cifras en pesos colombianos</div>
+      <div class="${cerrado ? 'cerrado' : 'abierto'}">${cerrado ? `🔒 Mes cerrado: bloqueado hasta el ${fechaCo(emp.fecha_bloqueo_transacciones)}; sus cifras ya no se pueden cambiar.` : '⚠️ Mes ABIERTO: borrador. Bloquéalo en «Bloqueo de período» antes de entregarlo.'}</div></div>`;
+    const firmas = `<div class="firmas"><div><div class="linea"></div>${escaparHtml(titular)}<br>Propietaria · NIT ${escaparHtml(emp.nit || '')}</div>
+      <div><div class="linea"></div>${escaparHtml(contadora || '')}<br>Contadora pública${tp ? ' · T.P. ' + escaparHtml(tp) : ' · T.P. ________'}</div></div>`;
+
+    ventana.document.open();
+    ventana.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>LanaRosa_Libros_${mes}</title><style>
+      @page { size: letter; margin: 16mm 14mm 18mm; @bottom-right { content: "Página " counter(page) " de " counter(pages); font: 10px Arial; color: #555; } @bottom-left { content: "Libros de ${escaparHtml(titular)} · ${mes}"; font: 10px Arial; color: #555; } }
+      body { font-family: Arial, Helvetica, sans-serif; color: #222; font-size: 11.5px; }
+      .enc { border-bottom: 2px solid #d8017c; padding-bottom: 8px; margin-bottom: 10px; line-height: 1.5; }
+      h1 { font-size: 17px; margin: 0 0 4px; color: #d8017c; }
+      .cerrado { color: #1d6b38; font-weight: bold; } .abierto { color: #b45309; font-weight: bold; }
+      table { width: 100%; border-collapse: collapse; } thead { display: table-header-group; }
+      th { background: #f9ddf4; text-align: left; padding: 5px 8px; font-size: 10.5px; }
+      td { padding: 4px 8px; border-bottom: 1px solid #eee; vertical-align: top; } tr { page-break-inside: avoid; }
+      .comp td { background: #f4f4f4; font-weight: bold; } .num { text-align: right; white-space: nowrap; } .peq { font-size: 10px; color: #666; }
+      .tot td { font-weight: bold; background: #fbe4ef; }
+      .salto { page-break-before: always; }
+      .firmas { display: flex; gap: 50px; margin-top: 60px; page-break-inside: avoid; } .firmas > div { flex: 1; font-size: 11px; }
+      .linea { border-top: 1px solid #333; margin-bottom: 5px; }
+    </style></head><body>
+      ${encabezado('Libro diario')}
+      <table><thead><tr><th>Cuenta / concepto</th><th>Tercero</th><th class="num">Debe</th><th class="num">Haber</th></tr></thead><tbody>${filasDiario}
+        <tr class="tot"><td colspan="2">Totales ${diario.cuadra ? '(cuadra)' : '(NO CUADRA: revisar)'}</td><td class="num">${formatearMoneda(diario.total_debito || 0)}</td><td class="num">${formatearMoneda(diario.total_credito || 0)}</td></tr></tbody></table>
+      ${firmas}
+      <div class="salto"></div>
+      ${encabezado('Libro mayor y balances')}
+      <table><thead><tr><th>Cuenta</th><th class="num">Saldo inicial</th><th class="num">Débitos</th><th class="num">Créditos</th><th class="num">Saldo final</th></tr></thead><tbody>${filasMayor}
+        <tr class="tot"><td>Totales de movimiento ${Math.abs(tot('debitos') - tot('creditos')) < 1 ? '(cuadra con el diario)' : '(NO CUADRA: revisar)'}</td><td></td><td class="num">${formatearMoneda(tot('debitos'))}</td><td class="num">${formatearMoneda(tot('creditos'))}</td><td></td></tr></tbody></table>
+      <div class="peq" style="margin-top:6px;">Saldos según la naturaleza de cada cuenta (débito o crédito).</div>
+      ${firmas}
+    </body></html>`);
+    ventana.document.close();
+    document.getElementById('estadoLibrosMes').innerHTML = cerrado
+      ? `🔒 ${nombreMes}: mes cerrado. PDF listo para firmar.`
+      : `⚠️ ${nombreMes} sigue abierto: el PDF sale como borrador. Bloquéalo en «Bloqueo de período» cuando la contadora lo revise.`;
+    setTimeout(() => ventana.print(), 500);
   }
 
   function exportarLibroMayorExcel() {
