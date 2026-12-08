@@ -126,6 +126,12 @@ Dos chats no deben cambiar `index.html` en la misma zona a la vez.
 - [x] Resumen de pendientes contables listo para llevarle a Hernando: `docs/resumen-contador.md` (llevarlo junto con las 22 preguntas del chat 5) — 12-nov-2026
 
 ### Chat 8 · Menú/Interfaz
+- [x] 8-dic (cierre de la segunda vuelta; detalle en `menu-lateral.md`): publicado y probado — recuperación de contraseña, Marketing por persona, calendario iCal, Entrar con Google, contraseñas 12+, cierre por inactividad + bloqueo de pantalla (v143), Actividad del equipo fases 1–5, Dashboard con gráficos.
+- [ ] Probar «🔒 Bloquear» y el cierre al cerrar turno con un turno real (Jennifer); Ventas dispara `lanarosa:turno-cerrado` (mi parte ya lo escucha).
+- [ ] Sara (Worker): por qué el Dashboard no cargaba (logs, orígenes `larova…`); desbloqueo con código de autorización (nuevo endpoint); apagar `ceder-permisos-admin`.
+- [ ] Textos del registro de actividad: abogada + línea en la autorización de datos (Chat 9) — `docs/temas/actividad-aviso-colaboradoras.md`.
+- [ ] 🕒 MFA de administradoras desde el 14-dic; 🔴 privatizar el repo ERP; botón «Restaurar copia» y causa de la falla de la copia.
+- [ ] Opcional: borrar el proyecto de Google «LAROVA» (`larova-516613`, sin usar); entregas a cargo en el calendario iCal (CRM).
 - [x] 24-nov — hecho por este chat: recuperación de contraseña ERP (solo colaboradores, 3 por hora, aviso neutro, textos iguales al CRM); correo de Sara = `saralmunoz1301@gmail.com` (cuenta de tienda de prueba borrada con su sí); Marketing en LAROVA con colores por marca, filtro por tipo/Stories, guion largo y Resultados; app instalable «LAROVA» (ícono rosado redondeado, fondo blanco, `?v=4`); mudanza a `larova.lanarosacrochet.com` hecha; respaldo automático mejorado.
 - [x] 🔴 (24-nov) Recuperación de contraseña: función de borde que revise y envíe por dentro y responda IGUAL a todos (con pausa aleatoria y tope por correo), y cerrar el EXECUTE de `fn_correo_es_colaborador` para anon/authenticated (el CRM ya lo hizo, PR 40). **Esperando el sí de Sara.** Hasta entonces la función pública permite averiguar qué correos son de colaboradores (riesgo anotado en `personal.md`).
 - [x] Rosina del ERP desactualizada (`rosina-erp-actualizacion.md`): cargar horario nuevo, recuperación y Marketing en `asistente_ia_base_conocimiento` y corregir `casas_lana_rosa`; los textos de Colaboradores, Asistente financiero e Informes del contador los redactan sus chats. **Hecho el 30-nov por el orquestador.** Si sigue con el horario viejo, es el prompt del Worker (solo Sara).
