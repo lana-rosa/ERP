@@ -25,7 +25,7 @@ Estado: **BORRADOR (25-nov-2026)** para revisar con Jennifer y el contador. Hech
 ### C. Cuando vuelve el internet
 1. **No cierres la pestaña.** El aviso rojo de "ventas sin guardar" debe desaparecer solo; si no, tócalo para sincronizar.
 2. Abre **Historial de ventas** y compara con el cuaderno: cada venta debe salir **UNA sola vez**. Si alguna sale repetida, **no la anules tú**: avisa a Jennifer o a Sara.
-3. **Emitir las facturas pendientes** en el portal de la DIAN lo antes posible (si fue una falla técnica real, el plazo es de **48 horas**; ver preguntas al contador). Anota el número de cada factura en el cuaderno.
+3. En **Por facturar → Contingencia**, toca **«✅ El sistema volvió»** en cada venta (anota la hora en que volvió la conexión). **Emitir las facturas pendientes** en el portal de la DIAN dentro de las **48 horas desde que volvió el servicio** (decisión de Jennifer, 8-dic-2026). Anota el número de cada factura en el cuaderno.
 
 ### D. Cierre de caja
 - **No cierres el turno mientras el aviso rojo siga visible**: las ventas en espera no cuentan en el arqueo y saldría un faltante falso.
