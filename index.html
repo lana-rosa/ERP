@@ -27230,15 +27230,17 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
     cont.innerHTML = `
       <div class="panel" style="max-width:none;max-height:none;margin-bottom:14px;border-left:4px solid ${vencidas ? 'var(--rojo-error)' : '#e67e22'};">
         <div style="font-weight:700;">⏱️ Contingencia: plazo para emitir la factura (${lista.length})</div>
-        <div style="font-size:12px;opacity:.75;margin:4px 0 8px;">Ventas que no se pudieron facturar en el momento. Plazo prudente: <strong>48 horas desde la venta</strong>. Al registrar la factura emitida, la venta sale sola de esta lista.</div>
+        <div style="font-size:12px;opacity:.75;margin:4px 0 8px;">Ventas que no se pudieron facturar en el momento. Plazo: <strong>48 horas desde que vuelve el sistema</strong> (internet o portal de la DIAN). Cuando vuelva, toca «✅ El sistema volvió» en cada venta; mientras no se anote, el plazo se cuenta desde la venta, por precaución. Al registrar la factura emitida, la venta sale sola de esta lista.</div>
         ${lista.map((x, i) => `
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 0;border-top:1px solid #f1e6ee;">
             <div style="min-width:0;">
               <div style="font-weight:600;font-size:13px;">${ORIGEN_VENTA_FE[x.origen] || escaparHtml(x.origen)} · ${escaparHtml(x.consecutivo || '')} · ${formatearMoneda(x.total)}</div>
-              <div style="font-size:11.5px;opacity:.75;">Vendida: ${fmt(x.vendida_en)} · Límite: <strong>${fmt(x.fecha_limite)}</strong>${x.motivo ? ' · ' + escaparHtml(x.motivo) : ''}</div>
+              <div style="font-size:11.5px;opacity:.75;">Vendida: ${fmt(x.vendida_en)} · El sistema volvió: ${x.sistema_volvio_en ? fmt(x.sistema_volvio_en) : '<em>sin anotar</em>'} · Límite: <strong>${fmt(x.fecha_limite)}</strong>${x.sistema_volvio_en ? '' : ' (contado desde la venta)'}${x.motivo ? ' · ' + escaparHtml(x.motivo) : ''}</div>
             </div>
             <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
               ${etiqueta(x)}
+              ${!x.sistema_volvio_en ? `<button class="btn-mini editar" style="flex:0 0 auto;padding:4px 10px;" title="Anota la hora en que volvió el internet o el portal de la DIAN: desde ahí se cuentan las 48 horas" onclick="sistemaVolvioFe(${i})">✅ El sistema volvió</button>`
+                : (esRolFe('administrador') ? `<button class="btn-mini editar" style="flex:0 0 auto;padding:4px 8px;" title="Corregir la hora en que volvió el sistema" onclick="sistemaVolvioFe(${i})">✏️</button>` : '')}
               ${esRolFe('administrador') ? `<button class="btn-mini desactivar" style="flex:0 0 auto;padding:4px 8px;" title="Quitar la marca (si se marcó por error)" onclick="quitarContingenciaFe(${i})">✖</button>` : ''}
             </div>
           </div>`).join('')}
@@ -27246,11 +27248,27 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
   }
 
   async function marcarContingenciaFe(origen, origenId) {
-    const ok = await pedirConfirmacionModal('¿Marcar esta venta como CONTINGENCIA? Se empieza a contar el plazo de 48 horas para emitir su factura, desde la hora de la venta. Úsalo solo si de verdad no se pudo facturar por una falla (internet o portal de la DIAN).', 'Sí, marcar contingencia');
+    const ok = await pedirConfirmacionModal('¿Marcar esta venta como CONTINGENCIA? Mientras no anotes «El sistema volvió», el plazo de 48 horas se cuenta desde la hora de la venta, por precaución. Úsalo solo si de verdad no se pudo facturar por una falla (internet o portal de la DIAN).', 'Sí, marcar contingencia');
     if (!ok) return;
     const { error } = await supabaseClient.rpc('fn_fe_marcar_contingencia', { p_origen: origen, p_origen_id: origenId, p_vendida_en: null, p_motivo: 'Marcada a mano en Por facturar' });
     if (error) { mostrarMensaje('mensajeFePend', 'No se pudo marcar: ' + error.message, 'error'); return; }
     mostrarMensaje('mensajeFePend', '⏱️ Venta marcada como contingencia: ya aparece en el panel con su hora límite.', 'exito');
+    cargarFeContingencia();
+  }
+
+  // Decisión de Jennifer (8-dic-2026): las 48 h se cuentan desde que se restablece el servicio, no desde la venta.
+  async function sistemaVolvioFe(indice) {
+    const x = cacheFeContingencia[indice];
+    if (!x) return;
+    const aLocal = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+    const inicial = aLocal(x.sistema_volvio_en ? new Date(x.sistema_volvio_en) : new Date());
+    const valor = await pedirTexto(`¿A qué hora volvió el sistema (internet o portal de la DIAN) para ${x.consecutivo || 'esta venta'}? Desde esa hora se cuentan las 48 horas para emitir la factura. Si volvió hace un rato, cambia la hora.`, 'Fecha y hora en que volvió', '', inicial, 'datetime-local');
+    if (!valor) return;
+    const cuando = new Date(valor);
+    if (isNaN(cuando.getTime())) { mostrarMensaje('mensajeFePend', 'Fecha u hora no válida.', 'error'); return; }
+    const { error } = await supabaseClient.rpc('fn_fe_contingencia_sistema_volvio', { p_origen: x.origen, p_origen_id: x.origen_id, p_cuando: cuando.toISOString() });
+    if (error) { mostrarMensaje('mensajeFePend', 'No se pudo anotar: ' + error.message, 'error'); return; }
+    mostrarMensaje('mensajeFePend', '✅ Anotado: el plazo de 48 horas ahora se cuenta desde que volvió el sistema.', 'exito');
     cargarFeContingencia();
   }
 
