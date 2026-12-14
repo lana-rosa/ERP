@@ -1328,6 +1328,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
         <button class="nav-btn" onclick="mostrarPantallaFeCalendario()"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg></span> Calendario de entregables</button>
         <button class="nav-btn" onclick="mostrarPantallaFeDocumentos()"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7V3Z"/><path d="M14 3v5h5M10 15l2 2 4-4"/></svg></span> Validar documentos</button>
         <button class="nav-btn" onclick="mostrarPantallaFeChecklist()"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8l1.5 1.5L12 7M8 14l1.5 1.5L12 13M14 9h3M14 15h3"/></svg></span> Lista de chequeo de avances</button>
+        <button class="nav-btn" onclick="mostrarPantallaFePagos()"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 9v.01M18 15v.01"/></svg></span> Listo para pagar</button>
         <button class="nav-btn" onclick="mostrarPantallaFeNomina()"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 11h5M16 15h5"/></svg></span> Reparto de la nómina</button>
         <button class="nav-btn" onclick="mostrarPantallaFeCarpetas()"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6Z"/></svg></span> Carpetas en Drive</button>
         <button class="nav-btn" onclick="mostrarPantallaFePresupuesto()"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5h4a1.5 1.5 0 0 1 0 3h-3a1.5 1.5 0 0 0 0 3H15"/></svg></span> Ejecución presupuestal</button>
@@ -6320,6 +6321,33 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
 </div>
 
 <!-- ===== FONDO EMPRENDER: CALENDARIO DE ENTREGABLES ===== -->
+<div id="pantallaFePagos" class="oculto contenido">
+  <div class="page-header">
+    <h1>💳 Listo para pagar</h1>
+    <div class="subtitulo">Regla de la interventora: <strong>a más tardar el día siguiente de recibir cada desembolso hay que pagarle al proveedor y subir la factura del pago a la plataforma</strong>. Por eso, <strong>antes</strong> del desembolso deja listo cada pago: cotización aprobada, factura o proforma, datos bancarios del proveedor y enlace al soporte en Drive. Así se paga apenas llegue la plata. (El plazo de legalización se calcula solo: fecha en que entra la plata + 1 día.)</div>
+  </div>
+  <div class="mensaje" id="mensajeFePagos"></div>
+  <div id="fePagosResumen" style="font-size:13px;margin-bottom:10px;"></div>
+  <div class="panel no-exportar">
+    <h2 id="fePagoTitulo">Agregar un pago</h2>
+    <input type="hidden" id="fePagoId">
+    <label for="fePagoProv">Proveedor</label><input type="text" id="fePagoProv" placeholder="Nombre del proveedor">
+    <label for="fePagoConcepto">Qué se le paga</label><input type="text" id="fePagoConcepto" placeholder="Ej.: muebles, materia prima, arriendo de diciembre">
+    <label for="fePagoMonto">Monto (COP)</label><input type="number" id="fePagoMonto" min="0" step="1">
+    <label for="fePagoEnlace">Enlace al soporte en Drive</label><input type="url" id="fePagoEnlace" placeholder="https://drive.google.com/...">
+    <div style="margin-top:8px;font-size:13px;display:grid;gap:4px;">
+      <label style="display:flex;gap:6px;align-items:center;"><input type="checkbox" id="fePagoCot"> Cotización aprobada</label>
+      <label style="display:flex;gap:6px;align-items:center;"><input type="checkbox" id="fePagoFac"> Factura o proforma del proveedor</label>
+      <label style="display:flex;gap:6px;align-items:center;"><input type="checkbox" id="fePagoBan"> Datos bancarios del proveedor verificados</label>
+      <label style="display:flex;gap:6px;align-items:center;"><input type="checkbox" id="fePagoPag"> Ya se pagó</label>
+    </div>
+    <button class="btn-principal" style="margin-top:10px;width:auto;" onclick="fePagoGuardar()">Guardar</button>
+    <button class="btn-secundario" style="margin-top:10px;width:auto;" onclick="fePagoLimpiar()">Limpiar</button>
+    <div style="font-size:11px;opacity:.7;margin-top:6px;">Por seguridad no escribas aquí números de cuenta: solo marca que ya tienes y verificaste los datos bancarios del proveedor.</div>
+  </div>
+  <div class="panel" style="margin-top:12px;"><div id="fePagosLista"><div class="cargando">Cargando...</div></div></div>
+</div>
+
 <div id="pantallaFeNomina" class="oculto contenido">
   <div class="page-header">
     <h1>💵 Reparto de la nómina del Fondo</h1>
@@ -7092,7 +7120,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
     // SEGURIDAD: sin sesión solo se puede ver el inicio de sesión (o la pantalla de "cargando").
     if (!sesionActual && idPantalla !== 'pantallaCargando') idPantalla = 'pantallaLogin';
     document.body.classList.toggle('sin-sesion', !sesionActual);
-    const pantallas = ['pantallaFeNomina', 'pantallaFeCarpetas', 'pantallaActividadEquipo', 'pantallaLogin', 'pantallaInicio', 'pantallaModulo', 'pantallaContabilidadImpuestos', 'pantallaCargando', 'pantallaAbrirTurno', 'pantallaTurnoActivo', 'pantallaVentas', 'pantallaInventario', 'pantallaConsumoTaller', 'pantallaOrdenesProduccion', 'pantallaKardexEtapas', 'pantallaInventarioGlobal', 'pantallaGuiasUsuario', 'pantallaFacturacionElectronica', 'pantallaServiciosDian', 'pantallaCorreoEmpresa', 'pantallaSolicitudes', 'pantallaAjusteStock', 'pantallaHistorial', 'pantallaReportes', 'pantallaPagosPendientes', 'pantallaReportesFinancieros', 'pantallaCosteoReal', 'pantallaIndicadores', 'pantallaPresupuestoEmpresa', 'pantallaPedidosCanal', 'pantallaPedidosCrm', 'pantallaNomina', 'pantallaTalentoHumano', 'pantallaCalendario', 'pantallaFeEstado', 'pantallaFeConfig', 'pantallaFeCalendario', 'pantallaFeDocumentos', 'pantallaFeChecklist', 'pantallaFePresupuesto', 'pantallaFeIndicadores', 'pantallaUsuarios', 'pantallaApariencia', 'pantallaMiPerfil', 'pantallaTrazabilidad', 'pantallaClientes', 'pantallaOportunidades', 'pantallaProveedores', 'pantallaCodigosDescuento', 'pantallaTarifasEnvio', 'pantallaEtiquetas', 'pantallaReinicioProduccion', 'pantallaFidelizacion', 'pantallaTransferirStock', 'pantallaCopiaSeguridad', 'pantallaDashboardContable', 'pantallaPanelContador', 'pantallaAsistenteFinanciero', 'pantallaHonorariosTejedoras', 'pantallaEstadosFinancieros', 'pantallaDashboard', 'pantallaCuentasPendientes', 'pantallaCuentasCobro', 'pantallaActivosFijos', 'pantallaConciliacion', 'pantallaTransferenciasInternas', 'pantallaCotizaciones', 'pantallaNotasCD', 'pantallaOrdenesCompra', 'pantallaAutorizacionesCompra', 'pantallaListasPrecios', 'pantallaConfigAlertas', 'pantallaDocumentosEmpresa', 'pantallaCerrarTurno', 'pantallaDatosEmpresa', 'pantallaPoliticasLegales', 'pantallaLogoEmpresa', 'pantallaRosinaImagenes', 'pantallaResenasWeb', 'pantallaTextosWeb', 'pantallaPaypalConfig', 'pantallaMiProduccion', 'pantallaInformeCostos', 'pantallaReglasPrecios'];
+    const pantallas = ['pantallaFePagos', 'pantallaFeNomina', 'pantallaFeCarpetas', 'pantallaActividadEquipo', 'pantallaLogin', 'pantallaInicio', 'pantallaModulo', 'pantallaContabilidadImpuestos', 'pantallaCargando', 'pantallaAbrirTurno', 'pantallaTurnoActivo', 'pantallaVentas', 'pantallaInventario', 'pantallaConsumoTaller', 'pantallaOrdenesProduccion', 'pantallaKardexEtapas', 'pantallaInventarioGlobal', 'pantallaGuiasUsuario', 'pantallaFacturacionElectronica', 'pantallaServiciosDian', 'pantallaCorreoEmpresa', 'pantallaSolicitudes', 'pantallaAjusteStock', 'pantallaHistorial', 'pantallaReportes', 'pantallaPagosPendientes', 'pantallaReportesFinancieros', 'pantallaCosteoReal', 'pantallaIndicadores', 'pantallaPresupuestoEmpresa', 'pantallaPedidosCanal', 'pantallaPedidosCrm', 'pantallaNomina', 'pantallaTalentoHumano', 'pantallaCalendario', 'pantallaFeEstado', 'pantallaFeConfig', 'pantallaFeCalendario', 'pantallaFeDocumentos', 'pantallaFeChecklist', 'pantallaFePresupuesto', 'pantallaFeIndicadores', 'pantallaUsuarios', 'pantallaApariencia', 'pantallaMiPerfil', 'pantallaTrazabilidad', 'pantallaClientes', 'pantallaOportunidades', 'pantallaProveedores', 'pantallaCodigosDescuento', 'pantallaTarifasEnvio', 'pantallaEtiquetas', 'pantallaReinicioProduccion', 'pantallaFidelizacion', 'pantallaTransferirStock', 'pantallaCopiaSeguridad', 'pantallaDashboardContable', 'pantallaPanelContador', 'pantallaAsistenteFinanciero', 'pantallaHonorariosTejedoras', 'pantallaEstadosFinancieros', 'pantallaDashboard', 'pantallaCuentasPendientes', 'pantallaCuentasCobro', 'pantallaActivosFijos', 'pantallaConciliacion', 'pantallaTransferenciasInternas', 'pantallaCotizaciones', 'pantallaNotasCD', 'pantallaOrdenesCompra', 'pantallaAutorizacionesCompra', 'pantallaListasPrecios', 'pantallaConfigAlertas', 'pantallaDocumentosEmpresa', 'pantallaCerrarTurno', 'pantallaDatosEmpresa', 'pantallaPoliticasLegales', 'pantallaLogoEmpresa', 'pantallaRosinaImagenes', 'pantallaResenasWeb', 'pantallaTextosWeb', 'pantallaPaypalConfig', 'pantallaMiProduccion', 'pantallaInformeCostos', 'pantallaReglasPrecios'];
     pantallas.forEach(id => document.getElementById(id).classList.add('oculto'));
     document.getElementById(idPantalla).classList.remove('oculto');
     // Sidebar y margen según pantalla
@@ -35739,6 +35767,78 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
       if (m && m.url) clave = m.clave;
     } catch (e) { /* si falla la lista, feAbrirCarpeta muestra el aviso */ }
     feAbrirCarpeta(clave, 'mensajePanelContador');
+  }
+
+
+  // ===== Lista «listo para pagar» (antes del desembolso) =====
+  let fePagosDatos = [];
+  async function mostrarPantallaFePagos() {
+    mostrarPantalla('pantallaFePagos');
+    ocultarMensaje('mensajeFePagos');
+    fePagoLimpiar();
+    await fePagosCargar();
+  }
+  async function fePagosCargar() {
+    const cont = document.getElementById('fePagosLista');
+    const { data, error } = await supabaseClient.rpc('fn_fe_pagos_pendientes_listar');
+    if (error) { cont.innerHTML = `<div class="cargando">No se pudo cargar: ${escaparHtml(error.message)}</div>`; return; }
+    fePagosDatos = data || [];
+    const pend = fePagosDatos.filter(p => !p.pagado);
+    const listos = pend.filter(p => p.listo);
+    const sum = a => a.reduce((t, p) => t + Number(p.monto || 0), 0);
+    document.getElementById('fePagosResumen').innerHTML = pend.length
+      ? `<strong>${listos.length} de ${pend.length}</strong> pagos pendientes están listos (${formatearMoneda(sum(listos))} de ${formatearMoneda(sum(pend))}).${listos.length < pend.length ? ' Completa lo que falta antes de que llegue el desembolso.' : ' ✅ Todo listo para pagar apenas llegue la plata.'}`
+      : 'No hay pagos pendientes en la lista.';
+    const marca = (ok, t) => `<span style="white-space:nowrap;margin-right:8px;${ok ? '' : 'opacity:.55;'}">${ok ? '✅' : '⬜'} ${t}</span>`;
+    const admin = esAdministradoraActual();
+    cont.innerHTML = fePagosDatos.map(p => `<div style="padding:8px 0;border-bottom:1px solid rgba(128,128,128,.2);${p.pagado ? 'opacity:.6;' : ''}">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:baseline;"><strong>${escaparHtml(p.proveedor)}</strong><span style="font-size:12px;">${escaparHtml(p.concepto || '')}</span><span style="margin-left:auto;font-weight:600;">${formatearMoneda(p.monto)}</span></div>
+      <div style="font-size:12px;margin-top:3px;">${marca(p.cotizacion_aprobada, 'Cotización')}${marca(p.factura_proforma, 'Factura/proforma')}${marca(p.datos_bancarios, 'Datos bancarios')}${marca(!!p.enlace_soporte, 'Soporte en Drive')}
+        ${p.pagado ? '<strong>💸 Pagado</strong>' : (p.listo ? '<strong style="color:#2e7d32;">LISTO PARA PAGAR</strong>' : '<strong style="color:#b3261e;">Falta completar</strong>')}</div>
+      <div style="margin-top:4px;display:flex;gap:6px;flex-wrap:wrap;">
+        ${p.enlace_soporte ? `<button class="btn-secundario" style="width:auto;margin:0;" onclick="feAbrirUrl('${escaparHtml(p.enlace_soporte)}')">📁 Abrir soporte</button>` : ''}
+        <button class="btn-secundario" style="width:auto;margin:0;" onclick="fePagoEditar('${p.id}')">✏️ Editar</button>
+        ${admin ? `<button class="btn-secundario" style="width:auto;margin:0;" onclick="fePagoBorrar('${p.id}')">🗑️ Borrar</button>` : ''}
+      </div></div>`).join('') || '<div class="cargando">Todavía no hay pagos en la lista.</div>';
+  }
+  function fePagoLimpiar() {
+    ['fePagoId', 'fePagoProv', 'fePagoConcepto', 'fePagoMonto', 'fePagoEnlace'].forEach(i => { document.getElementById(i).value = ''; });
+    ['fePagoCot', 'fePagoFac', 'fePagoBan', 'fePagoPag'].forEach(i => { document.getElementById(i).checked = false; });
+    document.getElementById('fePagoTitulo').textContent = 'Agregar un pago';
+  }
+  function fePagoEditar(id) {
+    const p = fePagosDatos.find(x => x.id === id); if (!p) return;
+    document.getElementById('fePagoId').value = p.id;
+    document.getElementById('fePagoProv').value = p.proveedor || '';
+    document.getElementById('fePagoConcepto').value = p.concepto || '';
+    document.getElementById('fePagoMonto').value = p.monto || '';
+    document.getElementById('fePagoEnlace').value = p.enlace_soporte || '';
+    document.getElementById('fePagoCot').checked = !!p.cotizacion_aprobada;
+    document.getElementById('fePagoFac').checked = !!p.factura_proforma;
+    document.getElementById('fePagoBan').checked = !!p.datos_bancarios;
+    document.getElementById('fePagoPag').checked = !!p.pagado;
+    document.getElementById('fePagoTitulo').textContent = 'Editar pago';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  async function fePagoGuardar() {
+    const id = document.getElementById('fePagoId').value || null;
+    const datos = {
+      proveedor: document.getElementById('fePagoProv').value, concepto: document.getElementById('fePagoConcepto').value,
+      monto: Number(document.getElementById('fePagoMonto').value) || 0, enlace_soporte: document.getElementById('fePagoEnlace').value,
+      cotizacion_aprobada: document.getElementById('fePagoCot').checked, factura_proforma: document.getElementById('fePagoFac').checked,
+      datos_bancarios: document.getElementById('fePagoBan').checked, pagado: document.getElementById('fePagoPag').checked
+    };
+    const { error } = await supabaseClient.rpc('fn_fe_pago_pendiente_guardar', { p_id: id, p_datos: datos });
+    if (error) { mostrarMensaje('mensajeFePagos', error.message, 'error'); return; }
+    mostrarMensaje('mensajeFePagos', 'Guardado.', 'exito');
+    fePagoLimpiar();
+    await fePagosCargar();
+  }
+  async function fePagoBorrar(id) {
+    if (!confirm('¿Borrar este pago de la lista?')) return;
+    const { error } = await supabaseClient.rpc('fn_fe_pago_pendiente_borrar', { p_id: id });
+    if (error) { mostrarMensaje('mensajeFePagos', error.message, 'error'); return; }
+    await fePagosCargar();
   }
 
   // ===== Reparto de la nómina: parte del Fondo (Bancolombia) y parte de Lana Rosa (Nequi) =====
