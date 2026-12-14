@@ -3613,6 +3613,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
       <h2>🧾 Exoneración de aportes del empleador (art. 114-1 del Estatuto Tributario)</h2>
       <div class="subtitulo">Solo aplica cuando haya <strong>mínimo 2 trabajadoras dependientes con contrato firmado</strong> (lo confirma Contabilidad). <strong>Apagada:</strong> se pagan salud del empleador 8,5 %, SENA 2 % e ICBF 3 %. <strong>Activa:</strong> esos tres salen en $0; siguen pensión 12 %, caja 4 % y ARL. Cuenta desde la fecha de inicio de cada período de nómina: los períodos anteriores no cambian. Debe estar activa antes de la primera nómina si ya se firmaron los contratos. La exoneración se pide en la PILA con el operador.</div>
       <div id="estadoExoneracion" style="margin:10px 0;font-weight:600;">Cargando...</div>
+      <div id="avisoDependientesExo" style="display:none;margin:0 0 10px;padding:10px 12px;border-radius:8px;background:#fff3d6;color:#8a5a00;font-size:13px;line-height:1.4;"></div>
       <div style="display:grid;grid-template-columns:minmax(150px,220px) auto auto;gap:8px;align-items:end;">
         <div><label style="margin-top:0;font-size:11px;">Activar desde</label><input type="date" id="exoDesde"></div>
         <button class="btn-mini guardar" id="btnExoActivar" onclick="activarExoneracion114(this)">Activar</button>
@@ -24395,6 +24396,20 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
     const f = d => new Date(d + 'T12:00:00').toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' });
     el.innerHTML = data.activa_desde ? `<span style="color:#2e6b3a;">🟢 Activa desde el ${f(data.activa_desde)}${data.activa_hasta ? ' hasta el ' + f(data.activa_hasta) : ''}</span>` : '<span style="color:#a12d2d;">🔴 Apagada: se pagan salud 8,5 %, SENA 2 % e ICBF 3 %</span>';
     if (data.activa_desde) document.getElementById('exoDesde').value = data.activa_desde;
+    avisarDependientesExoneracion(!!data.activa_desde);
+  }
+  // Aviso: la exoneración exige 2 o más trabajadores dependientes activos (Sara, la propietaria, no cuenta). Solo avisa; no cambia ningún pago.
+  async function avisarDependientesExoneracion(estaActiva) {
+    const av = document.getElementById('avisoDependientesExo');
+    if (!av) return;
+    av.style.display = 'none';
+    const { data, error } = await supabaseClient.from('empleados').select('id').eq('activo', true).eq('es_propietario', false);
+    if (error) return;
+    const n = (data || []).length;
+    if (n >= 2) return;
+    const cuantos = n === 0 ? 'ningún trabajador dependiente activo' : 'solo 1 trabajador dependiente activo';
+    av.innerHTML = '⚠️ Hoy hay <strong>' + cuantos + '</strong> (Sara no cuenta). La exoneración solo aplica con <strong>2 o más</strong>.' + (estaActiva ? ' <strong>Está activa: conviene apagarla y avisar a Contabilidad.</strong>' : ' Mantenla apagada.');
+    av.style.display = 'block';
   }
   async function activarExoneracion114(btn) {
     ocultarMensaje('mensajeExoneracion');
