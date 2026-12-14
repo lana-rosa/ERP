@@ -249,7 +249,8 @@ Dos chats no deben cambiar `index.html` en la misma zona a la vez.
 - [ ] Personal (14-nov): ¿Sara (y Jennifer si es socia) pueden ir como empleadas siendo persona natural, o siguen como retiros del propietario (3805) u honorarios? Prestaciones, seguridad social y tipo de contrato de los 3 empleados; si las 2 tejedoras dejan de pagarse por honorarios y desde qué fecha; campos y plazo mensual de la nómina electrónica gratuita de la DIAN.
 - [ ] Impuestos no se pagan desde la cuenta del Fondo; cómo registrar los giros del Fondo (cuenta exclusiva, sin mezclar).
 - [x] UVT 2026 y tabla de renta: cerrado 8-dic-2026 (Jennifer vía Orquestador): UVT 2026 $52.374 (Res. DIAN 000238 del 15-dic-2025); tabla art. 241 ET régimen ordinario (ver `contabilidad-decisiones.md`). Las tarifas SIMPLE ya no aplican (Sara en régimen ordinario). ~~UVT y tarifas SIMPLE, escenario de provisión, tabla de renta — lista de 22 preguntas en `docs/temas/impuestos-preguntas-contador.md`. Faltan: UVT 2026 confirmada y tarifas SIMPLE 2026/2027 (hoy 0 cargadas).~~
-- [ ] 🔴 Provisión de renta por el método de Jennifer (8-dic): cargar UVT 2026 y tabla art. 241 con vigencia por año; provisión = (renta líquida proyectada → tabla marginal − retenciones 1355) / 12 cada mes, sin porcentaje fijo; sigue apagada hasta la apertura del 26-dic. Espera el sí de Jennifer con foto del cálculo con datos reales.
+- [x] Provisión de renta por el método de Jennifer y alertas de declaraciones: publicado 14-dic-2026 con su sí (foto con datos reales; verificado en la base: renta $0, ICA $523.740, topes por debajo, provisión apagada). Ver contabilidad-decisiones.md.
+- [ ] 🔴 Ana Marcela confirma tabla art. 241, UVT 2026 y fechas de renta e ICA; poner la fecha de inauguración (26-dic) en Previsión para encender la provisión.
 - [ ] Verificar ICA Villamaría (preguntas 15–19 del mismo archivo).
 - [ ] Códigos CUIF de 10 dígitos.
 - [ ] Aplicabilidad del documento soporte.

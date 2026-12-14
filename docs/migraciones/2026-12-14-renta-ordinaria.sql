@@ -123,7 +123,7 @@ revoke all on function public.fn_prevision_impuestos_a(int, date) from public, a
 grant execute on function public.fn_prevision_impuestos_a(int, date) to authenticated;
 
 -- Provisión: renta neta del año (tabla − 1355) repartida en 12 meses + ICA causado (o su mínimo proporcional)
-create or replace function public.fn_prevision_provisionar(p_anio int, p_mes int, p_simular boolean)
+create or replace function public.fn_prevision_provisionar(p_anio int, p_mes int, p_simular boolean default false)
 returns jsonb language plpgsql security definer set search_path = public as $fn$
 declare
   c record; d jsonb; v_fin date; v_obj numeric; v_antes numeric; v_monto numeric; v_asiento uuid; v_cc uuid;
