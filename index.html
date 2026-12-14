@@ -36516,6 +36516,11 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
     }).join('');
   }
 
+  // Línea de firma de la empleadora en los documentos de nómina (decisión de Jennifer, 8-dic-2026: Sara firma).
+  function firmaEmpleadoraHtml() {
+    return '<div style="margin-top:46px;width:260px;"><div style="border-top:1px solid #333;padding-top:4px;font-size:12px;">Firma: <strong>Sara Loaiza Muñoz</strong>, empleadora</div></div>';
+  }
+
   function generarContenidoDesprendible(l, empleador, emp, periodo) {
     const prestamo = l.prestamos_empleado || null;
     const fechaInicio = periodo.fecha_inicio ? new Date(periodo.fecha_inicio + 'T00:00:00').toLocaleDateString('es-CO') : '—';
@@ -36578,6 +36583,8 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
         <div style="font-size:12px;">NETO A PAGAR</div>
         <strong>${formatearMoneda(l.neto_pagar)}</strong>
       </div>
+
+      ${firmaEmpleadoraHtml()}
 
       <div style="margin-top:30px;font-size:11px;color:#888;text-align:center;">Documento generado por Lana Rosa ERP — Sistema interno. No constituye certificación oficial ante entidades.</div>
     `;
@@ -36832,6 +36839,8 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
         <div style="margin-top:20px;font-size:11px;color:#888;">
           Este cálculo NO incluye indemnización por despido (Art. 64 CST), que depende de la causa del retiro y debe evaluarse aparte con un abogado laboral. Se recomienda validar esta liquidación con el contador antes de pagarla y firmar el paz y salvo.
         </div>
+
+        ${firmaEmpleadoraHtml()}
 
         <div style="display:flex;gap:10px;margin-top:20px;">
           <button onclick="window.print()" style="flex:1;padding:10px;background:#d8017c;color:white;border:none;border-radius:8px;font-weight:600;cursor:pointer;">🖨️ Imprimir / guardar como PDF</button>
