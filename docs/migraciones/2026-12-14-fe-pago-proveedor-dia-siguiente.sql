@@ -1,0 +1,9 @@
+-- Regla de la interventora (8-dic-2026): pagar al proveedor y subir la factura del pago a más tardar el día siguiente de recibir el desembolso.
+-- 1) Tabla fe_pagos_pendientes (lista «listo para pagar»: cotización aprobada, factura/proforma, datos bancarios verificados (solo casilla, sin números),
+--    enlace al soporte en Drive, pagado). RLS activado sin acceso directo. Funciones: fn_fe_pagos_pendientes_listar(), fn_fe_pago_pendiente_guardar(p_id, p_datos jsonb)
+--    (administradora y contador; valida que el enlace sea de Google Drive), fn_fe_pago_pendiente_borrar(p_id) (solo administradora).
+-- 2) fn_fondo_desembolso_actualizar: al marcar un desembolso como desembolsado/pagado/con observaciones con fecha de recepción, si no hay fecha límite
+--    la calcula = recepción + 1 día (calendario) vía fn_fondo_desembolso_limite (que crea el evento del calendario) y crea el evento
+--    «Llegó el desembolso No. N: pagar HOY a los proveedores» (recordatorio 60 min).
+-- 3) fn_fondo_tablero (parchada): alerta «Hoy entró el desembolso: paga HOY...» el día de recepción y texto de la alerta de vencimiento con la instrucción de pagar y subir la factura.
+-- (Definiciones completas aplicadas con apply_migration; ver historial de migraciones de Supabase.)
