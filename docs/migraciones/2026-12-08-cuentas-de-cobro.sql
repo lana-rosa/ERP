@@ -2,8 +2,8 @@
 -- ADITIVA: 1 columna en configuracion_empresa (correo), 1 tabla nueva (cuentas_cobro) y 3 funciones.
 -- Reglas: consecutivo propio CC-0001…; una emitida NO se borra ni se edita, solo se anula con motivo
 -- (queda en actividad_usuarios por el trigger auditar_actividad). Solo administradoras y contador.
--- PENDIENTE (🔴): Ana Marcela confirma en qué casos se usa la cuenta de cobro (Sara factura electrónicamente)
--- y sus requisitos; con esa respuesta se ajustan los textos antes de publicar.
+-- Jennifer (8-dic): Sara factura electrónicamente; solo se emiten por 4 motivos (campo motivo obligatorio).
+-- Aplicada el 14-dic-2026 con el sí de Jennifer, junto con 2026-12-14-cuentas-cobro-recibidas.sql.
 
 alter table public.configuracion_empresa add column if not exists correo text;
 
@@ -160,7 +160,7 @@ begin
      and not exists (select 1 from public.roles_adicionales_usuario r where r.user_id = auth.uid() and r.rol = 'administrador' and (r.fecha_expiracion is null or r.fecha_expiracion > now())) then
     raise exception 'Solo administradoras.' using errcode = '42501';
   end if;
-  update public.configuracion_empresa set correo = nullif(btrim(p_correo), '');
+  update public.configuracion_empresa set correo = nullif(btrim(p_correo), '') where id is not null;
 end $function$;
 
 revoke execute on function public.fn_cuenta_cobro_puede() from public, anon;
