@@ -17,3 +17,8 @@ Migración: `docs/migraciones/2026-11-12-op-tejedora-imagenes-patrones.sql`.
 ## Plan de tejido: llaveros y OP-0046 (12-nov, sw.js v45)
 - Sara aprobó: tejedoras en el sistema = Jennifer, Sara (y Laura Manuela vinculada, sin tareas). Los 26 llaveros quedaron en `producto_tejido_plan` con 0,6 h por unidad (provisional, igual a Medusa con gafas), lote 1; capacidad 20 h/semana para Jennifer y Sara. **Jennifer**: Pollo 4cm, Pollo con Gafas 4cm, Pollito con Sombrero de Fresa 6cm y Frailejón (lo teje ahora). **Sara**: los otros 22. Pendiente de Sara: medir horas reales por llavero y revisar "Fresa con sombrero de Pollo 6cm" (quedó con Sara). Con este reparto Sara queda casi al tope (19,8 de 20 h, 5 pendientes).
 - OP-0046 partida (sin anular nada, para no mover material ni perder el tiempo ya registrado): se quedó para los 3 colibríes (Sara, con su material y 2,45 h de tejido) y se abrió OP-0051 para el Frailejón (Jennifer). Cliente: `ordenDeLineaElaboracion` ahora reconoce órdenes que agrupan varios productos del pedido, para que no ofrezca "Empezar este producto" otra vez.
+
+## Posición en la tienda web (14-dic-2026)
+- Columna `inventario_items.orden_web` (integer, vacío = al final, alfabético) ya existía en la base y `obtener_tienda_web` ya ordena por ella; no se tocó la base.
+- ERP: campo «Posición en la tienda web» al final de la ficha técnica del producto (`abrirFichaTecnica` / `guardarFichaTecnicaModal`), guarda con `update` directo (probado con rollback). sw v153.
+- Falta: ordenar el listado de inventario por ese número (opcional).
