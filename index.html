@@ -10892,12 +10892,13 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
     const { data, error } = await supabaseClient.rpc('fn_ficha_obtener', { p_item_id: itemId });
     if (error) { alert('No se pudo abrir la ficha: ' + error.message); return; }
     fichaItemActual = itemId; fichaModalEsInsumo = false;
-    const { data: it } = await supabaseClient.from('inventario_items').select('costo_ojos, costo_empaque, costo_otros_accesorios').eq('id', itemId).maybeSingle();
+    const { data: it } = await supabaseClient.from('inventario_items').select('costo_ojos, costo_empaque, costo_otros_accesorios, orden_web').eq('id', itemId).maybeSingle();
     fichaExtrasCosto = { ojos: Number(it && it.costo_ojos) || 0, empaque: Number(it && it.costo_empaque) || 0, otros: Number(it && it.costo_otros_accesorios) || 0 };
     document.getElementById('fichaModalTitulo').textContent = '📋 Ficha técnica: ' + data.producto.nombre;
     fichaMontar('fM', 'fichaModalContenido', { medidas: true, sku: true, precio: true });
     fichaLlenar('fM', data);
     fichaCalcularCosto('fM');
+    document.getElementById('fichaModalContenido').insertAdjacentHTML('beforeend', `<div class="campo-mini" style="margin-top:12px;"><label>Posición en la tienda web <span style="font-size:10px;opacity:0.6;">(1 sale primero; vacío = al final, en orden alfabético)</span></label><input type="number" id="fMOrdenWeb" min="1" step="1" placeholder="Ej: 1" value="${it && it.orden_web != null ? Number(it.orden_web) : ''}"></div>`);
     document.getElementById('fichaModalEstado').textContent = data.ficha
       ? `Ficha guardada (versión ${data.ficha.version}). Cámbiala solo si el producto cambió.`
       : 'Este producto todavía no tiene ficha: llénala una sola vez y quedará guardada para las próximas veces.';
@@ -10991,6 +10992,12 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
     const { data, error } = await supabaseClient.rpc('fn_ficha_guardar', { p_item_id: fichaItemActual, p_ficha: ficha, p_producto: producto });
     btn.disabled = false;
     if (error) { mostrarMensaje('mensajeFichaModal', 'No se pudo guardar: ' + error.message, 'error'); return; }
+    const ordenEl = document.getElementById('fMOrdenWeb');
+    if (ordenEl) {
+      const ordenWeb = ordenEl.value.trim() === '' ? null : Math.max(1, Math.round(Number(ordenEl.value)));
+      const { error: errOrden } = await supabaseClient.from('inventario_items').update({ orden_web: ordenWeb }).eq('id', fichaItemActual);
+      if (errOrden) { mostrarMensaje('mensajeFichaModal', 'La ficha se guardó, pero no la posición en la tienda: ' + errOrden.message, 'error'); return; }
+    }
     mostrarMensaje('mensajeFichaModal', `✅ Ficha guardada. Código de barras: ${data.sku}.`, 'exito');
     document.getElementById('fichaModalEstado').textContent = 'Ficha guardada.';
     if (typeof cargarInventarioGestion === 'function') cargarInventarioGestion();
