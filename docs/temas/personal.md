@@ -303,3 +303,6 @@ Lee en este orden: `CLAUDE.md`, esta sección y `docs/PENDIENTES.md` (sección �
 
 ## Aviso de dependientes en la exoneración (14-dic-2026, con el sí de Jennifer en el chat)
 PUBLICADO (PR 385, sw v153): en Nómina → Configuración, el panel de la exoneración 114-1 muestra un recuadro amarillo si hay menos de 2 empleados activos que no sean la propietaria (con la exoneración activa, sugiere apagarla). Solo avisa; no cambia pagos ni base; no mira si el contrato está firmado (eso lo confirma Contabilidad). Probado con un panel de muestra y datos simulados (1 empleado: sale; 2: no sale). Hoy hay 2 activas (Jennifer y Manuela), así que no sale. Falta (b): firma «Sara Loaiza Muñoz, empleadora» en planilla y liquidación (revisar si es del Worker).
+
+## Firma de la empleadora en desprendible y retiro (14-dic-2026, con el sí de Jennifer)
+PUBLICADO (sw v154): línea «Firma: Sara Loaiza Muñoz, empleadora» en el desprendible (hoja y imagen de WhatsApp, `generarContenidoDesprendible`) y en la liquidación definitiva de retiro (`verLiquidacionRetiro`), con `firmaEmpleadoraHtml()`. No cambia cálculos ni base. Probado con páginas de muestra (datos de ejemplo). El reporte de PILA no se imprime desde el ERP, así que no lleva firma (si se quiere, sería una función nueva). No hace falta nota al administrador del Worker. Falta que Jennifer lo vea en LAROVA.
