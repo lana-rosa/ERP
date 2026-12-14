@@ -35,3 +35,4 @@
 - Botón (`confirmarRestaurarDatos` en `index.html`, sw v147): ensayo → muestra qué volvería → confirmar → restaura. Ya no usa el Worker `/api/pos/admin/restaurar-datos`.
 - Probado con reversión en la base real (8-dic): borrar 2 eventos + 1 pago → ensayo cuenta 3 sin cambiar nada → restaura 3 → segunda vez 0 → otra persona rechazada (42501) → datos reales intactos (107/12). Botón probado con datos simulados a 390/1280 px.
 - Aplicado 8-dic: `anon` sin permiso, `authenticated` sí; asesor de seguridad sin hallazgos que nombren estas funciones. [ ] Jennifer: probar una vez con su archivo .json real (debería decir «No había nada que restaurar»).
+- 14-dic: textos de la pantalla de copias corregidos (ya no dicen que no hay copia automática; explican la copia de cada noche y el archivo propio). sw v154, PR 388, publicado con el sí de Jennifer.
