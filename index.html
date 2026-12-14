@@ -5931,7 +5931,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
         ℹ️ El archivo <strong>.json</strong> es el que realmente sirve para restaurar — guárdalo tal cual, sin abrirlo ni editarlo. El <strong>.xlsx</strong> es solo para que tú lo revises cómodamente, no se puede usar para restaurar.
       </div>
       <div style="background:#fff6e0;color:#7a4d00;border-radius:9px;padding:10px 14px;font-size:12.5px;margin-top:10px;">
-        ⏰ <strong>Haz una copia cada semana.</strong> Esta base de datos no tiene copias automáticas: si algo se borra por error, solo se recupera con tu último archivo. <span id="ultimaCopiaSeguridad" style="font-weight:700;"></span>
+        ⏰ <strong>Haz una copia cada semana.</strong> Cada noche se hace una copia automática de toda la base (se guarda 90 días), pero para recuperarla hay que pedir ayuda técnica. Con tu propio archivo .json puedes recuperar tú misma, desde esta pantalla, algo que se borró por error. <span id="ultimaCopiaSeguridad" style="font-weight:700;"></span>
       </div>
       <button class="btn-principal" id="btnExportarDatosJson" onclick="confirmarExportarDatosJson()" style="margin-top:14px;">💾 Descargar respaldo para restaurar (.json)</button>
       <button class="btn-secundario" id="btnExportarDatos" onclick="confirmarExportarDatos()">📊 Descargar para revisar (.xlsx)</button>
@@ -5942,7 +5942,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
     <div class="panel">
       <h2>🔄 Restaurar desde un respaldo</h2>
       <div style="background:#fdecea;border-radius:9px;padding:10px 14px;font-size:12.5px;">
-        ⚠️ Esto es para cuando algo se borró por accidente en <strong>este mismo sistema</strong> — no sirve para recrear todo en un proyecto nuevo (eso depende de las copias de seguridad propias de Supabase). No borra ni cambia nada que ya exista; solo trae de vuelta lo que falte. Primero te muestra qué volvería y te pide confirmar.
+        ⚠️ Esto es para cuando algo se borró por accidente en <strong>este mismo sistema</strong> — no sirve para recrear todo el sistema desde cero (para eso está la copia automática de cada noche, que se recupera con ayuda técnica). No borra ni cambia nada que ya exista; solo trae de vuelta lo que falte. Primero te muestra qué volvería y te pide confirmar.
       </div>
       <label for="inputArchivoRestaurar" style="margin-top:14px;">Selecciona el archivo .json del respaldo</label>
       <input type="file" id="inputArchivoRestaurar" accept="application/json">
@@ -33184,8 +33184,8 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
     ventana.document.close();
   }
 
-  // Aviso de copia de seguridad (solo administradora): esta base de datos está en el plan gratuito de Supabase,
-  // que NO guarda copias automáticas; la única copia es el archivo .json que se descarga aquí. Se registra cada descarga
+  // Aviso de copia de seguridad (solo administradora): Supabase (plan gratuito) no guarda copias propias; hay una copia
+  // automática diaria por GitHub (repositorio lanarosa-copias, 90 días) y este archivo .json, que se restaura desde el ERP. Se registra cada descarga
   // (fn_respaldo_registrar) y el Dashboard avisa si pasan 7 días (amarillo) o 15 días / nunca (rojo).
   async function estadoCopiaSeguridad() {
     const { data, error } = await supabaseClient.rpc('fn_respaldo_estado');
@@ -33208,7 +33208,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
     const banner = document.createElement('div');
     banner.style.cssText = `background:${rojo ? '#fdecea' : '#fff6e0'};color:${rojo ? 'var(--rojo-error)' : '#a86b00'};padding:12px 14px;border-radius:9px;font-size:12.5px;font-weight:600;margin-bottom:8px;`;
     banner.innerHTML = `
-      ${rojo ? '🔴' : '🟡'} ${cuanto} Esta base de datos no hace copias automáticas: si algo se borra por error, solo se recupera con tu último archivo.
+      ${rojo ? '🔴' : '🟡'} ${cuanto} Tu archivo de copia es el que te deja recuperar tú misma, desde el ERP, algo que se borró por error (la copia automática de cada noche necesita ayuda técnica).
       <button class="btn-mini editar" style="margin-left:8px;" onclick="mostrarPantallaCopiaSeguridad()">💾 Hacer la copia ahora</button>
     `;
     cont.prepend(banner);
