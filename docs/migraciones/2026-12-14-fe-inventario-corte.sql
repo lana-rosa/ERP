@@ -1,0 +1,6 @@
+-- Inventario al corte en 3 grupos para el informe al Fondo (decisión de Jennifer, 8-dic-2026).
+-- fn_fe_inventario_corte(p_fecha date) (administradora y contador): usa fn_valor_inventario_fisico por cuenta:
+--   1) Inventario disponible = 1435 (mercancía de la Mercería/Tienda); 2) Materia prima en proceso = 1405 + 1410 (Taller); 3) Producto terminado = 1430.
+--   Devuelve fecha, grupos (valor, productos con existencias), total.
+-- Requisito agregado a la lista de chequeo (fe_requisitos_avance, rubro materia_prima, orden 30, no obligatorio):
+--   presentar el inventario al corte en 3 grupos si la compra se carga al inventario de la Mercería.

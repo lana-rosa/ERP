@@ -1328,6 +1328,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
         <button class="nav-btn" onclick="mostrarPantallaFeCalendario()"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg></span> Calendario de entregables</button>
         <button class="nav-btn" onclick="mostrarPantallaFeDocumentos()"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7V3Z"/><path d="M14 3v5h5M10 15l2 2 4-4"/></svg></span> Validar documentos</button>
         <button class="nav-btn" onclick="mostrarPantallaFeChecklist()"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8l1.5 1.5L12 7M8 14l1.5 1.5L12 13M14 9h3M14 15h3"/></svg></span> Lista de chequeo de avances</button>
+        <button class="nav-btn" onclick="mostrarPantallaFeInventario()"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l9-5 9 5-9 5-9-5Z"/><path d="M3 8v8l9 5 9-5V8M12 13v8"/></svg></span> Inventario al corte</button>
         <button class="nav-btn" onclick="mostrarPantallaFePagos()"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 9v.01M18 15v.01"/></svg></span> Listo para pagar</button>
         <button class="nav-btn" onclick="mostrarPantallaFeNomina()"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 11h5M16 15h5"/></svg></span> Reparto de la nómina</button>
         <button class="nav-btn" onclick="mostrarPantallaFeCarpetas()"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6Z"/></svg></span> Carpetas en Drive</button>
@@ -6321,6 +6322,19 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
 </div>
 
 <!-- ===== FONDO EMPRENDER: CALENDARIO DE ENTREGABLES ===== -->
+<div id="pantallaFeInventario" class="oculto contenido">
+  <div class="page-header">
+    <h1>📦 Inventario al corte</h1>
+    <div class="subtitulo">Para el informe al Fondo, el inventario se presenta en <strong>3 grupos</strong> con su valor a la fecha de corte: inventario disponible (Mercería), materia prima en proceso (Taller) y producto terminado. Los valores salen de la contabilidad (cuentas 1435, 1405/1410 y 1430).</div>
+  </div>
+  <div class="mensaje" id="mensajeFeInv"></div>
+  <div class="panel no-exportar" style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;">
+    <div><label for="feInvFecha">Fecha de corte</label><input type="date" id="feInvFecha" onchange="feInventarioCargar()"></div>
+    <button class="btn-secundario" style="width:auto;margin:0;" onclick="imprimirSeccion('feInvInforme', 'Inventario al corte — Fondo Emprender')">🖨️ Imprimir / PDF</button>
+  </div>
+  <div class="panel" id="feInvInforme" style="margin-top:12px;"><div class="cargando">Cargando...</div></div>
+</div>
+
 <div id="pantallaFePagos" class="oculto contenido">
   <div class="page-header">
     <h1>💳 Listo para pagar</h1>
@@ -7120,7 +7134,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
     // SEGURIDAD: sin sesión solo se puede ver el inicio de sesión (o la pantalla de "cargando").
     if (!sesionActual && idPantalla !== 'pantallaCargando') idPantalla = 'pantallaLogin';
     document.body.classList.toggle('sin-sesion', !sesionActual);
-    const pantallas = ['pantallaFePagos', 'pantallaFeNomina', 'pantallaFeCarpetas', 'pantallaActividadEquipo', 'pantallaLogin', 'pantallaInicio', 'pantallaModulo', 'pantallaContabilidadImpuestos', 'pantallaCargando', 'pantallaAbrirTurno', 'pantallaTurnoActivo', 'pantallaVentas', 'pantallaInventario', 'pantallaConsumoTaller', 'pantallaOrdenesProduccion', 'pantallaKardexEtapas', 'pantallaInventarioGlobal', 'pantallaGuiasUsuario', 'pantallaFacturacionElectronica', 'pantallaServiciosDian', 'pantallaCorreoEmpresa', 'pantallaSolicitudes', 'pantallaAjusteStock', 'pantallaHistorial', 'pantallaReportes', 'pantallaPagosPendientes', 'pantallaReportesFinancieros', 'pantallaCosteoReal', 'pantallaIndicadores', 'pantallaPresupuestoEmpresa', 'pantallaPedidosCanal', 'pantallaPedidosCrm', 'pantallaNomina', 'pantallaTalentoHumano', 'pantallaCalendario', 'pantallaFeEstado', 'pantallaFeConfig', 'pantallaFeCalendario', 'pantallaFeDocumentos', 'pantallaFeChecklist', 'pantallaFePresupuesto', 'pantallaFeIndicadores', 'pantallaUsuarios', 'pantallaApariencia', 'pantallaMiPerfil', 'pantallaTrazabilidad', 'pantallaClientes', 'pantallaOportunidades', 'pantallaProveedores', 'pantallaCodigosDescuento', 'pantallaTarifasEnvio', 'pantallaEtiquetas', 'pantallaReinicioProduccion', 'pantallaFidelizacion', 'pantallaTransferirStock', 'pantallaCopiaSeguridad', 'pantallaDashboardContable', 'pantallaPanelContador', 'pantallaAsistenteFinanciero', 'pantallaHonorariosTejedoras', 'pantallaEstadosFinancieros', 'pantallaDashboard', 'pantallaCuentasPendientes', 'pantallaCuentasCobro', 'pantallaActivosFijos', 'pantallaConciliacion', 'pantallaTransferenciasInternas', 'pantallaCotizaciones', 'pantallaNotasCD', 'pantallaOrdenesCompra', 'pantallaAutorizacionesCompra', 'pantallaListasPrecios', 'pantallaConfigAlertas', 'pantallaDocumentosEmpresa', 'pantallaCerrarTurno', 'pantallaDatosEmpresa', 'pantallaPoliticasLegales', 'pantallaLogoEmpresa', 'pantallaRosinaImagenes', 'pantallaResenasWeb', 'pantallaTextosWeb', 'pantallaPaypalConfig', 'pantallaMiProduccion', 'pantallaInformeCostos', 'pantallaReglasPrecios'];
+    const pantallas = ['pantallaFeInventario', 'pantallaFePagos', 'pantallaFeNomina', 'pantallaFeCarpetas', 'pantallaActividadEquipo', 'pantallaLogin', 'pantallaInicio', 'pantallaModulo', 'pantallaContabilidadImpuestos', 'pantallaCargando', 'pantallaAbrirTurno', 'pantallaTurnoActivo', 'pantallaVentas', 'pantallaInventario', 'pantallaConsumoTaller', 'pantallaOrdenesProduccion', 'pantallaKardexEtapas', 'pantallaInventarioGlobal', 'pantallaGuiasUsuario', 'pantallaFacturacionElectronica', 'pantallaServiciosDian', 'pantallaCorreoEmpresa', 'pantallaSolicitudes', 'pantallaAjusteStock', 'pantallaHistorial', 'pantallaReportes', 'pantallaPagosPendientes', 'pantallaReportesFinancieros', 'pantallaCosteoReal', 'pantallaIndicadores', 'pantallaPresupuestoEmpresa', 'pantallaPedidosCanal', 'pantallaPedidosCrm', 'pantallaNomina', 'pantallaTalentoHumano', 'pantallaCalendario', 'pantallaFeEstado', 'pantallaFeConfig', 'pantallaFeCalendario', 'pantallaFeDocumentos', 'pantallaFeChecklist', 'pantallaFePresupuesto', 'pantallaFeIndicadores', 'pantallaUsuarios', 'pantallaApariencia', 'pantallaMiPerfil', 'pantallaTrazabilidad', 'pantallaClientes', 'pantallaOportunidades', 'pantallaProveedores', 'pantallaCodigosDescuento', 'pantallaTarifasEnvio', 'pantallaEtiquetas', 'pantallaReinicioProduccion', 'pantallaFidelizacion', 'pantallaTransferirStock', 'pantallaCopiaSeguridad', 'pantallaDashboardContable', 'pantallaPanelContador', 'pantallaAsistenteFinanciero', 'pantallaHonorariosTejedoras', 'pantallaEstadosFinancieros', 'pantallaDashboard', 'pantallaCuentasPendientes', 'pantallaCuentasCobro', 'pantallaActivosFijos', 'pantallaConciliacion', 'pantallaTransferenciasInternas', 'pantallaCotizaciones', 'pantallaNotasCD', 'pantallaOrdenesCompra', 'pantallaAutorizacionesCompra', 'pantallaListasPrecios', 'pantallaConfigAlertas', 'pantallaDocumentosEmpresa', 'pantallaCerrarTurno', 'pantallaDatosEmpresa', 'pantallaPoliticasLegales', 'pantallaLogoEmpresa', 'pantallaRosinaImagenes', 'pantallaResenasWeb', 'pantallaTextosWeb', 'pantallaPaypalConfig', 'pantallaMiProduccion', 'pantallaInformeCostos', 'pantallaReglasPrecios'];
     pantallas.forEach(id => document.getElementById(id).classList.add('oculto'));
     document.getElementById(idPantalla).classList.remove('oculto');
     // Sidebar y margen según pantalla
@@ -35769,6 +35783,29 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
     feAbrirCarpeta(clave, 'mensajePanelContador');
   }
 
+
+
+  // ===== Inventario al corte en 3 grupos (para el informe al Fondo) =====
+  async function mostrarPantallaFeInventario() {
+    mostrarPantalla('pantallaFeInventario');
+    ocultarMensaje('mensajeFeInv');
+    const f = document.getElementById('feInvFecha');
+    if (!f.value) { const h = new Date(); f.value = h.getFullYear() + '-' + String(h.getMonth() + 1).padStart(2, '0') + '-' + String(h.getDate()).padStart(2, '0'); }
+    await feInventarioCargar();
+  }
+  async function feInventarioCargar() {
+    const cont = document.getElementById('feInvInforme');
+    const fecha = document.getElementById('feInvFecha').value || null;
+    cont.innerHTML = '<div class="cargando">Calculando...</div>';
+    const { data, error } = await supabaseClient.rpc('fn_fe_inventario_corte', { p_fecha: fecha });
+    if (error) { cont.innerHTML = `<div class="cargando">No se pudo calcular: ${escaparHtml(error.message)}</div>`; return; }
+    const fmt = new Date(data.fecha + 'T00:00:00').toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' });
+    cont.innerHTML = `<h2 style="margin-top:0;">Inventario al ${escaparHtml(fmt)}</h2>
+      <table style="border-collapse:collapse;font-size:13px;width:100%;"><thead><tr style="text-align:left;"><th style="padding:5px 6px;">Grupo</th><th style="padding:5px 6px;">Qué es</th><th style="padding:5px 6px;">Cuentas</th><th style="padding:5px 6px;text-align:right;">Productos con existencias</th><th style="padding:5px 6px;text-align:right;">Valor al corte</th></tr></thead><tbody>
+      ${data.grupos.map((g, i) => `<tr><td style="padding:5px 6px;"><strong>${i + 1}. ${escaparHtml(g.titulo)}</strong></td><td style="padding:5px 6px;">${escaparHtml(g.detalle)}</td><td style="padding:5px 6px;">${escaparHtml(g.cuentas)}</td><td style="padding:5px 6px;text-align:right;">${Number(g.items)}</td><td style="padding:5px 6px;text-align:right;">${formatearMoneda(g.valor)}</td></tr>`).join('')}
+      <tr style="font-weight:600;"><td style="padding:5px 6px;" colspan="4">Total inventario</td><td style="padding:5px 6px;text-align:right;">${formatearMoneda(data.total)}</td></tr></tbody></table>
+      <div style="font-size:11px;opacity:.75;margin-top:8px;">Valorado al costo promedio. Si el valor de un grupo sale en $0, revisa que sus productos tengan existencias y costo cargados.</div>`;
+  }
 
   // ===== Lista «listo para pagar» (antes del desembolso) =====
   let fePagosDatos = [];
