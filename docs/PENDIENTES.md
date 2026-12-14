@@ -102,7 +102,7 @@ Dos chats no deben cambiar `index.html` en la misma zona a la vez.
 - Revisión 12-nov: 8 agotados sin mínimo, 3 bajo mínimo, 32 productos sin horas por unidad, llaveros de pollo sin tejedora.
 
 ### Chat 7 · Contabilidad (estado al 7-dic-2026: chat renovado; ver «Resumen al 7-dic-2026» en `docs/temas/contabilidad-decisiones.md`)
-- [ ] 🔴 Cuentas de cobro (rama `claude/cuentas-de-cobro`, migración sin aplicar): espera respuesta de Ana Marcela y «¿Lo pongo?» de Jennifer.
+- [x] Cuentas de cobro emitidas y recibidas: publicadas el 14-dic-2026 con el sí de Jennifer (migraciones aplicadas, probado con rollback y pantallas probadas).
 - [ ] 🔴 Informes contables y tributarios de todo 2026 al Fondo: plazo **15-dic-2026** (cargas históricas, estados ene–nov, revisión de Ana Marcela).
 - [x] Bancolombia $0,94: cerrado 8-dic-2026, Jennifer dice que les confirmaron que no tiene problema (se deja así).
 - [ ] 🔴 Pasivo 28XX «Recursos Fondo Emprender pendientes de ejecución»: falta el número y la respuesta de Ana Marcela (¿se mantiene hasta la condonación o se reclasifica al pagar?).
