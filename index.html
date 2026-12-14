@@ -1328,6 +1328,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
         <button class="nav-btn" onclick="mostrarPantallaFeCalendario()"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg></span> Calendario de entregables</button>
         <button class="nav-btn" onclick="mostrarPantallaFeDocumentos()"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7V3Z"/><path d="M14 3v5h5M10 15l2 2 4-4"/></svg></span> Validar documentos</button>
         <button class="nav-btn" onclick="mostrarPantallaFeChecklist()"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8l1.5 1.5L12 7M8 14l1.5 1.5L12 13M14 9h3M14 15h3"/></svg></span> Lista de chequeo de avances</button>
+        <button class="nav-btn" onclick="mostrarPantallaFeNomina()"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 11h5M16 15h5"/></svg></span> Reparto de la nómina</button>
         <button class="nav-btn" onclick="mostrarPantallaFeCarpetas()"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6Z"/></svg></span> Carpetas en Drive</button>
         <button class="nav-btn" onclick="mostrarPantallaFePresupuesto()"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5h4a1.5 1.5 0 0 1 0 3h-3a1.5 1.5 0 0 0 0 3H15"/></svg></span> Ejecución presupuestal</button>
         <button class="nav-btn" onclick="mostrarPantallaFeIndicadores()"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4-6"/></svg></span> Indicadores de cumplimiento</button>
@@ -6190,6 +6191,20 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
 </div>
 
 <!-- ===== FONDO EMPRENDER: CALENDARIO DE ENTREGABLES ===== -->
+<div id="pantallaFeNomina" class="oculto contenido">
+  <div class="page-header">
+    <h1>💵 Reparto de la nómina del Fondo</h1>
+    <div class="subtitulo">El Fondo desembolsa para nómina <strong>solo lo que está en el plan operativo</strong>. Aquí decides, por cargo y por mes, cuánto paga el Fondo (Bancolombia) y cuánto paga Lana Rosa con recursos propios (Nequi). Lo que paga el Fondo <strong>nunca puede pasar del rubro del plan</strong>.</div>
+  </div>
+  <div class="mensaje" id="mensajeFeNomina"></div>
+  <div class="panel no-exportar">
+    <label for="feNomMes">Mes del plan</label>
+    <select id="feNomMes" onchange="feNominaCargar()" style="max-width:260px;"></select>
+    <div id="feNomCuerpo" style="margin-top:10px;"><div class="cargando">Cargando...</div></div>
+  </div>
+  <div class="panel" id="feNomInforme" style="margin-top:12px;"></div>
+</div>
+
 <div id="pantallaFeCarpetas" class="oculto contenido">
   <div class="page-header">
     <h1>📁 Carpetas del Fondo en Drive</h1>
@@ -6948,7 +6963,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
     // SEGURIDAD: sin sesión solo se puede ver el inicio de sesión (o la pantalla de "cargando").
     if (!sesionActual && idPantalla !== 'pantallaCargando') idPantalla = 'pantallaLogin';
     document.body.classList.toggle('sin-sesion', !sesionActual);
-    const pantallas = ['pantallaFeCarpetas', 'pantallaActividadEquipo', 'pantallaLogin', 'pantallaInicio', 'pantallaModulo', 'pantallaContabilidadImpuestos', 'pantallaCargando', 'pantallaAbrirTurno', 'pantallaTurnoActivo', 'pantallaVentas', 'pantallaInventario', 'pantallaConsumoTaller', 'pantallaOrdenesProduccion', 'pantallaKardexEtapas', 'pantallaInventarioGlobal', 'pantallaGuiasUsuario', 'pantallaFacturacionElectronica', 'pantallaServiciosDian', 'pantallaCorreoEmpresa', 'pantallaSolicitudes', 'pantallaAjusteStock', 'pantallaHistorial', 'pantallaReportes', 'pantallaPagosPendientes', 'pantallaReportesFinancieros', 'pantallaCosteoReal', 'pantallaIndicadores', 'pantallaPresupuestoEmpresa', 'pantallaPedidosCanal', 'pantallaPedidosCrm', 'pantallaNomina', 'pantallaTalentoHumano', 'pantallaCalendario', 'pantallaFeEstado', 'pantallaFeConfig', 'pantallaFeCalendario', 'pantallaFeDocumentos', 'pantallaFeChecklist', 'pantallaFePresupuesto', 'pantallaFeIndicadores', 'pantallaUsuarios', 'pantallaApariencia', 'pantallaMiPerfil', 'pantallaTrazabilidad', 'pantallaClientes', 'pantallaOportunidades', 'pantallaProveedores', 'pantallaCodigosDescuento', 'pantallaTarifasEnvio', 'pantallaEtiquetas', 'pantallaReinicioProduccion', 'pantallaFidelizacion', 'pantallaTransferirStock', 'pantallaCopiaSeguridad', 'pantallaDashboardContable', 'pantallaPanelContador', 'pantallaAsistenteFinanciero', 'pantallaHonorariosTejedoras', 'pantallaEstadosFinancieros', 'pantallaDashboard', 'pantallaCuentasPendientes', 'pantallaActivosFijos', 'pantallaConciliacion', 'pantallaTransferenciasInternas', 'pantallaCotizaciones', 'pantallaNotasCD', 'pantallaOrdenesCompra', 'pantallaAutorizacionesCompra', 'pantallaListasPrecios', 'pantallaConfigAlertas', 'pantallaDocumentosEmpresa', 'pantallaCerrarTurno', 'pantallaDatosEmpresa', 'pantallaPoliticasLegales', 'pantallaLogoEmpresa', 'pantallaRosinaImagenes', 'pantallaResenasWeb', 'pantallaTextosWeb', 'pantallaPaypalConfig', 'pantallaMiProduccion', 'pantallaInformeCostos', 'pantallaReglasPrecios'];
+    const pantallas = ['pantallaFeNomina', 'pantallaFeCarpetas', 'pantallaActividadEquipo', 'pantallaLogin', 'pantallaInicio', 'pantallaModulo', 'pantallaContabilidadImpuestos', 'pantallaCargando', 'pantallaAbrirTurno', 'pantallaTurnoActivo', 'pantallaVentas', 'pantallaInventario', 'pantallaConsumoTaller', 'pantallaOrdenesProduccion', 'pantallaKardexEtapas', 'pantallaInventarioGlobal', 'pantallaGuiasUsuario', 'pantallaFacturacionElectronica', 'pantallaServiciosDian', 'pantallaCorreoEmpresa', 'pantallaSolicitudes', 'pantallaAjusteStock', 'pantallaHistorial', 'pantallaReportes', 'pantallaPagosPendientes', 'pantallaReportesFinancieros', 'pantallaCosteoReal', 'pantallaIndicadores', 'pantallaPresupuestoEmpresa', 'pantallaPedidosCanal', 'pantallaPedidosCrm', 'pantallaNomina', 'pantallaTalentoHumano', 'pantallaCalendario', 'pantallaFeEstado', 'pantallaFeConfig', 'pantallaFeCalendario', 'pantallaFeDocumentos', 'pantallaFeChecklist', 'pantallaFePresupuesto', 'pantallaFeIndicadores', 'pantallaUsuarios', 'pantallaApariencia', 'pantallaMiPerfil', 'pantallaTrazabilidad', 'pantallaClientes', 'pantallaOportunidades', 'pantallaProveedores', 'pantallaCodigosDescuento', 'pantallaTarifasEnvio', 'pantallaEtiquetas', 'pantallaReinicioProduccion', 'pantallaFidelizacion', 'pantallaTransferirStock', 'pantallaCopiaSeguridad', 'pantallaDashboardContable', 'pantallaPanelContador', 'pantallaAsistenteFinanciero', 'pantallaHonorariosTejedoras', 'pantallaEstadosFinancieros', 'pantallaDashboard', 'pantallaCuentasPendientes', 'pantallaActivosFijos', 'pantallaConciliacion', 'pantallaTransferenciasInternas', 'pantallaCotizaciones', 'pantallaNotasCD', 'pantallaOrdenesCompra', 'pantallaAutorizacionesCompra', 'pantallaListasPrecios', 'pantallaConfigAlertas', 'pantallaDocumentosEmpresa', 'pantallaCerrarTurno', 'pantallaDatosEmpresa', 'pantallaPoliticasLegales', 'pantallaLogoEmpresa', 'pantallaRosinaImagenes', 'pantallaResenasWeb', 'pantallaTextosWeb', 'pantallaPaypalConfig', 'pantallaMiProduccion', 'pantallaInformeCostos', 'pantallaReglasPrecios'];
     pantallas.forEach(id => document.getElementById(id).classList.add('oculto'));
     document.getElementById(idPantalla).classList.remove('oculto');
     // Sidebar y margen según pantalla
@@ -35282,6 +35297,81 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
     } catch (e) { /* si falla la lista, feAbrirCarpeta muestra el aviso */ }
     feAbrirCarpeta(clave, 'mensajePanelContador');
   }
+
+  // ===== Reparto de la nómina: parte del Fondo (Bancolombia) y parte de Lana Rosa (Nequi) =====
+  let feNomDatos = null;
+  async function mostrarPantallaFeNomina() {
+    mostrarPantalla('pantallaFeNomina');
+    ocultarMensaje('mensajeFeNomina');
+    const sel = document.getElementById('feNomMes');
+    if (!sel.options.length) {
+      sel.innerHTML = Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}">Mes ${i + 1}</option>`).join('');
+      sel.value = '1';
+    }
+    await feNominaCargar();
+  }
+  async function feNominaCargar() {
+    const mes = Number(document.getElementById('feNomMes').value) || 1;
+    const cont = document.getElementById('feNomCuerpo');
+    cont.innerHTML = '<div class="cargando">Cargando...</div>';
+    const { data, error } = await supabaseClient.rpc('fn_fe_nomina_reparto', { p_mes: mes });
+    if (error) { cont.innerHTML = `<div class="cargando">No se pudo cargar: ${escaparHtml(error.message)}</div>`; return; }
+    feNomDatos = data;
+    feNominaPintar();
+  }
+  function feNominaPintar() {
+    const d = feNomDatos; if (!d) return;
+    const admin = esAdministradoraActual();
+    const filas = d.filas.map(f => `<tr>
+      <td style="padding:5px 6px;">${escaparHtml(f.titulo)}</td>
+      <td style="padding:5px 6px;"><input type="number" min="0" step="1" id="feNomF_${f.cargo}" value="${Number(f.valor_fondo) || 0}" ${admin ? '' : 'disabled'} oninput="feNominaTotales()" style="width:130px;"></td>
+      <td style="padding:5px 6px;"><input type="number" min="0" step="1" id="feNomP_${f.cargo}" value="${Number(f.valor_propio) || 0}" ${admin ? '' : 'disabled'} oninput="feNominaTotales()" style="width:130px;"></td>
+      <td style="padding:5px 6px;text-align:right;" id="feNomT_${f.cargo}"></td></tr>`).join('');
+    document.getElementById('feNomCuerpo').innerHTML = `
+      <div style="font-size:12.5px;margin-bottom:8px;">Rubro de nómina del plan, mes ${d.mes}: <strong>${formatearMoneda(d.rubro_plan)}</strong>${d.guardado ? '' : ' · <em>reparto sugerido (todavía no guardado): Sara $1.750.905 y el resto por igual entre Jennifer y Manuela</em>'}</div>
+      <div style="overflow-x:auto;"><table style="border-collapse:collapse;font-size:13px;width:100%;">
+        <thead><tr style="text-align:left;"><th style="padding:5px 6px;">Cargo</th><th style="padding:5px 6px;">Paga el Fondo<br><span style="font-weight:400;font-size:11px;">(Bancolombia)</span></th><th style="padding:5px 6px;">Paga Lana Rosa<br><span style="font-weight:400;font-size:11px;">(Nequi)</span></th><th style="padding:5px 6px;text-align:right;">Total del cargo</th></tr></thead>
+        <tbody>${filas}</tbody>
+        <tfoot><tr style="font-weight:600;"><td style="padding:5px 6px;">Total</td><td style="padding:5px 6px;" id="feNomTF"></td><td style="padding:5px 6px;" id="feNomTP"></td><td style="padding:5px 6px;text-align:right;" id="feNomTT"></td></tr></tfoot>
+      </table></div>
+      <div id="feNomAviso" style="margin-top:8px;font-size:12.5px;"></div>
+      ${admin ? '<button class="btn-principal" style="margin-top:10px;width:auto;" onclick="feNominaGuardar()">Guardar reparto</button>' : '<div style="font-size:11px;opacity:.7;margin-top:6px;">Solo la administradora cambia el reparto.</div>'}
+      <div style="font-size:11px;opacity:.7;margin-top:8px;">El costo real de cada trabajadora (salario, auxilio de transporte, aportes y prestaciones) puede superar lo que cubre el Fondo; esa diferencia la paga Lana Rosa con recursos propios.</div>`;
+    feNominaTotales();
+  }
+  function feNominaTotales() {
+    const d = feNomDatos; if (!d) return;
+    let tf = 0, tp = 0;
+    const lineas = [];
+    d.filas.forEach(f => {
+      const vf = Number(document.getElementById('feNomF_' + f.cargo).value) || 0;
+      const vp = Number(document.getElementById('feNomP_' + f.cargo).value) || 0;
+      tf += vf; tp += vp;
+      document.getElementById('feNomT_' + f.cargo).textContent = formatearMoneda(vf + vp);
+      if (vf > 0) lineas.push(`<tr><td style="padding:4px 6px;">${escaparHtml(f.titulo)}</td><td style="padding:4px 6px;text-align:right;">${formatearMoneda(vf)}</td></tr>`);
+    });
+    document.getElementById('feNomTF').textContent = formatearMoneda(tf);
+    document.getElementById('feNomTP').textContent = formatearMoneda(tp);
+    document.getElementById('feNomTT').textContent = formatearMoneda(tf + tp);
+    const dif = tf - d.rubro_plan;
+    document.getElementById('feNomAviso').innerHTML = dif > 0
+      ? `<span style="color:#b3261e;"><strong>⚠️ Lo que paga el Fondo se pasa del rubro del plan por ${formatearMoneda(dif)}.</strong> Baja la parte del Fondo y pásala a Lana Rosa.</span>`
+      : `<span style="color:#2e7d32;">Dentro del rubro del plan. Queda sin repartir al Fondo: ${formatearMoneda(Math.max(0, -dif))}.</span>`;
+    document.getElementById('feNomInforme').innerHTML = `<h2 style="margin-top:0;">Para el informe al Fondo — mes ${d.mes}</h2>
+      <div style="font-size:12px;opacity:.8;margin-bottom:6px;">Solo lo pagado con recursos del Fondo (cuenta exclusiva, Bancolombia). Cada pago va con sus soportes: comprobante de pago desde la cuenta exclusiva, planilla de seguridad social y extracto.</div>
+      <table style="border-collapse:collapse;font-size:13px;width:100%;max-width:520px;"><tbody>${lineas.join('') || '<tr><td style="padding:4px 6px;">Todavía no hay pagos con el Fondo este mes.</td><td></td></tr>'}
+      <tr style="font-weight:600;"><td style="padding:4px 6px;">Total pagado con el Fondo</td><td style="padding:4px 6px;text-align:right;">${formatearMoneda(tf)}</td></tr></tbody></table>
+      <button class="btn-secundario no-exportar" style="width:auto;margin-top:8px;" onclick="imprimirSeccion('feNomInforme', 'Nómina pagada con el Fondo — mes ${d.mes}')">🖨️ Imprimir / PDF</button>`;
+  }
+  async function feNominaGuardar() {
+    const d = feNomDatos; if (!d) return;
+    const filas = d.filas.map(f => ({ cargo: f.cargo, valor_fondo: Number(document.getElementById('feNomF_' + f.cargo).value) || 0, valor_propio: Number(document.getElementById('feNomP_' + f.cargo).value) || 0 }));
+    const { error } = await supabaseClient.rpc('fn_fe_nomina_reparto_guardar', { p_mes: d.mes, p_filas: filas });
+    if (error) { mostrarMensaje('mensajeFeNomina', error.message, 'error'); return; }
+    mostrarMensaje('mensajeFeNomina', 'Reparto guardado.', 'exito');
+    await feNominaCargar();
+  }
+
   async function mostrarPantallaFeCarpetas() {
     mostrarPantalla('pantallaFeCarpetas');
     ocultarMensaje('mensajeFeCarpetas');
