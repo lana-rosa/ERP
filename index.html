@@ -31266,19 +31266,16 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
         </div>
       </div>
       <div class="panel" style="max-width:none;max-height:none;margin-bottom:16px;">
-        <h2 style="margin-top:0;">¿Cuánto apartar? Comparativo de las dos formas de tributar</h2>
-        <div class="tabla-lista">
-          <div class="tabla-lista-header header-rosa" style="grid-template-columns:1.6fr 1fr 1fr 1fr;"><span>FORMA DE TRIBUTAR</span><span style="text-align:right;">A LA FECHA</span><span style="text-align:right;">PROYECTADO AL AÑO</span><span style="text-align:right;">APARTAR POR MES</span></div>
-          <div class="tabla-lista-fila" style="grid-template-columns:1.6fr 1fr 1fr 1fr;cursor:default;">
-            <span><strong>Régimen SIMPLE</strong><div style="font-size:10.5px;opacity:.65;">Un solo pago sobre los ingresos (${d.simple_tarifa_pct === null ? 'faltan UVT y tarifas del año en la pestaña Impuesto SIMPLE' : d.simple_tarifa_pct + '%'}). Incluye el ICA.</div></span>
-            <span style="text-align:right;">${m(d.simple_hoy)}</span><span style="text-align:right;">${m(d.simple_proyectado)}</span><span style="text-align:right;font-weight:700;">${mensual(d.simple_proyectado)}</span>
-          </div>
-          <div class="tabla-lista-fila" style="grid-template-columns:1.6fr 1fr 1fr 1fr;cursor:default;">
-            <span><strong>Renta ordinaria de persona natural + ICA</strong><div style="font-size:10.5px;opacity:.65;">Renta: ${m(d.renta_proyectada)} proyectada sobre la utilidad (tabla del art. 241 E.T., sin deducciones). ICA: ${m(d.ica_proyectado)} (con mínimo).</div></span>
-            <span style="text-align:right;">${m(d.ordinario_hoy)}</span><span style="text-align:right;">${m(d.ordinario_proyectado)}</span><span style="text-align:right;font-weight:700;">${mensual(d.ordinario_proyectado)}</span>
-          </div>
+        <h2 style="margin-top:0;">¿Cuánto apartar para la renta? (régimen ordinario, persona natural)</h2>
+        <div class="resumen-cierre" style="margin-top:0;">
+          <div class="resumen-fila"><span>1. Renta líquida proyectada del año <span style="font-size:10.5px;opacity:.65;">(ingresos − costos − gastos)</span></span><strong style="${Number(d.utilidad_proyectada) < 0 ? 'color:var(--rojo-error);' : ''}">${m(d.utilidad_proyectada)}</strong></div>
+          <div class="resumen-fila"><span>2. Impuesto según la tabla ${d.anio} <span style="font-size:10.5px;opacity:.65;">(art. 241 E.T., UVT ${m(d.valor_uvt)})</span></span><strong>${m(d.renta_proyectada)}</strong></div>
+          <div class="resumen-fila"><span>3. Menos retenciones a favor del año <span style="font-size:10.5px;opacity:.65;">(cuenta 1355)</span></span><strong style="white-space:nowrap;">− ${m(d.retenciones_1355)}</strong></div>
+          <div class="resumen-fila"><span><strong>Renta a apartar en el año</strong></span><strong>${m(d.renta_neta_proyectada)}</strong></div>
+          <div class="resumen-fila" style="background:var(--tinte-ambar);"><span><strong>4. Apartar cada mes (÷ 12)</strong></span><strong>${m(d.renta_mensual)}</strong></div>
+          <div class="resumen-fila"><span>ICA de ${escaparHtml(d.municipio)} proyectado al año <span style="font-size:10.5px;opacity:.65;">(se paga aparte, una vez al año; con mínimo)</span></span><strong style="text-align:right;">${m(d.ica_proyectado)}<div style="font-size:11px;font-weight:400;opacity:.7;">${mensual(d.ica_proyectado)} por mes</div></strong></div>
         </div>
-        <div style="font-size:12px;opacity:.75;margin-top:8px;line-height:1.5;">En el SIMPLE se paga sobre los ingresos aunque haya pérdidas; en la renta ordinaria se paga sobre la utilidad, pero la tarifa sube por rangos y el ICA se paga aparte. Con pérdidas como las de este año la renta ordinaria da cero; el ICA siempre tiene un mínimo.</div>
+        <div style="font-size:12px;opacity:.75;margin-top:8px;line-height:1.5;">Nunca es un porcentaje fijo de las ventas: la renta se paga sobre la utilidad y la tarifa sube por rangos. Con pérdidas la renta da cero; el ICA siempre tiene su pago mínimo. La tabla y la UVT de cada año las confirma Ana Marcela.</div>
       </div>
       <div class="panel" style="max-width:none;max-height:none;margin-bottom:16px;">
         <h2 style="margin-top:0;">ICA de ${escaparHtml(d.municipio)} (${escaparHtml(d.ica_acuerdo)})</h2>
@@ -31288,7 +31285,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
           ${d.ica_lineas.map(l => `<div class="tabla-lista-fila" style="grid-template-columns:1.6fr 1fr 80px 1fr;cursor:default;"><span>${escaparHtml(l.nombre)} <span style="font-size:10.5px;opacity:.6;">(${escaparHtml(l.grupo)})</span></span><span style="text-align:right;">${m(l.ingresos)}</span><span style="text-align:right;">${l.tarifa_x_mil}</span><span style="text-align:right;">${m(l.ica)}</span></div>`).join('') || '<div class="cargando">Aún no hay ingresos en el año.</div>'}
           <div class="tabla-lista-fila" style="grid-template-columns:1.6fr 1fr 80px 1fr;font-weight:700;background:var(--gris-fondo);cursor:default;"><span>Total</span><span></span><span></span><span style="text-align:right;">${m(d.ica_hoy)}</span></div>
         </div>
-        <div style="font-size:12px;opacity:.75;margin-top:8px;line-height:1.5;">Si estás en el SIMPLE, el ICA va incluido en el pago del SIMPLE y no se paga aparte. Si tributas en renta ordinaria, se paga al municipio. Las líneas se agrupan así: Mercería y Marketplace = comercial, Taller de Tejido = industrial, Academy, Hotmart y YouTube = servicios.</div>
+        <div style="font-size:12px;opacity:.75;margin-top:8px;line-height:1.5;">En el régimen ordinario el ICA se paga aparte al municipio, una vez al año. Las líneas se agrupan así: Mercería y Marketplace = comercial, Taller de Tejido = industrial, Academy, Hotmart y YouTube = servicios.</div>
       </div>
       <div class="panel" style="max-width:none;max-height:none;margin-bottom:16px;">
         <h2 style="margin-top:0;">📒 Provisión mensual en la contabilidad</h2>
@@ -31312,12 +31309,12 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
           <div><label for="pvAcuerdo">Acuerdo municipal</label><input type="text" id="pvAcuerdo" value="${escaparHtml(cfg.ica_acuerdo || '')}"></div>
           <div><label for="pvDesde">La provisión empieza desde (inauguración del almacén)</label><input type="date" id="pvDesde" value="${cfg.provision_desde || ''}"></div>
           <div><label for="pvEscenario">Escenario de la provisión mensual</label>
-            <select id="pvEscenario">${[['mayor', 'El mayor de los dos (prudente)'], ['simple', 'Régimen SIMPLE'], ['ordinario', 'Renta ordinaria + ICA']].map(([v, t]) => `<option value="${v}" ${cfg.escenario_provision === v ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
+            <select id="pvEscenario">${[['ordinario', 'Renta ordinaria + ICA (régimen de Sara)'], ['mayor', 'El mayor entre SIMPLE y ordinario'], ['simple', 'Régimen SIMPLE']].map(([v, t]) => `<option value="${v}" ${cfg.escenario_provision === v ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
           <div><label for="pvTopeIng">Tope de ingresos para declarar (UVT)</label><input type="number" id="pvTopeIng" value="${cfg.tope_ingresos_uvt}"></div>
           <div><label for="pvTopePat">Tope de patrimonio bruto para declarar (UVT)</label><input type="number" id="pvTopePat" value="${cfg.tope_patrimonio_uvt}"></div>
         </div>
         <button class="btn-principal" style="width:auto;" onclick="guardarPrevisionConfig()">Guardar</button>
-        <div style="font-size:11px;opacity:.65;margin-top:6px;">Las tarifas del SIMPLE y la UVT se cargan en la pestaña Impuesto SIMPLE. La tabla de renta ordinaria usa la UVT del año y los rangos del art. 241 del Estatuto Tributario; el contador debe confirmarla.</div>
+        <div style="font-size:11px;opacity:.65;margin-top:6px;">La UVT y la tabla de renta de cada año (art. 241 del Estatuto Tributario) quedan guardadas por año; las confirma Ana Marcela.</div>
       </div>` : ''}`;
     renderTopesYPresupuesto();
   }
@@ -31361,7 +31358,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
         <div class="resumen-fila"><span>Patrimonio bruto a la fecha (activos de los libros)</span><strong>${m(d.patrimonio_bruto)} · ${estado(d.patrimonio_bruto, topePat)}</strong></div>
         <div class="resumen-fila"><span>Ingresos proyectados al año</span><strong>${m(d.ingresos_proyectados)} · ${estado(d.ingresos_proyectados, topeIng)}</strong></div>
       </div>
-      <div style="font-size:11.5px;opacity:.7;margin-top:6px;">El ERP no ve los consumos con tarjeta ni las consignaciones personales: revisa tus extractos con el contador. Si estás en el SIMPLE, igual se presenta la declaración anual consolidada del SIMPLE.</div>`;
+      <div style="font-size:11.5px;opacity:.7;margin-top:6px;">El ERP no ve los consumos con tarjeta ni las consignaciones personales: revisa tus extractos con el contador. Si pasa algún tope, Sara declara renta (y paga el anticipo) y se revisa la exógena; si no, en el Panel del contador se marcan «No aplica». Cada enero hay un aviso para revisarlo con Ana Marcela.</div>`;
 
     const ventas = Number(prevPresupuestoVentas || cfg.ventas_objetivo_siguiente), margen = Number(prevPresupuestoMargen ?? cfg.margen_objetivo_pct);
     const industrial = (d.ica_lineas || []).filter(l => l.grupo === 'industrial').reduce((a, l) => a + Math.max(l.ingresos, 0), 0);
