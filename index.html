@@ -5276,11 +5276,56 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
 <div id="pantallaCuentasCobro" class="oculto contenido">
   <div class="page-header">
     <h1>🧾 Cuentas de cobro</h1>
-    <div class="subtitulo">A nombre de Sara Loaiza Muñoz. Cada una queda guardada con su número; una emitida no se borra, solo se anula con motivo.</div>
+    <div class="subtitulo">Las que <strong>recibe</strong> Lana Rosa de quien no factura (arriendo, servicios), unidas a su documento soporte, y las pocas que <strong>emite</strong> (nunca reemplazan la factura). Nada se borra: solo se anula con motivo.</div>
   </div>
   <div class="filtro-tipo" style="margin-bottom:16px;">
     <button class="chip-filtro" onclick="mostrarPantallaCuentasPendientes()">← Volver a Cartera</button>
+    <button class="chip-filtro activo" id="chipCCRecibidas" onclick="verVistaCC('recibidas')">📥 Recibidas</button>
+    <button class="chip-filtro" id="chipCCEmitidas" onclick="verVistaCC('emitidas')">📤 Emitidas por Lana Rosa</button>
   </div>
+  <div id="ccVistaRecibidas">
+    <div style="font-size:12.5px;padding:10px 14px;border-radius:10px;border:1px dashed var(--rosa-medio, #f2a7cf);margin-bottom:16px;">
+      📥 Cuando alguien que no factura (la arrendadora, un servicio) le cobra a Lana Rosa, guarda aquí su cuenta de cobro en PDF y únela a su <strong>documento soporte electrónico</strong> (Facturación electrónica → Documento soporte). Así quedan juntos los dos papeles que pide la interventora en cada pago.
+    </div>
+    <div class="grilla-2">
+      <div class="panel">
+        <h2>Registrar cuenta de cobro recibida</h2>
+        <label for="ccrTercero">¿Quién la pasa?</label>
+        <select id="ccrTercero" onchange="alElegirTerceroCCR()"><option value="">✏️ Escribir los datos</option></select>
+        <label for="ccrNombre">Nombre o razón social</label>
+        <input type="text" id="ccrNombre">
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <div style="flex:1;min-width:140px;"><label for="ccrDocumento">NIT o cédula</label><input type="text" id="ccrDocumento"></div>
+          <div style="flex:1;min-width:140px;"><label for="ccrNumero">N° de la cuenta de cobro <span style="font-size:10px;opacity:0.6;">(si tiene)</span></label><input type="text" id="ccrNumero"></div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <div style="flex:1;min-width:140px;"><label for="ccrFecha">Fecha</label><input type="date" id="ccrFecha"></div>
+          <div style="flex:1;min-width:140px;"><label for="ccrValor">Valor (COP)</label><input type="number" id="ccrValor" min="0" step="1"></div>
+        </div>
+        <label for="ccrConcepto">Concepto</label>
+        <input type="text" id="ccrConcepto" placeholder="Ej: Arriendo del local, diciembre 2026">
+        <label for="ccrArchivo">PDF de la cuenta de cobro (obligatorio)</label>
+        <input type="file" id="ccrArchivo" accept="application/pdf,.pdf">
+        <label for="ccrDs">Documento soporte</label>
+        <select id="ccrDs"><option value="">⏳ Todavía no lo tengo (lo uno después)</option></select>
+        <label for="ccrObs">Observaciones <span style="font-size:10px;opacity:0.6;">(opcional)</span></label>
+        <input type="text" id="ccrObs">
+        <button class="btn-principal" onclick="registrarCCR()">Guardar</button>
+        <div class="mensaje" id="mensajeCCR"></div>
+      </div>
+      <div class="panel">
+        <h2>Recibidas</h2>
+        <input type="text" id="ccrBuscar" placeholder="🔍 Quién, concepto o número" oninput="clearTimeout(window._tCCR); window._tCCR = setTimeout(cargarCCR, 300);">
+        <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-bottom:12px;">
+          <div><label for="ccrDesde" style="font-size:11px;">Desde</label><input type="date" id="ccrDesde" onchange="cargarCCR()" style="padding:9px 10px;"></div>
+          <div><label for="ccrHasta" style="font-size:11px;">Hasta</label><input type="date" id="ccrHasta" onchange="cargarCCR()" style="padding:9px 10px;"></div>
+        </div>
+        <div class="mensaje" id="mensajeListaCCR"></div>
+        <div id="listaCCR"><div class="cargando">Cargando...</div></div>
+      </div>
+    </div>
+  </div>
+  <div id="ccVistaEmitidas" class="oculto">
   <div id="avisoContadoraCC" style="font-size:12.5px;padding:10px 14px;border-radius:10px;border:1px dashed var(--rosa-medio, #f2a7cf);margin-bottom:16px;">
     ⚠️ Sara es facturadora electrónica: <strong>toda venta de bienes o servicios va con factura electrónica.</strong> La cuenta de cobro no la reemplaza; úsala solo en uno de los 4 motivos de abajo.
   </div>
@@ -5349,6 +5394,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
       <div class="mensaje" id="mensajeListaCC"></div>
       <div id="listaCuentasCobro"><div class="cargando">Cargando...</div></div>
     </div>
+  </div>
   </div>
 </div>
 
@@ -30148,6 +30194,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
       document.getElementById('ccCuentaConsignar').innerHTML = '<option value="">— Sin cuenta —</option>' + opcionesCuentas;
       document.getElementById('ccFilaFirma').classList.toggle('oculto', !(firma.data && firma.data.firma_imagen));
     } catch (e) { mostrarMensaje('mensajeCC', 'No se pudieron cargar los datos: ' + e.message, 'error'); }
+    verVistaCC(precarga ? 'emitidas' : 'recibidas');
     if (precarga) {
       if (precarga.tercero_id) { document.getElementById('ccTercero').value = precarga.tercero_id; alElegirTerceroCC(); }
       if (precarga.tercero && !document.getElementById('ccDestNombre').value) {
@@ -30161,6 +30208,123 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
       recalcularTotalCC();
     }
     cargarCuentasCobro();
+  }
+
+  // ----- Recibidas (14-dic-2026): cuentas de cobro de quien no factura, unidas a su documento soporte.
+  let proveedoresCCR = [], dsCCR = [], cuentasRecibidasCache = [];
+
+  function verVistaCC(vista) {
+    document.getElementById('ccVistaRecibidas').classList.toggle('oculto', vista !== 'recibidas');
+    document.getElementById('ccVistaEmitidas').classList.toggle('oculto', vista !== 'emitidas');
+    document.getElementById('chipCCRecibidas').classList.toggle('activo', vista === 'recibidas');
+    document.getElementById('chipCCEmitidas').classList.toggle('activo', vista === 'emitidas');
+    if (vista === 'recibidas') prepararCCR();
+  }
+
+  async function prepararCCR() {
+    ocultarMensaje('mensajeCCR'); ocultarMensaje('mensajeListaCCR');
+    limpiarFormularioCCR();
+    try {
+      const [prov, ds] = await Promise.all([
+        fetch(WORKER_URL + '/api/pos/terceros?tipo=proveedor', { headers: { Authorization: 'Bearer ' + sesionActual.token } }).then(r => r.ok ? r.json() : { terceros: [] }),
+        supabaseClient.rpc('fn_ccr_documentos_soporte')
+      ]);
+      proveedoresCCR = (prov && prov.terceros) || [];
+      dsCCR = ds.data || [];
+      document.getElementById('ccrTercero').innerHTML = '<option value="">✏️ Escribir los datos</option>' +
+        proveedoresCCR.map(t => `<option value="${t.id}">${escaparHtml(t.nombre_completo)}${t.numero_documento ? ' — ' + escaparHtml(t.numero_documento) : ''}</option>`).join('');
+      document.getElementById('ccrDs').innerHTML = '<option value="">⏳ Todavía no lo tengo (lo uno después)</option>' + opcionesDsCCR();
+    } catch (e) { mostrarMensaje('mensajeCCR', 'No se pudieron cargar los datos: ' + e.message, 'error'); }
+    cargarCCR();
+  }
+
+  function opcionesDsCCR() {
+    return dsCCR.filter(d => !d.usado).map(d => `<option value="${d.id}">${escaparHtml(d.numero)} · ${new Date(d.fecha + 'T00:00:00').toLocaleDateString('es-CO')} · ${escaparHtml(d.nombre || '')} · ${formatearMoneda(d.valor)}</option>`).join('');
+  }
+
+  function limpiarFormularioCCR() {
+    ['ccrNombre', 'ccrDocumento', 'ccrNumero', 'ccrValor', 'ccrConcepto', 'ccrObs'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('ccrTercero').value = '';
+    document.getElementById('ccrDs').value = '';
+    document.getElementById('ccrArchivo').value = '';
+    document.getElementById('ccrFecha').value = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Bogota' });
+  }
+
+  function alElegirTerceroCCR() {
+    const t = proveedoresCCR.find(x => x.id === document.getElementById('ccrTercero').value);
+    if (!t) return;
+    document.getElementById('ccrNombre').value = t.razon_social || t.nombre_completo || '';
+    document.getElementById('ccrDocumento').value = t.numero_documento || '';
+  }
+
+  async function registrarCCR() {
+    ocultarMensaje('mensajeCCR');
+    const v = id => document.getElementById(id).value.trim();
+    const archivo = document.getElementById('ccrArchivo').files[0];
+    if (!v('ccrNombre')) { mostrarMensaje('mensajeCCR', 'Escribe quién te pasó la cuenta de cobro.', 'error'); return; }
+    if (!v('ccrConcepto')) { mostrarMensaje('mensajeCCR', 'Escribe el concepto.', 'error'); return; }
+    if (!(Number(v('ccrValor')) > 0)) { mostrarMensaje('mensajeCCR', 'Escribe el valor.', 'error'); return; }
+    if (!archivo) { mostrarMensaje('mensajeCCR', 'Adjunta el PDF de la cuenta de cobro: hay que conservarlo.', 'error'); return; }
+    if (!(/\.pdf$/i.test(archivo.name) || archivo.type === 'application/pdf')) { mostrarMensaje('mensajeCCR', 'El archivo debe ser PDF.', 'error'); return; }
+    if (archivo.size > 10_000_000) { mostrarMensaje('mensajeCCR', 'El PDF pesa más de 10 MB.', 'error'); return; }
+    const ruta = `cuentas-cobro-recibidas/${v('ccrFecha').slice(0, 4) || new Date().getFullYear()}/${Date.now()}_${Math.random().toString(36).slice(2, 8)}.pdf`;
+    const { error: errSubir } = await supabaseClient.storage.from('soportes-compras').upload(ruta, archivo, { contentType: 'application/pdf' });
+    if (errSubir) { mostrarMensaje('mensajeCCR', 'No se pudo subir el PDF: ' + errSubir.message, 'error'); return; }
+    const { error } = await supabaseClient.rpc('fn_ccr_registrar', { p_datos: {
+      tercero_id: v('ccrTercero') || null, emisor_nombre: v('ccrNombre'), emisor_documento: v('ccrDocumento'), numero_emisor: v('ccrNumero'),
+      fecha: v('ccrFecha'), concepto: v('ccrConcepto'), valor: Number(v('ccrValor')), archivo_path: ruta,
+      documento_soporte_id: v('ccrDs') || null, observaciones: v('ccrObs') } });
+    if (error) { mostrarMensaje('mensajeCCR', error.message, 'error'); return; }
+    mostrarMensaje('mensajeCCR', v('ccrDs') ? '✅ Guardada y unida a su documento soporte.' : '✅ Guardada. Falta unirla a su documento soporte.', 'exito');
+    prepararCCR();
+  }
+
+  async function cargarCCR() {
+    const cont = document.getElementById('listaCCR');
+    let q = supabaseClient.from('cuentas_cobro_recibidas').select('*').order('fecha', { ascending: false }).limit(200);
+    const desde = document.getElementById('ccrDesde').value, hasta = document.getElementById('ccrHasta').value;
+    if (desde) q = q.gte('fecha', desde);
+    if (hasta) q = q.lte('fecha', hasta);
+    const texto = document.getElementById('ccrBuscar').value.replace(/[%,()*]/g, ' ').trim();
+    if (texto) q = q.or([`emisor_nombre.ilike.%${texto}%`, `emisor_documento.ilike.%${texto}%`, `concepto.ilike.%${texto}%`, `numero_emisor.ilike.%${texto}%`].join(','));
+    const { data, error } = await q;
+    if (error) { cont.innerHTML = `<div class="vacio">No se pudo cargar: ${escaparHtml(error.message)}</div>`; return; }
+    cuentasRecibidasCache = data || [];
+    if (!cuentasRecibidasCache.length) { cont.innerHTML = '<div class="vacio">No hay cuentas de cobro recibidas con esos filtros.</div>'; return; }
+    const faltan = cuentasRecibidasCache.filter(c => c.estado === 'vigente' && !c.documento_soporte_id).length;
+    const opciones = opcionesDsCCR();
+    cont.innerHTML = (faltan ? `<div style="font-size:12.5px;color:var(--ambar);margin-bottom:8px;">⚠️ ${faltan} sin documento soporte.</div>` : '') + cuentasRecibidasCache.map(c => {
+      const ds = dsCCR.find(d => d.id === c.documento_soporte_id);
+      const estadoDs = c.estado === 'anulada' ? `<span style="color:var(--rojo-error);">Anulada: ${escaparHtml(c.anulada_motivo || '')} (${escaparHtml(c.anulada_por_nombre || '')})</span>`
+        : (c.documento_soporte_id ? `✅ Documento soporte ${escaparHtml(ds ? ds.numero : '')}`
+        : `<span style="color:var(--ambar);">⚠️ Falta el documento soporte</span>${opciones ? ` <select id="ccrUnir_${c.id}" style="margin:4px 0 0;padding:4px 6px;font-size:11.5px;"><option value="">Escoger…</option>${opciones}</select> <button class="btn-mini editar" onclick="unirDsCCR('${c.id}')">Unir</button>` : ''}`);
+      return `<div class="resumen-fila" style="align-items:flex-start;gap:10px;${c.estado === 'anulada' ? 'opacity:0.6;' : ''}">
+        <span>${new Date(c.fecha + 'T00:00:00').toLocaleDateString('es-CO')} · <strong>${escaparHtml(c.emisor_nombre)}</strong>${c.numero_emisor ? ' · N° ' + escaparHtml(c.numero_emisor) : ''}<br>
+          <span style="font-size:11.5px;opacity:0.75;">${escaparHtml(c.concepto)}</span><br><span style="font-size:11.5px;">${estadoDs}</span></span>
+        <span style="text-align:right;white-space:nowrap;"><strong>${formatearMoneda(c.valor)}</strong><br>
+          <button class="btn-mini editar" title="Ver PDF" onclick="abrirSoporteCompra('${escaparHtml(c.archivo_path)}')">📎</button>
+          ${c.estado === 'vigente' ? `<button class="btn-mini desactivar" onclick="anularCCR('${c.id}')">Anular</button>` : ''}</span>
+      </div>`;
+    }).join('');
+  }
+
+  async function unirDsCCR(id) {
+    const ds = document.getElementById('ccrUnir_' + id).value;
+    if (!ds) { mostrarMensaje('mensajeListaCCR', 'Escoge el documento soporte.', 'error'); return; }
+    const { error } = await supabaseClient.rpc('fn_ccr_unir_documento_soporte', { p_id: id, p_ds_id: ds });
+    if (error) { mostrarMensaje('mensajeListaCCR', error.message, 'error'); return; }
+    mostrarMensaje('mensajeListaCCR', '✅ Unida a su documento soporte.', 'exito');
+    prepararCCR();
+  }
+
+  async function anularCCR(id) {
+    const c = cuentasRecibidasCache.find(x => x.id === id); if (!c) return;
+    const motivo = await pedirTexto(`Anular la cuenta de cobro de ${c.emisor_nombre} por ${formatearMoneda(c.valor)}. No se borra: queda marcada como anulada con el motivo.`, 'Motivo de la anulación', 'Ej: Se registró dos veces');
+    if (!motivo) return;
+    const { error } = await supabaseClient.rpc('fn_ccr_anular', { p_id: id, p_motivo: motivo });
+    if (error) { mostrarMensaje('mensajeListaCCR', error.message, 'error'); return; }
+    mostrarMensaje('mensajeListaCCR', '✅ Anulada.', 'exito');
+    prepararCCR();
   }
 
   function limpiarFormularioCC() {
