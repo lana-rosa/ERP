@@ -251,7 +251,7 @@ Dos chats no deben cambiar `index.html` en la misma zona a la vez.
 - [ ] Impuestos no se pagan desde la cuenta del Fondo; cómo registrar los giros del Fondo (cuenta exclusiva, sin mezclar).
 - [x] UVT 2026 y tabla de renta: cerrado 8-dic-2026 (Jennifer vía Orquestador): UVT 2026 $52.374 (Res. DIAN 000238 del 15-dic-2025); tabla art. 241 ET régimen ordinario (ver `contabilidad-decisiones.md`). Las tarifas SIMPLE ya no aplican (Sara en régimen ordinario). ~~UVT y tarifas SIMPLE, escenario de provisión, tabla de renta — lista de 22 preguntas en `docs/temas/impuestos-preguntas-contador.md`. Faltan: UVT 2026 confirmada y tarifas SIMPLE 2026/2027 (hoy 0 cargadas).~~
 - [x] Provisión de renta por el método de Jennifer y alertas de declaraciones: publicado 14-dic-2026 con su sí (foto con datos reales; verificado en la base: renta $0, ICA $523.740, topes por debajo, provisión apagada). Ver contabilidad-decisiones.md.
-- [ ] 🔴 Ana Marcela confirma tabla art. 241, UVT 2026 y fechas de renta e ICA; poner la fecha de inauguración (26-dic) en Previsión para encender la provisión.
+- [ ] 🔴 Ana Marcela confirma tabla art. 241, UVT 2026 y fechas de renta e ICA; poner la fecha de inauguración en Previsión para encender la provisión (18-dic: la inauguración se aplazó sin fecha nueva; esperar a que Jennifer la anuncie).
 - [ ] Verificar ICA Villamaría (preguntas 15–19 del mismo archivo).
 - [ ] Códigos CUIF de 10 dígitos.
 - [ ] Aplicabilidad del documento soporte.

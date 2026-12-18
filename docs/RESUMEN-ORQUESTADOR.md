@@ -1,6 +1,8 @@
 # Resumen del Orquestador ERP (16-nov-2026)
 Detalle por tema en `docs/temas/`; pendientes en `docs/PENDIENTES.md`. Equipo: Sara y Jennifer (administradoras), Manuela (Líder de Tienda), Hernando (contador, prestación de servicios).
 
+**⚠️ 18-dic: la inauguración del 26-dic se aplazó sin fecha nueva; lo que dependía del 26 o 28-dic (inauguración, provisión, MFA desde el 28, días sin tocar la base 25-26) queda en espera hasta que Jennifer anuncie la fecha; el ensayo de caja con Manuela puede seguir.**
+
 ## ⚠️ Aviso para TODOS los chats del ERP (Orquestador general, 30-nov-2026)
 Jennifer corrió la **inauguración de la tienda física al SÁBADO 26-dic-2026, 2:00–6:00 p. m.**; horario normal desde el **lunes 28-dic**. Cambios: 1) los días sin tocar la base pasan del 12–13-dic al **viernes 25 y sábado 26-dic** (los sábados de 9 a. m. a 7 p. m. siguen igual); 2) el ensayo de caja con Manuela puede hacerse **hasta el 23-dic**; 3) la provisión y todo lo que «espera la inauguración» apunta ahora al **26-dic**; 4) MFA y demás «desde el 14-dic» pasan al **28-dic**. Donde este archivo o `PENDIENTES.md` diga 13-dic o 14-dic, léase 26-dic o 28-dic: cada chat corrige su sección.
 
