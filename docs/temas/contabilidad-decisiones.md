@@ -211,6 +211,21 @@ Provisión: NO porcentaje fijo de ventas. 1) proyectar renta líquida gravable d
 
 **18-dic:** la inauguración del 26-dic se aplazó sin fecha nueva (aviso del Orquestador, confirmado por Jennifer): la provisión sigue apagada hasta que anuncie la fecha.
 
+### Tributario 2027 (pedido de Jennifer vía Orquestador, 19-dic; búsqueda 20-dic-2026) — NADA aplicado
+| Concepto | Antes (2026) | Después (2027) | Desde | Fuente / estado |
+|---|---|---|---|---|
+| UVT | $52.374 | **$55.673** (propuesta) | 1-ene-2027 | Proyecto de resolución DIAN del 25-nov-2026 (dian.gov.co/normatividad/Proyectosnormas/Proyecto-Resolucion-000000-de-25-11-2026.pdf). Aún NO expedida la definitiva. |
+| Topes para declarar renta 2026 (se declara en 2027) | ingresos 1.400 UVT = $73.323.600; patrimonio 4.500 UVT = $235.683.000 | iguales (usan la UVT 2026) | — | Art. 592-594-3 E.T.; ya en el ERP |
+| Topes para el año 2027 (se declara en 2028) | — | $77.942.200 / $250.528.500 si la UVT queda en $55.673 | 2027 | cálculo propio con UVT propuesta |
+| ICA mínimo (10 UVT) | $523.740 | $556.730 si la UVT queda en $55.673 | 2027 | cálculo; el mínimo lo fija Villamaría |
+| Tabla de renta (art. 241) | 0 % hasta 1.090 UVT… | **en duda**: el proyecto de reforma (PL 004/2026 Cámara) agregó en primer debate un tramo del 9 % desde 720 UVT y sube la tarifa máxima | año gravable 2027 si se aprueba | Sin ley aprobada (solo prensa); revisar Diario Oficial |
+| Fechas de renta personas naturales (año 2026) | — | 10-ago a 26-oct-2027 según los 2 últimos dígitos del NIT (regla del Decreto 2229 de 2023) | 2027 | Falta el calendario oficial de la DIAN (suele salir a fin de diciembre) |
+| Salario mínimo | $1.750.905 | $1.927.746 (acordado); auxilio de transporte $294.254 | 1-ene-2027 | Acuerdo del 15-dic (prensa); decreto aún sin publicar. Lo carga ERP Personal. |
+| ICA Villamaría 2027 (tarifas, fechas) | 7 y 10 por mil | sin información oficial | — | No se encontró acuerdo ni calendario en línea; preguntar al municipio |
+| Retención en la fuente | no aplica (Sara no es agente) | sigue igual | — | decisión de Jennifer 8-dic |
+**Preguntas para Ana Marcela:** 1) confirmar UVT 2027 cuando salga la resolución definitiva; 2) si se aprueba la reforma, la tabla de renta 2027; 3) fecha exacta de renta de Sara según su NIT en el calendario oficial 2027; 4) fecha, tarifas y mínimo del ICA de Villamaría 2027; 5) si Sara queda obligada a exógena 2026 (resolución de exógena del año).
+**Cuando haya valores oficiales:** cargar la fila 2027 en `parametros_renta_anual` (UVT y tabla), poner las fechas en el Panel del contador y avisar a ERP Personal; todo con el sí de Jennifer y tabla antes/después.
+
 ### Inventario en el informe del Fondo (Jennifer, 8-dic-2026)
 Las compras de la Mercería pueden pagarse con la plata de materia prima del Fondo. El informe muestra 3 grupos: disponible (Mercería, 1435), materia prima y en proceso (Taller, 1405/1410) y producto terminado (1430). Revisión (8-dic, solo lectura): las cuentas existen separadas y el Balance las muestra; saldos 1405 $704.170 (1 apunte), 1410 $0, 1430 $1.946.565 (23), 1435 $0 (2 apuntes). **Revisar con ERP Compras SENA** si las compras de Mercería están entrando a 1435 (hoy en 0) y si el Taller usa 1410.
 
