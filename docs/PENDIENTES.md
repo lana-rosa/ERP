@@ -135,7 +135,8 @@ Dos chats no deben cambiar `index.html` en la misma zona a la vez.
 ### Chat 8 · Menú/Interfaz
 - [x] 8-dic: ícono LAROVA/ERP con bordes suavizados (copiado del SO, v146, PR 349; fotos aprobadas por Jennifer, Cloudflare publicó bien).
 - [x] 8-dic (cierre de la segunda vuelta; detalle en `menu-lateral.md`): publicado y probado — recuperación de contraseña, Marketing por persona, calendario iCal, Entrar con Google, contraseñas 12+, cierre por inactividad + bloqueo de pantalla (v143), Actividad del equipo fases 1–5, Dashboard con gráficos.
-- [ ] Probar «🔒 Bloquear» y el cierre al cerrar turno con un turno real (Jennifer); Ventas dispara `lanarosa:turno-cerrado` (mi parte ya lo escucha).
+- [ ] Probar «🔒 Bloquear» y el cierre al cerrar turno con un turno real (Jennifer; pasos dados el 23-dic, se verifica en Actividad del equipo).
+- [x] 23-dic: Ventas ya dispara `lanarosa:turno-cerrado` al enviar el cierre (`index.html`, junto a `fn_cierre_caja_obtener`); verificado leyendo el código.
 - [ ] Sara (Worker): por qué el Dashboard no cargaba (logs, orígenes `larova…`); desbloqueo con código de autorización (nuevo endpoint); apagar `ceder-permisos-admin`.
 - [ ] Textos del registro de actividad: abogada + línea en la autorización de datos (Chat 9) — `docs/temas/actividad-aviso-colaboradoras.md`.
 - [ ] 🕒 MFA (encargo del Orquestador, 8-dic; NO es todavía el sí de Jennifer en este chat): código de app de autenticación (TOTP de Supabase) solo en el PRIMER ingreso del día (hora Bogotá), guardando por usuario la fecha de la última verificación; vale para /erp, /gestion (y SO si comparte sesión); el CRM es otro proyecto de Supabase y necesita su propio factor. Empezar por administradoras; recuperación con códigos de respaldo o que otra administradora lo restablezca. Construir desde el 28-dic; antes de activar: fotos de inscribirse, pedir código y recuperar + sí de Jennifer; base probada con rollback.
