@@ -251,3 +251,12 @@ Habla con Jennifer (dueña; en archivos también «Sara») en español sencillo:
 Primera tarea: preguntar a Jennifer si Ana Marcela ya dio (a) el número de la cuenta 28XX del Fondo y (b) la confirmación de las respuestas de Oscar; sigue con lo «a medias» del resumen. Avisa al Orquestador en una línea solo si hay choque o cierras una fase.
 Espera de Jennifer: contratos firmados, RUT reciente, compartir el Drive contable con la interventora, plantillas históricas llenadas (10 filas de prueba primero). Espera de Ana Marcela: 28XX, cuenta de ingreso/gasto, costo de ventas, fechas de declaraciones 2026–2027.
 ```
+
+
+## Resumen al 25-dic-2026 (cierre del chat 7; sigue «ERP Contabilidad 2»)
+- **Publicado (14–25-dic):** cuentas de cobro (emitidas y recibidas), «Libros del mes», renta ordinaria (UVT y tabla por año, provisión = (renta proyectada − 1355) ÷ 12 + ICA, alertas de declaraciones) y recuadro «UVT y tabla de renta por año» (editable por administradora/contadora). sw en main: v160.
+- **Provisión apagada:** la inauguración del 26-dic se aplazó sin fecha nueva; se enciende cuando Jennifer dé la fecha (Previsión → «La provisión empieza desde»).
+- **Tributario 2027:** UVT solo en proyecto ($55.673); calendario DIAN 2027, reforma (PL 004/2026) e ICA Villamaría sin oficializar. Revisión programada el 30-dic-2026 3 p. m. (send_later de este chat; si no corre, revisar a mano). Detalle y preguntas para Ana Marcela en «Tributario 2027».
+- **Carga histórica:** archivo `docs/fondo-emprender/ventas-historicas-desde-excel-finanzas.xlsx` (29 ferias $13,4 M con fechas 4 exactas + 25 estimadas por orden, aprobadas por Jennifer; 148 pedidos $9,8 M sin fecha; hoja «Revisión» con 5 preguntas). Script: `ventas-historicas-armar.py`. **Pregunta abierta a Jennifer:** ¿le manda el archivo a Ana Marcela para aprobar la regla de fechas? Nada cargado. El Excel no tiene compras ni gastos.
+- **Espera de Ana Marcela:** 28XX Fondo, reclasificaciones 3130/3805, tabla/UVT/fechas renta e ICA, regla de fechas estimadas y pedidos, costo de ventas, inventario inicial.
+- **Regla nueva (Orquestador, 25-dic):** un chat por tarea; Sonnet para lo cotidiano y Opus para lo difícil; una captura por cambio.
