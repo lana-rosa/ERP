@@ -211,6 +211,8 @@ Provisión: NO porcentaje fijo de ventas. 1) proyectar renta líquida gravable d
 
 **18-dic:** la inauguración del 26-dic se aplazó sin fecha nueva (aviso del Orquestador, confirmado por Jennifer): la provisión sigue apagada hasta que anuncie la fecha.
 
+**UVT y tabla por año desde el ERP (pedido de Jennifer, 20-dic; publicado con su sí, sw v160):** Previsión de impuestos → «🗓️ UVT y tabla de renta por año» (administradora o contadora; fuente obligatoria; valida rangos; queda en la bitácora). Función `fn_renta_guardar_parametros` (migración `renta_guardar_parametros`). Probado con reversión: guarda 2027 y rechaza hueco, último con «hasta», UVT absurda, sin fuente y sin rol. Las fechas de las declaraciones se editan en el Panel del contador; el salario mínimo, en Personal.
+
 ### Tributario 2027 (pedido de Jennifer vía Orquestador, 19-dic; búsqueda 20-dic-2026) — NADA aplicado
 | Concepto | Antes (2026) | Después (2027) | Desde | Fuente / estado |
 |---|---|---|---|---|

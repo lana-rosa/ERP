@@ -31300,6 +31300,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
       </div>
       <div class="panel" style="max-width:none;max-height:none;margin-bottom:16px;" id="pvTopes"></div>
       <div class="panel" style="max-width:none;max-height:none;margin-bottom:16px;" id="pvPresupuesto"></div>
+      ${puedeEditar ? '<div class="panel" style="max-width:none;max-height:none;margin-bottom:16px;" id="pvParamsRenta"></div>' : ''}
       ${puedeEditar ? `<div class="panel" style="max-width:none;max-height:none;">
         <h2 style="margin-top:0;">Parámetros del ICA</h2>
         <div class="grilla-2" style="gap:10px;">
@@ -31317,6 +31318,7 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
         <div style="font-size:11px;opacity:.65;margin-top:6px;">La UVT y la tabla de renta de cada año (art. 241 del Estatuto Tributario) quedan guardadas por año; las confirma Ana Marcela.</div>
       </div>` : ''}`;
     renderTopesYPresupuesto();
+    if (puedeEditar) cargarParamsRenta(d.anio);
   }
 
   let prevCache = null;
@@ -31407,6 +31409,73 @@ try { if (sessionStorage.getItem('larova_entrada_google') === '1' && /[#?&](acce
     try { await llamarReporteContable('fn_prevision_guardar_config', { p: { ventas_objetivo_siguiente: String(prevPresupuestoVentas ?? prevCache.cfg.ventas_objetivo_siguiente), margen_objetivo_pct: String(prevPresupuestoMargen ?? prevCache.cfg.margen_objetivo_pct) } }); }
     catch (e) { mostrarMensaje('mensajeContaImp', 'No se pudo guardar: ' + e.message, 'error'); return; }
     mostrarMensaje('mensajeContaImp', '✅ Objetivo guardado.', 'exito');
+  }
+
+  // ---------- UVT y tabla de renta por año (las cambia la administradora o la contadora) ----------
+  let paramsRentaCache = [];
+  async function cargarParamsRenta(anioVista) {
+    const cont = document.getElementById('pvParamsRenta');
+    if (!cont) return;
+    const { data, error } = await supabaseClient.from('parametros_renta_anual').select('*').order('anio');
+    if (error) { cont.innerHTML = `<div class="cargando">No se pudieron leer los valores por año: ${escaparHtml(error.message)}</div>`; return; }
+    paramsRentaCache = data || [];
+    const hoy = new Date().getFullYear();
+    const anios = [...new Set([...paramsRentaCache.map(x => x.anio), hoy, hoy + 1, anioVista])].sort();
+    const sel = paramsRentaCache.find(x => x.anio === hoy + 1) ? hoy + 1 : (paramsRentaCache.find(x => x.anio === anioVista) ? anioVista : hoy + 1);
+    const m = (v) => formatearMoneda(Number(v));
+    cont.innerHTML = `
+      <h2 style="margin-top:0;">🗓️ UVT y tabla de renta por año</h2>
+      <div style="font-size:12.5px;line-height:1.5;margin-bottom:8px;">Cada año la DIAN publica la UVT nueva (a fin de diciembre). Cárgala aquí con su fuente; los topes, el ICA mínimo y la renta se recalculan solos. La tabla solo cambia si hay reforma tributaria. Confírmalo con la contadora antes de guardar.</div>
+      <div class="resumen-cierre" style="margin-top:0;margin-bottom:10px;">${paramsRentaCache.length ? paramsRentaCache.map(x => `<div class="resumen-fila"><span>${x.anio} <span style="font-size:10.5px;opacity:.65;">${escaparHtml(x.fuente || '')}</span></span><strong>UVT ${m(x.valor_uvt)}</strong></div>`).join('') : '<div class="resumen-fila"><span>Todavía no hay años cargados.</span></div>'}</div>
+      <div class="grilla-2" style="gap:10px;">
+        <div><label for="prAnio">Año</label><select id="prAnio" onchange="llenarParamsRenta()">${anios.map(a => `<option value="${a}" ${a === sel ? 'selected' : ''}>${a}</option>`).join('')}</select></div>
+        <div><label for="prUvt">Valor de la UVT (COP)</label><input type="number" id="prUvt" min="1" step="1"></div>
+      </div>
+      <div><label for="prFuente">Fuente (resolución de la DIAN, número y fecha)</label><input type="text" id="prFuente" placeholder="Ej.: Resolución DIAN 000XXX del XX-dic-2026"></div>
+      <div style="font-size:12px;font-weight:700;margin:10px 0 4px;">Tabla de renta (art. 241 E.T.): una fila por rango</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr 30px;gap:4px;font-size:10.5px;font-weight:700;color:var(--rosa-principal);padding:0 2px 4px;"><span>Desde (UVT)</span><span>Hasta (UVT)</span><span>Tarifa %</span><span>Más UVT fijas</span><span></span></div>
+      <div id="prFilas"></div>
+      <button class="btn-secundario" style="width:auto;margin:8px 0;" onclick="agregarFilaRenta()">+ Agregar rango</button>
+      <div style="font-size:11px;opacity:.65;margin-bottom:8px;">«Hasta» vacío en la última fila = sin límite. Si el año no tiene tabla propia, se copia la del año anterior.</div>
+      <button class="btn-principal" style="width:auto;" onclick="guardarParamsRenta()">Guardar valores del año</button>`;
+    llenarParamsRenta();
+  }
+  function filaRentaHtml(r) {
+    const v = (x) => x === null || x === undefined ? '' : x;
+    return `<div class="pr-fila" style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr 30px;gap:4px;margin-bottom:6px;align-items:center;">
+      <input type="number" step="any" class="pr-desde" style="min-width:0;padding:6px 4px;margin:0;font-size:13px;" value="${v(r[0])}" aria-label="Desde (UVT)"><input type="number" step="any" class="pr-hasta" style="min-width:0;padding:6px 4px;margin:0;font-size:13px;" value="${v(r[1])}" aria-label="Hasta (UVT)">
+      <input type="number" step="any" class="pr-tarifa" style="min-width:0;padding:6px 4px;margin:0;font-size:13px;" value="${v(r[2])}" aria-label="Tarifa %"><input type="number" step="any" class="pr-fijas" style="min-width:0;padding:6px 4px;margin:0;font-size:13px;" value="${v(r[3])}" aria-label="UVT fijas">
+      <button class="btn-mini" onclick="this.closest('.pr-fila').remove()" aria-label="Quitar rango">✕</button></div>`;
+  }
+  function llenarParamsRenta() {
+    const anio = Number(document.getElementById('prAnio').value);
+    const actual = paramsRentaCache.find(x => x.anio === anio);
+    const previo = [...paramsRentaCache].filter(x => x.anio < anio).pop() || paramsRentaCache[paramsRentaCache.length - 1];
+    const base = actual || previo || { renta_tabla_uvt: [[0, null, 0, 0]] };
+    document.getElementById('prUvt').value = actual ? actual.valor_uvt : '';
+    document.getElementById('prFuente').value = actual ? (actual.fuente || '') : '';
+    document.getElementById('prFilas').innerHTML = (base.renta_tabla_uvt || []).map(filaRentaHtml).join('');
+  }
+  function agregarFilaRenta() {
+    const filas = document.querySelectorAll('#prFilas .pr-fila');
+    const ultima = filas[filas.length - 1];
+    const desde = ultima ? ultima.querySelector('.pr-hasta').value : 0;
+    document.getElementById('prFilas').insertAdjacentHTML('beforeend', filaRentaHtml([desde, null, '', '']));
+  }
+  async function guardarParamsRenta() {
+    const anio = Number(document.getElementById('prAnio').value);
+    const uvt = Number(document.getElementById('prUvt').value);
+    const fuente = document.getElementById('prFuente').value.trim();
+    const num = (el) => el.value === '' ? null : Number(el.value);
+    const tabla = [...document.querySelectorAll('#prFilas .pr-fila')].map(f => [num(f.querySelector('.pr-desde')), num(f.querySelector('.pr-hasta')), num(f.querySelector('.pr-tarifa')), num(f.querySelector('.pr-fijas')) ?? 0]);
+    if (!uvt || uvt <= 0) { mostrarMensaje('mensajeContaImp', 'Escribe el valor de la UVT.', 'error'); return; }
+    if (!fuente) { mostrarMensaje('mensajeContaImp', 'Escribe la fuente (número y fecha de la resolución de la DIAN).', 'error'); return; }
+    if (!confirm(`¿Guardar para ${anio}: UVT ${formatearMoneda(uvt)} y la tabla de ${tabla.length} rangos? Cambia los cálculos de impuestos de ese año.`)) return;
+    try {
+      await llamarReporteContable('fn_renta_guardar_parametros', { p_anio: anio, p_valor_uvt: uvt, p_tabla: tabla, p_fuente: fuente });
+    } catch (e) { mostrarMensaje('mensajeContaImp', 'No se pudo guardar: ' + e.message, 'error'); return; }
+    mostrarMensaje('mensajeContaImp', `✅ Valores de ${anio} guardados.`, 'exito');
+    await cargarPrevisionImpuestos();
   }
 
   async function guardarPrevisionConfig() {
