@@ -213,6 +213,8 @@ Provisión: NO porcentaje fijo de ventas. 1) proyectar renta líquida gravable d
 
 **UVT y tabla por año desde el ERP (pedido de Jennifer, 20-dic; publicado con su sí, sw v160):** Previsión de impuestos → «🗓️ UVT y tabla de renta por año» (administradora o contadora; fuente obligatoria; valida rangos; queda en la bitácora). Función `fn_renta_guardar_parametros` (migración `renta_guardar_parametros`). Probado con reversión: guarda 2027 y rechaza hueco, último con «hasta», UVT absurda, sin fuente y sin rol. Las fechas de las declaraciones se editan en el Panel del contador; el salario mínimo, en Personal.
 
+**Excel «FINANZAS Lana Rosa Crochet» (Drive, revisado 26-dic-2026, solo lectura):** NO tiene compras ni gastos (solo costo de materiales por pieza). Ventas: FERIAS (29 ferias, filas VENDIDO=SI; $13.368.051; solo 4 con fecha) y PEDIDOS (148 vendidos, sin fecha; $9.796.880). Archivo armado con la plantilla de ventas históricas (1 fila por feria y por pedido, 4120 / 1105) + hoja «Revisión» con preguntas para Ana Marcela; entregado a Jennifer para revisar, NADA cargado. Falta: fechas de ferias y pedidos, y soportes de compras para la plantilla de compras y gastos.
+
 ### Tributario 2027 (pedido de Jennifer vía Orquestador, 19-dic; búsqueda 20-dic-2026) — NADA aplicado
 | Concepto | Antes (2026) | Después (2027) | Desde | Fuente / estado |
 |---|---|---|---|---|
