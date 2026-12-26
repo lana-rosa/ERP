@@ -1,6 +1,6 @@
 # Las 9 facturas por emitir en la solución gratuita de la DIAN (preparado 20-dic-2026)
 
-Encargo de Jennifer vía el Orquestador (20-dic). **No se ha emitido ni registrado nada:** espera el sí de Jennifer. Datos leídos de la base (`fn_fe_ventas`, solo lectura). Sin datos personales: las 9 van a **consumidor final** (decisión de Sara, 24-nov) y este repositorio es público.
+Encargo de Jennifer vía el Orquestador (20-dic). **No se ha emitido ni registrado nada:** espera el sí de Jennifer. **Pregunta abierta (sin respuesta al 26-dic):** «¿Las 9 facturas quedan así para emitirlas en el portal de la DIAN?» Datos leídos de la base (`fn_fe_ventas`, solo lectura). Sin datos personales: las 9 van a **consumidor final** (decisión de Sara, 24-nov) y este repositorio es público.
 
 **Para todas:** comprador «Consumidor final», documento 222222222222; forma de pago **contado**, medio **efectivo** (decisión de Sara, 24-nov); **IVA $0**, porque Sara **no es responsable de IVA** (RUT del 19-sep-2026, decisión registrada por Jennifer el 3-dic); sin retenciones. Observaciones: el texto de la política de cambios que sale en Por facturar → «📋 Datos para la DIAN».
 

@@ -72,6 +72,7 @@ Dos chats no deben cambiar `index.html` en la misma zona a la vez.
 - [ ] Probar con archivos reales.
 
 ### Chat 4 · Facturación DIAN
+- **26-dic-2026: chat renovado a «Facturación DIAN 2»** (texto de arranque en `docs/temas/dian-facturacion.md`). Preguntas abiertas a Jennifer, en orden: (1) las 9 facturas de `docs/facturas-9-para-revisar.md`; (2) el plan de LAROVA (fechas por correr).
 - [x] Resolución de numeración registrada (12-nov-2026): N° 18764117094883, prefijo LRCT, rango 1–100.000, habilitada desde 14-oct. Falta anotar su vigencia (no salía en la captura de la DIAN). 20-dic: `vigencia_hasta` sigue vacío; con 0 facturas registradas quedan los 100.000 números (primera LRCT1, si no se emitió nada directo en el portal). La fecha se mira en el portal de la DIAN.
 - [ ] Numeración de documento soporte y primer respaldo mensual (Sara).
 - [ ] Emitir en la DIAN las **9** facturas marcadas "facturar" ($831.500, consumidor final, efectivo: PED-2026-00541, 545, 549, 553, 554, 555, 550, 565 y 563) y registrarlas en Por facturar. **Al 8-dic hay 0 facturas registradas en el ERP.** Chat 4 se renueva el 8-dic: ver «Texto de arranque» en `docs/temas/dian-facturacion.md`. **20-dic (encargo de Jennifer vía Orquestador; la apertura quedó sin fecha):** tabla lista para revisar en `docs/facturas-9-para-revisar.md` (consumidor final, contado, efectivo, IVA $0 por no responsable; los 2 detalles: línea de 3 llaveros de la 00545 y nombres genéricos en vez de personajes). Sigue con 0 registradas. **Espera el sí de Jennifer** antes de emitir.
