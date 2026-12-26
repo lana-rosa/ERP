@@ -267,4 +267,4 @@ Por confirmar con Ana Marcela lo contable/tributario. Nada cargado; el archivo a
 - Detalle por grupo: **peluches, llaveros y amigurumis** (muchos productos no están creados). Falta definir peluche vs. amigurumi y dónde van ramos y separadores.
 - Inventarios del Excel: **no** sirven como inventario inicial.
 - Pedidos sin fecha: repartirlos en el año, marcados como estimados, con opción de cambiar la fecha; cliente «consumidor final». **Falta confirmar el año.**
-- Las ventas también van a la DIAN: las de 2026 se declaran en 2027. Jennifer cree que el Excel es de 2025, pero el archivo tiene ferias de 2026 (marzo estimada, $378.800; junio y octubre exactas, $2.808.000).
+- Las ventas también van a la DIAN: las de 2026 se declaran en 2027. Jennifer confirmó (26-dic) que el Excel es de 2025 y 2026; el archivo tiene ferias de 2026 (marzo estimada, $378.800; junio y octubre exactas, $2.808.000).
