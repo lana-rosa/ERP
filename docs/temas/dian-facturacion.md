@@ -19,6 +19,7 @@
 
 - **20-dic-2026, las 9 facturas:** tabla lista en `docs/facturas-9-para-revisar.md` (consumidor final, contado, efectivo, IVA $0 por no responsable; 2 detalles propuestos: una línea «3 llaveros» en la 00545 y nombres genéricos en vez de personajes). LRCT: `vigencia_hasta` vacío; 0 registradas, quedan los 100.000 números (primera LRCT1 si no se emitió nada directo en el portal).
 - 25-dic-2026: Jennifer mandó la carga del Excel antiguo para los informes del Fondo al **chat de Contabilidad** (no es de este chat).
+- **26-dic-2026:** Jennifer aprobó las 9 facturas como están en `docs/facturas-9-para-revisar.md`. Falta emitirlas en el portal y registrarlas. Se le preguntó por el plan LAROVA con fechas corridas.
 
 ## Estado al cierre de este chat (26-dic-2026, renovado a «Facturación DIAN 2»)
 - **Hecho:** decisiones del 8-dic anotadas (48 h desde que vuelve el servicio; ruta gratuita + LAROVA en paralelo); botón «✅ El sistema volvió» publicado (#380); plan LAROVA en borrador (`docs/plan-larova-dian.md`); tabla de las 9 facturas (`docs/facturas-9-para-revisar.md`).

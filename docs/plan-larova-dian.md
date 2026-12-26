@@ -13,6 +13,17 @@ Borrador para aprobar con Jennifer. Base: `docs/auditoria-dian-software-propio.m
 | 3 · Habilitación | lun 1 – vie 19-mar | Registrar LAROVA en el portal de la DIAN como software propio (nombre y PIN). Pasar el set de pruebas en el ambiente de habilitación. Pedir o asociar la numeración según lo que diga el contador. | Jennifer/Sara en el portal; Chat 4 con las pruebas |
 | 4 · Salida | mar 23-mar – vie 9-abr (festivo 22-mar; Semana Santa 25–26-mar) | Ensayo con una factura real, acompañada. Si sale bien y Jennifer da el sí, se enciende `DIAN_ENABLED`. Qué pasa con la solución gratuita desde ese día: pregunta al contador. | Jennifer da el sí; Chat 4 |
 
+## Fechas corridas (propuesta del 26-dic-2026, sin aprobar)
+La fase 0 original ya pasó. Las tareas de cada fase no cambian.
+
+| Fase | Fechas (meta) |
+|---|---|
+| 0 · Preparar | lun 28-dic – vie 8-ene |
+| 1 · Cimientos apagados | mar 12 – vie 29-ene |
+| 2 · Generador | lun 1-feb – vie 12-mar |
+| 3 · Habilitación | lun 15-mar – vie 2-abr |
+| 4 · Salida | lun 5 – vie 23-abr-2027 |
+
 **Meta:** LAROVA facturando hacia el **vie 9-abr-2027**. Trabajo estimado: 25 a 45 días, más las esperas de la DIAN y del certificado.
 
 **Qué puede mover las fechas**
