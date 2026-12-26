@@ -1,6 +1,6 @@
 # Plan corto: que la DIAN acepte LAROVA como software propio (13-dic-2026)
 
-Borrador para aprobar con Jennifer. Base: `docs/auditoria-dian-software-propio.md` (etapas A–F, 24-nov). Decisión de Jennifer del 8-dic: la apertura del sáb 26-dic se hace con la **solución gratuita de la DIAN**; LAROVA se construye en paralelo con `DIAN_ENABLED` apagada.
+**Aprobado el 26-dic-2026 con el plan acelerado (ver al final): meta vie 12-feb-2027.** Base: `docs/auditoria-dian-software-propio.md` (etapas A–F, 24-nov). Decisión de Jennifer del 8-dic: la apertura del sáb 26-dic se hace con la **solución gratuita de la DIAN**; LAROVA se construye en paralelo con `DIAN_ENABLED` apagada.
 
 **Las fechas son metas, no plazos de la DIAN.** Dependen de las respuestas del contador, del certificado de firma y de las esperas de la DIAN, que no están confirmadas. Ninguna decisión tributaria se toma aquí: lo que es del contador queda como pregunta.
 
@@ -13,7 +13,7 @@ Borrador para aprobar con Jennifer. Base: `docs/auditoria-dian-software-propio.m
 | 3 · Habilitación | lun 1 – vie 19-mar | Registrar LAROVA en el portal de la DIAN como software propio (nombre y PIN). Pasar el set de pruebas en el ambiente de habilitación. Pedir o asociar la numeración según lo que diga el contador. | Jennifer/Sara en el portal; Chat 4 con las pruebas |
 | 4 · Salida | mar 23-mar – vie 9-abr (festivo 22-mar; Semana Santa 25–26-mar) | Ensayo con una factura real, acompañada. Si sale bien y Jennifer da el sí, se enciende `DIAN_ENABLED`. Qué pasa con la solución gratuita desde ese día: pregunta al contador. | Jennifer da el sí; Chat 4 |
 
-## Plan acelerado (propuesta del 26-dic-2026, sin aprobar)
+## Plan acelerado (APROBADO por Jennifer el 26-dic-2026; reemplaza las fechas de la tabla de arriba)
 Jennifer pidió hacerlo lo antes posible. La programación se hace en paralelo con los trámites; las tareas no cambian.
 
 | Frente | Fechas (meta) |
