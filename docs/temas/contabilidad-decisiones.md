@@ -260,3 +260,11 @@ Espera de Jennifer: contratos firmados, RUT reciente, compartir el Drive contabl
 - **Carga histórica:** archivo `docs/fondo-emprender/ventas-historicas-desde-excel-finanzas.xlsx` (29 ferias $13,4 M con fechas 4 exactas + 25 estimadas por orden, aprobadas por Jennifer; 148 pedidos $9,8 M sin fecha; hoja «Revisión» con 5 preguntas). Script: `ventas-historicas-armar.py`. **Pregunta abierta a Jennifer:** ¿le manda el archivo a Ana Marcela para aprobar la regla de fechas? Nada cargado. El Excel no tiene compras ni gastos.
 - **Espera de Ana Marcela:** 28XX Fondo, reclasificaciones 3130/3805, tabla/UVT/fechas renta e ICA, regla de fechas estimadas y pedidos, costo de ventas, inventario inicial.
 - **Regla nueva (Orquestador, 25-dic):** un chat por tarea; Sonnet para lo cotidiano y Opus para lo difícil; una captura por cambio.
+
+### Respuestas de Jennifer sobre las ventas históricas (26-dic-2026, chat «Contabilidad 2»)
+Por confirmar con Ana Marcela lo contable/tributario. Nada cargado; el archivo aún no refleja estas respuestas.
+- Las ventas cuentan como de la empresa desde la **matrícula mercantil** (falta la fecha).
+- Detalle por grupo: **peluches, llaveros y amigurumis** (muchos productos no están creados). Falta definir peluche vs. amigurumi y dónde van ramos y separadores.
+- Inventarios del Excel: **no** sirven como inventario inicial.
+- Pedidos sin fecha: repartirlos en el año, marcados como estimados, con opción de cambiar la fecha; cliente «consumidor final». **Falta confirmar el año.**
+- Las ventas también van a la DIAN: las de 2026 se declaran en 2027. Jennifer cree que el Excel es de 2025, pero el archivo tiene ferias de 2026 (marzo estimada, $378.800; junio y octubre exactas, $2.808.000).
