@@ -135,7 +135,8 @@ Dos chats no deben cambiar `index.html` en la misma zona a la vez.
 ### Chat 8 · Menú/Interfaz
 - [x] 8-dic: ícono LAROVA/ERP con bordes suavizados (copiado del SO, v146, PR 349; fotos aprobadas por Jennifer, Cloudflare publicó bien).
 - [x] 8-dic (cierre de la segunda vuelta; detalle en `menu-lateral.md`): publicado y probado — recuperación de contraseña, Marketing por persona, calendario iCal, Entrar con Google, contraseñas 12+, cierre por inactividad + bloqueo de pantalla (v143), Actividad del equipo fases 1–5, Dashboard con gráficos.
-- [ ] Probar «🔒 Bloquear» y el cierre al cerrar turno con un turno real (Jennifer; pasos dados el 23-dic, se verifica en Actividad del equipo).
+- [ ] Probar «🔒 Bloquear» y el cierre al cerrar turno con un turno real (Jennifer; pasos dados el 23-dic, falta su respuesta; se verifica en Actividad del equipo).
+- [ ] Contexto 26-dic: token de Cloudflare de Sara vencido (sin acceso al panel); la web vive en Cloudflare desde el 25-dic (`lanarosa-web`, Worker `lana-rosa-web-agentes` respaldado en WEB `herramientas/hosting/`).
 - [x] 23-dic: Ventas ya dispara `lanarosa:turno-cerrado` al enviar el cierre (`index.html`, junto a `fn_cierre_caja_obtener`); verificado leyendo el código.
 - [ ] Sara (Worker): por qué el Dashboard no cargaba (logs, orígenes `larova…`); desbloqueo con código de autorización (nuevo endpoint); apagar `ceder-permisos-admin`.
 - [ ] Textos del registro de actividad: abogada + línea en la autorización de datos (Chat 9) — `docs/temas/actividad-aviso-colaboradoras.md`.
