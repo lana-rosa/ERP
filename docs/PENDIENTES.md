@@ -375,3 +375,4 @@ Dos chats no deben cambiar `index.html` en la misma zona a la vez.
 
 ## Un solo inventario (propuesta de Sara, 26-dic-2026) — Producción/Inventario y Contabilidad
 - [ ] Manejar un solo inventario en la Tienda y dejar en el Taller solo lo necesario para los pedidos actuales. El ERP ya tiene «Solicitud de insumos del Taller» (`fn_crear_solicitud_insumo_tienda`, `fn_enviar_insumo_a_taller`); revisar si basta. Requiere: conteo físico total, pasar lo sobrante de 1405 a 1435 (con Contabilidad / Ana Marcela) y avisar a Jennifer por el informe al Fondo. Nada cambiado todavía.
+- [ ] Antes de cargar el conteo (26-dic): los productos de Tienda y Taller están duplicados (34 lanas y 2 bolsas en Tienda; 34 lanas y 5 hilos macramé en Taller: 41 productos distintos), y varias lanas tienen unidad «unidad» aunque sus cantidades y costos están en gramos. Corregir la unidad y decidir cuál ficha queda. Se envió a Sara una hoja de conteo total (fuera del repositorio).
